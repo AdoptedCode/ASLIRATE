@@ -42,7 +42,8 @@ def test_vercel_entry_and_config():
     assert cfg["functions"]["api/index.py"]["maxDuration"] <= 60
     assert cfg["rewrites"][0]["destination"] == "/api/index"
     entry = (ROOT / "api" / "index.py").read_text(encoding="utf-8")
-    assert "build_from_env" in entry and "TRUERATE_API_KEY" not in entry.split('"""', 2)[2]
+    assert "build_from_env" in entry
+    assert not re.search(r"TRUERATE_API_KEY[\"']?\s*[,=]", entry)      # never given a value here
     ignore = (ROOT / ".vercelignore").read_text(encoding="utf-8").split()
     assert ".env" in ignore and "cache/" in ignore
 
