@@ -22,4 +22,4 @@ EXPOSE 5000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s \
   CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/api/health' % os.environ.get('PORT', '5000'), timeout=4)"
 
-CMD gunicorn --chdir src --bind 0.0.0.0:${PORT} --workers ${GUNICORN_WORKERS:-2} --threads 4 --timeout 120 --access-logfile - wsgi:app
+CMD ["sh", "-c", "exec gunicorn --chdir src --bind 0.0.0.0:${PORT} --workers ${GUNICORN_WORKERS:-2} --threads 4 --timeout 120 --access-logfile - wsgi:app"]
