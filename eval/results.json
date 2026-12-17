@@ -1,6 +1,6 @@
 {
  "test_embedder": false,
- "generated": "2026-12-17T13:13:09+05:30",
+ "generated": "2026-12-17T13:14:10+05:30",
  "model": "param2-embedding",
  "api_host": "api-3cf4b59f.bharatgen.com",
  "vector_dim": 2048,
