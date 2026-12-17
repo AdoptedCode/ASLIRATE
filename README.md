@@ -77,7 +77,7 @@ text". It does not give legal or financial advice.
 
 ## Quick start
 
-The public version runs on Cloudflare: see [Deploying publicly](#deploying-publicly-cloudflare).
+The public version runs on Render (free): see [Deploying publicly](#deploying-publicly-free-on-render).
 To run your own copy, you need the Param 2 Embedding API key that BharatGen emailed to
 your team.
 
@@ -193,7 +193,7 @@ plans on the page and check again.
 
 **No model calls in:**
 - the browser extension;
-- the Cloudflare Worker (it only forwards requests to the container);
+- the optional Cloudflare Worker (it only forwards requests to the container);
 - the lender check (string similarity);
 - the arithmetic;
 - the wording.
@@ -285,48 +285,34 @@ native-speaker review.
 - The extension cannot read text in images, canvas, cross-site iframes or PDFs.
 - Not legal or financial advice. It does not decide whether an offer is acceptable or legal.
 
-## Deploying publicly (Cloudflare)
+## Deploying publicly (free, on Render)
 
-AsliRate runs on **[Cloudflare Containers](https://developers.cloudflare.com/containers/)**,
-built and deployed from this GitHub repository by **Workers Builds**. Everything runs in
-the cloud; nothing runs on a personal computer.
+AsliRate runs on **[Render](https://render.com)'s free plan**. It builds the `Dockerfile`
+from this GitHub repository, and `render.yaml` holds the settings. Everything runs in the
+cloud; nothing runs on a personal computer.
 
-```
-browser / Chrome extension ──► Cloudflare Worker (src/worker/index.js)
-                                   │ starts the container, forwards each request
-                                   ▼
-                     AsliRate container (Dockerfile: Flask + gunicorn)
-                                   │ POST /v1/embeddings
-                                   ▼
-                          BharatGen Param 2 Embedding API
-```
+1. Sign in to Render with GitHub. Click **New → Blueprint** and pick `AdoptedCode/ASLIRATE`.
+2. Render reads `render.yaml` and asks for **`TRUERATE_API_KEY`**. Paste your Param 2 key;
+   it stays a secret setting on Render and never goes in the repo. Click **Apply**.
+3. The first build takes about 5 minutes. The app is then at
+   `https://aslirate.onrender.com`, or a similar address that Render shows.
 
-**One-time setup** (Cloudflare dashboard, needs the Workers Paid plan, from $5 a month,
-which includes a monthly Containers allowance):
+**After that**, every push to `main` redeploys automatically.
 
-1. **Workers & Pages → Create → Import a repository**, connect GitHub and pick
-   `AdoptedCode/ASLIRATE` on `main`. Keep the deploy command `npx wrangler deploy`.
-   The Worker name must be `aslirate` (from `wrangler.jsonc`).
-2. When it has deployed, open the Worker's **Settings → Variables and Secrets** and add a
-   **Secret** named `TRUERATE_API_KEY` with your Param 2 key. If your access email gave a
-   different API address or auth header, change those variables there too.
-3. Open `https://aslirate.<your-subdomain>.workers.dev`. The first visit after a quiet
-   period takes about a minute: the container starts and embeds the example phrases with
-   Param 2.
-
-**After that**, every push to `main` rebuilds and redeploys automatically.
+**What the free plan means:**
+- The app sleeps after 15 minutes without visitors. The first visit after that takes
+  about a minute: the container starts and embeds the example phrases with Param 2.
+- It runs one server process with four threads, sized for the small free instance.
 
 **How it is set up:**
-- **One container** (`standard-1`: ½ vCPU, 4 GiB) serves all visitors. It sleeps after 15
-  minutes without requests, to save the plan's allowance.
-- **Per-visitor limit:** at most 30 checks a minute, using Cloudflare's visitor address
-  (`CF-Connecting-IP`).
-- **The key:** it lives only in the Worker secret and is handed to the container when it
-  starts. It is never in the repo, the image or the logs.
-- **The Worker** only starts the container and forwards requests. It makes no model call.
+- At most 30 checks a minute per visitor.
+- It runs as a non-root user with gunicorn, and it refuses to start without a key.
 
-To point the Chrome extension at it, enter the `workers.dev` address in the extension's
+To point the Chrome extension at it, enter the Render address in the extension's
 **Settings**; Chrome asks for permission to reach it.
+
+**Also ready, on a paid plan:** `wrangler.jsonc` and `src/worker/` deploy the same image to
+Cloudflare Containers. That needs the Workers Paid plan.
 
 ## Project layout
 
@@ -334,9 +320,10 @@ To point the Chrome extension at it, enter the `workers.dev` address in the exte
 README.md            this file
 .env.example         variable names only (copy to .env; .env is git-ignored)
 requirements.txt     Python dependencies
-Dockerfile           production image (gunicorn), used by Cloudflare and docker compose
+Dockerfile           production image (gunicorn), used by Render, Cloudflare and docker compose
 docker-compose.yml   optional local run
-wrangler.jsonc       Cloudflare deployment (Worker + container, built by Workers Builds)
+render.yaml          free deployment on Render (Docker build from GitHub)
+wrangler.jsonc       optional Cloudflare Containers deployment (paid plan)
 package.json         only for the Cloudflare deploy tool (wrangler); the app is Python
 src/
   app.py             Flask app: pages and /api/check, /api/page, /api/compare, /api/lender, /api/health
