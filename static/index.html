@@ -16,8 +16,6 @@
 </script>
 </head>
 <body class="app-page">
-<div id="stub-banner" class="stub-banner" hidden data-i18n="stub_banner"></div>
-
 <div class="shell">
   <header class="topbar">
     <a class="brand" href="/" aria-label="AsliRate">
@@ -45,6 +43,7 @@
     </nav>
 
     <div class="top-right">
+      <span id="stub-banner" class="test-pill" hidden data-i18n="test_pill"></span>
       <nav class="seg seg-light lang" aria-label="Language">
         <span class="seg-thumb" aria-hidden="true"></span>
         <button type="button" data-lang="en">EN</button>
@@ -145,6 +144,20 @@
             <button type="button" id="copy-btn" class="btn-ghost" data-i18n="copy_card"></button>
             <button type="button" id="image-btn" class="btn-ghost" data-i18n="save_image"></button>
           </div>
+        </div>
+
+        <div class="panel chart-panel" id="schedule-card">
+          <div class="panel-head">
+            <div>
+              <h3 data-i18n="chart_title"></h3>
+              <p class="muted small" data-i18n="chart_note"></p>
+            </div>
+            <div class="legend">
+              <span><i class="sw sw-p"></i><span data-i18n="sch_principal"></span></span>
+              <span><i class="sw sw-i"></i><span data-i18n="sch_interest"></span></span>
+            </div>
+          </div>
+          <div id="chart" class="chart" role="img"></div>
         </div>
 
         <div class="panel top-issues simple-only">
@@ -261,19 +274,7 @@
           <div class="ask"><b data-i18n="ask_label"></b>: <span id="lender-ask"></span></div>
         </div>
 
-        <div class="panel chart-panel" id="schedule-card">
-          <div class="panel-head">
-            <div>
-              <h3 data-i18n="chart_title"></h3>
-              <p class="muted small" data-i18n="chart_note"></p>
-            </div>
-            <div class="legend">
-              <span><i class="sw sw-p"></i><span data-i18n="sch_principal"></span></span>
-              <span><i class="sw sw-i"></i><span data-i18n="sch_interest"></span></span>
-            </div>
-          </div>
-          <div id="chart" class="chart" role="img"></div>
-          <details>
+        <details class="panel schedule-panel" id="schedule-details">
             <summary data-i18n="schedule_title"></summary>
             <div class="table-wrap"><table id="schedule-table" class="num">
               <thead><tr>
@@ -283,8 +284,7 @@
               </tr></thead>
               <tbody></tbody>
             </table></div>
-          </details>
-        </div>
+        </details>
 
         <div class="grid-2">
           <div class="panel">

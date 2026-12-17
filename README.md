@@ -66,7 +66,7 @@ Text is normalised to NFC first. Every vector is cached on disk under
 | 5 | `traps.TrapDetector.index` | the 140 known-pattern phrases, plus the phrases of #1 (from the cache) | once at start-up |
 | 6 | `traps.TrapDetector.match` | each clause (from the cache after #2) | every check |
 | 7 | `compare.compare` (`/api/compare`) | #2, #4 and #6 for each of the two offers | every comparison |
-| 7b | `page.rank_sections` (`/api/page`, the extension's "Check this page") | the clauses of up to 8 visible text blocks from the page the user chose to check; Param 2 decides which block reads like a loan offer, then #2, #4 and #6 run on it | each page check |
+| 7b | `page.rank_sections` (`/api/page`, the extension's "Check this page" and its prompt) | the clauses of up to 8 visible text blocks from the page the user chose to check; each block's score is the number of loan topics Param 2 finds (clauses ≥ 0.70) plus the offer facts fixed rules find (EMI amount, tenure, rate, fee), with Param 2's mean similarity breaking ties; the best block, with the page's product price put in front when it states none, then goes through #2, #4 and #6 | each page check |
 | 8 | `check_api.py` | 4 fixed test sentences: one request as a string, one as a list, then the cached path | when you run it |
 | 9 | `eval/run_eval.py` | #1, #3 and #5, plus every text in `eval/*.csv` and the string "dimension check" | when you run it |
 
@@ -268,15 +268,20 @@ screen the checker fits without scrolling, and **View all details** opens a side
    and choose the `extension/` folder.
 3. On a product or loan page (for example a phone on a shopping site), first open the EMI
    details on the page (for example "EMI options" or "View all plans").
-4. Click the AsliRate icon in the toolbar, then **Check this page**. The result opens on the
-   page.
+4. Click the AsliRate icon in the toolbar, then **Check this page**. The popup first checks
+   that the server is running and says so if it is not. The result opens on the page.
+   On shopping sites the product price under the title is sent too, because the EMI
+   plans ("₹20,535/m, 3 months") do not repeat it.
 5. Alternatives: click **Check** on the prompt that appears by itself, or select text,
-   right-click and choose **Check with TrueRate**.
+   right-click and choose **Check with AsliRate**.
+6. After you reload the extension, tabs that were already open work too: the popup adds
+   the script to the tab you clicked on (`activeTab` + `scripting`).
 
 More in [extension/README.md](extension/README.md).
 
 **Tests**: `pytest` runs offline with a hash-based **test stub** embedder (`tests/`). Stub
-results are marked TEST MODE everywhere and are never reported as results. Use
+results are always marked (a "Test data, not Param 2" tag in the checker, a note in the
+extension panel, a "TEST MODE" bar on saved images) and are never reported as results. Use
 `python tests/run_dev_server.py` to preview the UI without a key.
 
 ## Project layout

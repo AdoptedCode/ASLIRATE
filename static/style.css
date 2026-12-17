@@ -76,11 +76,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .small { font-size: 13px; }
 
 /* ------------------------------------------------------------ test-mode banner */
-.stub-banner {
-  position: sticky; top: 0; z-index: 50;
-  background: #c4271a; color: #fff; font-weight: 700; text-align: center;
-  padding: 9px 16px; font-size: 14px;
+.test-pill {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; cursor: help;
+  font-size: 12px; font-weight: 600; color: var(--muted);
+  padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line);
 }
+.test-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #e0a100; }
 
 /* ------------------------------------------------------------ shell + top bar */
 .shell { max-width: 1320px; margin: 0 auto; padding: 18px 24px 48px; }
@@ -96,7 +97,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border-radius: 999px;
   box-shadow: var(--shadow);
 }
-.stub-banner:not([hidden]) ~ .shell .topbar { top: 50px; }
 .topbar::before {            /* canvas fade so content never shows in the gap above the bar */
   content: ""; position: absolute; z-index: -1; left: -24px; right: -24px; top: -60px; height: 96px;
   background: linear-gradient(var(--canvas) 62%, transparent); pointer-events: none;
@@ -168,7 +168,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ------------------------------------------------------------ form */
 .form-panel { position: sticky; top: 88px; }
-.stub-banner:not([hidden]) ~ .shell .form-panel { top: 128px; }
 textarea, input, select {
   width: 100%; background: var(--panel-2); border: 1px solid transparent; border-radius: var(--r-ctl);
   padding: 11px 13px; outline: none;
@@ -388,7 +387,6 @@ td.win { color: var(--green); font-weight: 700; }
 /* ------------------------------------------------------------ compare */
 .compare-form { margin-bottom: 20px; }
 .form-panel.compare-form,
-.stub-banner:not([hidden]) ~ .shell .form-panel.compare-form { position: static; }
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0 18px; }
 fieldset { border: 1px solid var(--line); border-radius: 22px; padding: 16px; margin: 0; background: var(--panel-2); }
 fieldset textarea, fieldset input, fieldset select { background: var(--panel); }
@@ -442,7 +440,7 @@ footer { margin-top: 36px; padding: 0 6px; font-size: 13px; color: var(--ink-2);
 /* ------------------------------------------------------------ responsive */
 @media (max-width: 1080px) {
   .board { grid-template-columns: minmax(0, 1fr); }
-  .form-panel, .stub-banner:not([hidden]) ~ .shell .form-panel { position: static; }
+  .form-panel { position: static; }
 }
 @media (max-width: 760px) {
   .shell { padding: 12px 14px 40px; }
@@ -455,9 +453,8 @@ footer { margin-top: 36px; padding: 0 6px; font-size: 13px; color: var(--ink-2);
   .kpis { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
   .kpi { padding: 14px 16px; }
   .kpi[data-key] .kpi-value { font-size: 21px; }
-  .topbar, .stub-banner:not([hidden]) ~ .shell .topbar { position: relative; top: 0; }
+  .topbar { position: relative; top: 0; }
   .topbar::before { display: none; }
-  .stub-banner { font-size: 12.5px; padding: 7px 12px; }
   .kpi-hero { grid-column: 1 / -1; grid-row: auto; }
   .grid-2, .two-col, .duel, .skeleton { grid-template-columns: minmax(0, 1fr); }
   .panel { padding: 18px; border-radius: 24px; }
@@ -557,9 +554,7 @@ footer { margin-top: 36px; padding: 0 6px; font-size: 13px; color: var(--ink-2);
 @media (min-width: 1100px) and (min-height: 660px) {
   body.app-page.glance { height: 100vh; overflow: hidden; }
   body.app-page.glance .shell { height: 100vh; display: flex; flex-direction: column; padding-bottom: 16px; }
-  body.app-page.glance .stub-banner:not([hidden]) ~ .shell { height: calc(100vh - 40px); }
-  body.app-page.glance .topbar,
-  body.app-page.glance .stub-banner:not([hidden]) ~ .shell .topbar { position: relative; top: 0; }
+  body.app-page.glance .topbar { position: relative; top: 0; }
   body.app-page.glance .topbar::before { display: none; }
   body.app-page.glance footer { display: none; }
   body.app-page.glance .board { flex: 1; min-height: 0; margin-top: 16px; grid-template-columns: 370px minmax(0, 1fr); align-items: stretch; }
@@ -571,10 +566,17 @@ footer { margin-top: 36px; padding: 0 6px; font-size: 13px; color: var(--ink-2);
   body.app-page.glance #result {
     height: 100%; min-height: 0; gap: 16px;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    grid-template-areas: "kpis verdict" "issues offers" "toggle toggle";
+    grid-template-rows: auto minmax(150px, .9fr) minmax(0, 1fr) auto;
+    grid-template-areas: "kpis verdict" "chart chart" "issues offers" "toggle toggle";
   }
-  body.app-page.glance #result.no-offers { grid-template-areas: "kpis verdict" "issues issues" "toggle toggle"; }
+  body.app-page.glance #result.no-offers { grid-template-areas: "kpis verdict" "chart chart" "issues issues" "toggle toggle"; }
+  body.app-page.glance #result.no-chart { grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "kpis verdict" "issues offers" "toggle toggle"; }
+  body.app-page.glance #result.no-chart.no-offers { grid-template-areas: "kpis verdict" "issues issues" "toggle toggle"; }
+  body.app-page.glance #schedule-card { grid-area: chart; min-height: 0; display: flex; flex-direction: column; padding: 14px 20px 6px; }
+  body.app-page.glance #schedule-card .panel-head h3 { margin: 0; }
+  body.app-page.glance #schedule-card .panel-head p { margin: 2px 0 0; }
+  body.app-page.glance #schedule-card .chart { flex: 1; min-height: 70px; height: auto; margin: 10px 0 4px; }
+  body.app-page.glance #schedule-card .chart-x { margin-bottom: 4px; }
   body.app-page.glance #result > .kpis { grid-area: kpis; grid-template-columns: minmax(0, 1fr); }
   body.app-page.glance #result .kpi-hero { grid-row: auto; padding: 20px 22px; }
   body.app-page.glance #result .kpi-hero .kpi-value { font-size: clamp(48px, 4.6vw, 68px); margin-top: 8px; }

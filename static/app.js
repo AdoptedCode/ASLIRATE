@@ -99,7 +99,6 @@
     requestAnimationFrame(() => { d.classList.add("open"); scrim.classList.add("open"); });
     $("#view-toggle").setAttribute("aria-expanded", "true");
     if (state.last) {
-      renderChart(state.last.report.schedule, true);
       renderKfs(state.last.text[state.lang], true);
     }
     setTimeout(() => $("#drawer-close").focus(), 50);
@@ -345,7 +344,9 @@
   function setStub(info) {
     if (!info) return;
     state.embedder = info;
-    $("#stub-banner").hidden = !info.is_stub;
+    const pill = $("#stub-banner");
+    pill.hidden = !info.is_stub;
+    pill.title = t("stub_banner");
   }
 
   function fill(tbody, rows) {
@@ -507,6 +508,8 @@
     // schedule
     const rupee = (x) => "₹" + Number(x).toLocaleString("en-IN");
     $("#schedule-card").hidden = !report.schedule.length;
+    $("#schedule-details").hidden = !report.schedule.length;
+    $("#result").classList.toggle("no-chart", !report.schedule.length);
     renderChart(report.schedule, animate);
     if (animate) reveal(Array.from($("#result").children).filter((n) => getComputedStyle(n).display !== "none"));
     fill($("#schedule-table tbody"), report.schedule.map((s) => el("tr", null,

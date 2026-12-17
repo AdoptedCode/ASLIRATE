@@ -30,6 +30,9 @@ INTEREST_WORDS = re.compile(r"interest|\broi\b|rate\s+of\s+interest|byaa?j|vyaj|
 EMI_HINT = re.compile(r"\bemi\b|instal|per\s*month|/\s*mo|a\s+month|monthly|[x×]\s*\d+\s*(?:months?|mo)\b|"
                       r"ईएमआई|ईएमआय|किस्त|हप्त|प्रति\s*माह|दरमहा|हर\s*महीने|mahina|mahine", re.I)
 EMI_TIMES = re.compile(r"(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d+)?)\s*[x×]\s*\d+\s*(?:months?|mo|महीन|महिन)", re.I)
+# A fee read from the text that is at least this share of the loan is a total or a
+# price that the matcher filed as a fee, not a fee (no fee in the test set is above 10%).
+FEE_MAX_SHARE = 0.5
 PENAL_WORDS = re.compile(r"late|overdue|penal|delay|default|bounce|दंड|विलंब|देरी|उशीर|चूक|थकीत|बाउंस|बाउन्स", re.I)
 
 # (item key, categories that satisfy it). None = deterministic check.
@@ -205,6 +208,8 @@ def analyse(offer: OfferInput, classifier, type_detector=None, trap_detector=Non
         if (cat == "gst" and m.runner_up in FEE_CATEGORIES and (m.runner_up_score or 0) >= threshold
                 and f.fee_words and (f.amounts or any(p.value != offer.gst_pct for p in f.percents))):
             cat = m.runner_up
+        if cat in FEE_CATEGORIES and not (f.fee_words or f.amounts or f.percents):
+            continue  # "Lowest price for you": no fee word, no amount, no percent -> not a fee
         if cat in FEE_CATEGORIES:
             fee_rows.append((c, cat, f))
     effective = {c: cat for c, cat, _ in fee_rows}  # clause -> category after the GST rule
@@ -215,6 +220,8 @@ def analyse(offer: OfferInput, classifier, type_detector=None, trap_detector=Non
             continue  # the loan-amount sentence is never a fee, whatever the matcher said
         if f.amounts and any(a in (principal, cash_price) for a in f.amounts[:1]):
             continue  # an amount equal to the loan or the product price is not a fee
+        if f.amounts and principal and f.amounts[0] >= principal * FEE_MAX_SHARE:
+            continue  # "Pay ₹61,605" on a ₹59,900 loan is a total, not a fee
         amount, basis, pct = None, None, None
         if f.amounts:
             amount, basis = f.amounts[0], "amount"

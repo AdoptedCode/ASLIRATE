@@ -2,10 +2,12 @@
   "manifest_version": 3,
   "name": "AsliRate — loan offer checker",
   "short_name": "AsliRate",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Shows the real yearly cost of a loan or EMI offer on a page, after you ask. Sends only that section's visible text to your own ASLIRATE server.",
   "permissions": [
+    "activeTab",
     "contextMenus",
+    "scripting",
     "storage"
   ],
   "host_permissions": [

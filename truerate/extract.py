@@ -26,7 +26,14 @@ def normalise(text: str) -> str:
     text = text.translate(_DIGITS)
     text = text.replace(" ", " ").replace("​", "").replace("₹", "₹")
     text = re.sub(r"[ \t]+", " ", text)
+    # Shopping-site shorthand: "₹20,535/m" -> "₹20,535 per month", "x 3m" -> "x 3 months"
+    text = _SLASH_M.sub(r"\1 per month", text)
+    text = _TIMES_M.sub(r"\1 months", text)
     return text.strip()
+
+
+_SLASH_M = re.compile(r"(\d)\s*/\s*m(?![a-z])", re.I)
+_TIMES_M = re.compile(r"([x×]\s*\d{1,3})\s*m(?![a-z])", re.I)
 
 
 # ------------------------------------------------------------------ clauses

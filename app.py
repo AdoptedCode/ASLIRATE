@@ -120,6 +120,11 @@ def create_app(embedder, threshold: float | None = None, type_threshold: float |
     def index():
         return send_from_directory(STATIC, "index.html")
 
+    @app.get("/api/health")
+    def health():
+        """For the browser extension: is the server up? Makes no model call."""
+        return jsonify({"ok": True, "embedder": embedder_info(embedder)})
+
     @app.get("/api/ui")
     def ui():
         return jsonify({"ui": messages.UI, "examples": _load_json(EXAMPLES),
@@ -177,12 +182,16 @@ def create_app(embedder, threshold: float | None = None, type_threshold: float |
             best = ranked[0]
             if not page_reader.looks_like_offer(best):
                 return api_error("no_offer", 422, "error_no_offer")
-            offer = OfferInput(text=sections[best["index"]][:page_reader.MAX_SECTION_CHARS])
+            text = sections[best["index"]][:page_reader.MAX_SECTION_CHARS]
+            price_line = page_reader.price_line(data.get("price"), text)
+            if price_line:
+                text = price_line + "\n" + text
+            offer = OfferInput(text=text)
             result = full_check(offer, None)
         except EmbeddingError as exc:
             log.error("Embedding API error: %s", exc)
             return api_error("embedding_unavailable", 503, "error_api")
-        result["page"] = {"picked": best["index"], "ranked": ranked}
+        result["page"] = {"picked": best["index"], "ranked": ranked, "price_line": price_line}
         return jsonify(result)
 
     @app.get("/api/lender")

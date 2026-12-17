@@ -13,12 +13,16 @@ Shows the real yearly cost of a loan or EMI offer on a web page, **after you ask
    mask identifiers, and pass it to the extension's background worker, which sends it
    to **your own** ASLIRATE server (`POST /api/check`). The result panel then opens on the page.
 4. **Check this page** (toolbar button): click the AsliRate icon, then **Check this page**.
-   The page sends up to 8 candidate blocks of visible text (loan wording first, then other
-   blocks with an amount or a rate) to `POST /api/page`. There, Param 2 Embedding matches
-   each block's sentences to the loan phrase bank and the block that reads most like an
-   offer is analysed. On shopping sites, open the EMI details first ("EMI options", "View
-   all plans"), because the plans are often hidden until you click.
-5. Fallback: select any text, right-click, **Check with TrueRate**.
+   The popup first asks the server whether it is running (`GET /api/health`, no page
+   text). The page then sends up to 8 candidate blocks of visible text (loan or EMI
+   wording first, including shop shorthand such as "₹20,535/m" and "₹20,535 x 3m", then
+   other blocks with an amount or a rate) and the product price shown under the page
+   title (struck-out MRP prices are skipped) to `POST /api/page`. There, Param 2 Embedding
+   matches each block's sentences to the loan phrase bank, fixed rules look for an EMI
+   amount, a tenure, a rate and a fee, and the block with the most of both is analysed.
+   On shopping sites you can also open the EMI details first ("View EMI offers").
+   The prompt's **Check** button uses the same route with its one block.
+5. Fallback: select any text, right-click, **Check with AsliRate**.
 
 The server does all the work (BharatGen Param 2 Embedding + fixed rules + arithmetic).
 The extension never calls a model and never has the API key.
@@ -36,8 +40,10 @@ The extension never calls a model and never has the API key.
 - Page text is never stored or logged (not in `chrome.storage`, not in the console).
   `chrome.storage.sync` holds only two settings: the server address and the language.
 - Only the top frame is read. Sends at most 6,000 characters.
-- Permissions: `contextMenus`, `storage`, and host access to `http://127.0.0.1:5000`
-  and `http://localhost:5000`. Another server address needs your approval in the
+- Permissions: `contextMenus`, `storage`, `activeTab` + `scripting` (only so the popup can
+  add the content script to the one tab you clicked the icon on, when that tab was open
+  before the extension was installed or reloaded), and host access to
+  `http://127.0.0.1:5000` and `http://localhost:5000`. Another server address needs your approval in the
   options page (Chrome asks).
 
 ## Limits
@@ -45,6 +51,7 @@ The extension never calls a model and never has the API key.
 - It cannot read text inside **images**, **canvas** drawings, or **iframes from other
   sites** (cross-origin frames), nor PDFs opened in Chrome's viewer. Use copy and paste
   into the web app for those.
+- Animated price counters (a column of digits 0–9) are dropped from the text.
 - The section it picks is a best guess: the smallest visible block containing loan
   wording plus an amount or rate. If it picks the wrong part, select the text yourself
   and use the right-click item.

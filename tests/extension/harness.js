@@ -10,12 +10,14 @@
   const fake = {
     storage: { sync: { get: (defaults, cb) => cb(Object.assign({}, defaults, { lang: "en" })) } },
     runtime: {
+      id: "harness-test",
       sendMessage: async (msg) => {
         const page = msg.type === "aslirate-page";
         window.__T.sent.push(page ? msg.sections : msg.text);
+        if (page) window.__T.price = msg.price;
         const r = await fetch(page ? "/api/page" : "/api/check", { method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(page ? { sections: msg.sections } : { text: msg.text }) });
+          body: JSON.stringify(page ? { sections: msg.sections, price: msg.price } : { text: msg.text }) });
         return { ok: r.ok, status: r.status, data: await r.json() };
       },
       onMessage: { addListener: (f) => { window.__T.listeners.push(f); window.__T.onMessage = f; } },

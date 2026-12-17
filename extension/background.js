@@ -1,7 +1,8 @@
 // ASLIRATE background service worker (Manifest V3).
 // - Sends the section text it is given to the user's own ASLIRATE backend
 //   (POST {backendUrl}/api/check). The API key lives only in that backend.
-// - Adds the right-click "Check with TrueRate" item for selected text.
+// - Adds the right-click "Check with AsliRate" item for selected text.
+// - Answers the popup's "is the server running?" question (GET /api/health).
 // Page text is passed straight through: never stored, never logged.
 "use strict";
 
@@ -13,16 +14,20 @@ function getSettings() {
   return new Promise((resolve) => chrome.storage.sync.get(DEFAULTS, (s) => resolve(s || DEFAULTS)));
 }
 
-async function post(path, payload) {
+function post(path, payload) {
+  return request(path, payload, TIMEOUT_MS);
+}
+
+async function request(path, payload, timeoutMs) {
   const { backendUrl } = await getSettings();
   const url = String(backendUrl || DEFAULTS.backendUrl).replace(/\/+$/, "");
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(url + path, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      method: payload ? "POST" : "GET",
+      headers: payload ? { "Content-Type": "application/json" } : {},
+      body: payload ? JSON.stringify(payload) : undefined,
       signal: ctrl.signal,
       credentials: "omit",
       cache: "no-store",
@@ -38,6 +43,10 @@ async function post(path, payload) {
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg && msg.type === "aslirate-health" && !sender.tab) {   // from the toolbar popup
+    request("/api/health", null, 4000).then(sendResponse);
+    return true;
+  }
   if (!msg || !sender.tab) return;
   if (msg.type === "aslirate-check") {
     post("/api/check", { text: String(msg.text || "").slice(0, 6000) }).then(sendResponse);
@@ -45,13 +54,14 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
   if (msg.type === "aslirate-page" && Array.isArray(msg.sections)) {
     const sections = msg.sections.slice(0, 8).map((s) => String(s).slice(0, 6000));
-    post("/api/page", { sections }).then(sendResponse);
+    const price = String(msg.price || "").slice(0, 100);
+    post("/api/page", { sections, price }).then(sendResponse);
     return true;
   }
 });
 
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.create({ id: MENU_ID, title: "Check with TrueRate", contexts: ["selection"] });
+  chrome.contextMenus.create({ id: MENU_ID, title: "Check with AsliRate", contexts: ["selection"] });
 });
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {

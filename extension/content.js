@@ -8,8 +8,11 @@
 (function () {
   "use strict";
   if (window.top !== window) return;               // top frame only
-  if (window.__aslirateLoaded) return;
-  window.__aslirateLoaded = true;
+  // Run once per page. A copy left over from before the extension was reloaded is dead
+  // (its chrome.runtime is gone), so a fresh copy may then take over.
+  const alive = () => { try { return !!(chrome.runtime && chrome.runtime.id); } catch (e) { return false; } };
+  if (window.__aslirateAlive && window.__aslirateAlive()) return;
+  window.__aslirateAlive = alive;
 
   const D = window.ASLIRATE_DETECT;
   const I18N = window.ASLIRATE_I18N;
@@ -55,7 +58,7 @@
     button { font: inherit; border-radius: 8px; padding: 6px 12px; cursor: pointer; border: 1px solid #d8dde3; background: #fff; }
     button.primary { background: #0f5c4d; color: #fff; border-color: #0f5c4d; font-weight: 600; }
     .muted { color: #5b6672; font-size: 12px; }
-    .stub { background: #b42318; color: #fff; font-weight: 700; padding: 6px 8px; border-radius: 6px; margin: 8px 0; font-size: 12px; }
+    .stub { color: #8a5a00; background: #fff6dc; padding: 4px 8px; border-radius: 6px; margin: 8px 0; font-size: 12px; }
     .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-weight: 700; font-size: 12px; }
     .red { background: #fde8e6; color: #b42318; } .amber { background: #fff3d6; color: #9a5b00; } .green { background: #e3f4e8; color: #1d6b3a; }
     h2 { font-size: 17px; margin: 8px 0; }
@@ -116,10 +119,10 @@
   function showPrompt() {
     const check = el("button", "primary", t("check"));
     const later = el("button", null, t("dismiss"));
-    check.addEventListener("click", () => runCheck(() => {
+    check.addEventListener("click", () => runPageCheck(() => {
       // the page may have re-drawn the box since the prompt appeared
       if (!section || !section.isConnected) section = D.findOfferSections(document.body, 1)[0] || null;
-      return section ? D.extractVisibleText(section) : "";
+      return section ? [section] : [];
     }));
     later.addEventListener("click", () => { dismissed = true; unmount(); });
     setBox(el("div", "box",
@@ -139,15 +142,17 @@
     await send({ type: "aslirate-check", text });
   }
 
-  // "Check this page": candidate blocks go to the server, where Param 2 picks the offer.
-  async function runPageCheck() {
-    const sections = D.findCandidateSections(document.body, 8)
+  // Blocks go to the server, where Param 2 (plus fixed rules) picks the one that reads
+  // like an offer. The product price under the page title goes too, because shopping
+  // sites show the price and the EMI plans in different places.
+  async function runPageCheck(getBlocks) {
+    const sections = getBlocks()
       .map((s) => D.extractVisibleText(s)).filter((x) => x.trim().length > 20);
     if (!sections.length) {
       showMessage(t("nothing"));
       return;
     }
-    await send({ type: "aslirate-page", sections });
+    await send({ type: "aslirate-page", sections, price: D.findPagePrice(document) });
   }
 
   async function send(message) {
@@ -189,6 +194,7 @@
     box.append(el("div", null, el("span", "pill " + r.verdict, r.verdict_label), " ", el("span", "muted", r.based_on_text)));
     box.append(el("h2", null, r.headline));
     if (r.cost_error) box.append(el("p", "err", r.cost_error));
+    if (data.page && data.page.price_line) box.append(el("p", "muted", t("price_used") + " " + data.page.price_line.replace(/^[^:]*:\s*/, "")));
     if (r.loan_type) box.append(el("p", "muted", r.loan_type.line));
 
     box.append(el("h3", null, t("flags")));
@@ -238,6 +244,7 @@
 
   function scan() {
     scans++;
+    if (!alive()) { stop(); unmount(); return; }
     if (dismissed || host) return;
     if (D.looksSensitive(document, location)) { stop(); unmount(); return; }
     const sections = D.findOfferSections(document.body, 1);
@@ -260,11 +267,11 @@
     if (D.looksSensitive(document, location)) { sendResponse({ blocked: true }); return; }
     dismissed = true;
     stop();
-    runPageCheck();
+    runPageCheck(() => D.findCandidateSections(document.body, 8));
     sendResponse({ started: true });
   });
 
-  // Right-click "Check with TrueRate" on selected text (fallback).
+  // Right-click "Check with AsliRate" on selected text (fallback).
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (!msg || msg.type !== "aslirate-check-selection") return;
     if (D.looksSensitive(document, location)) { sendResponse({ blocked: true }); return; }

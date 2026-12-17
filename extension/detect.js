@@ -12,7 +12,9 @@
 
   // Loan / EMI wording (English, Hindi, Marathi). STRONG must be present, plus MONEY.
   const STRONG = new RegExp([
-    "\\bno[\\s-]*cost\\s*emi\\b", "\\bemis?\\b", "equated monthly", "processing\\s+fee",
+    "\\bno[\\s-]*cost\\s*emi\\b", "\\bemis?\\b",
+    // shopping shorthand: "₹20,535/m", "₹20,535 x 3m", "₹4,917 per month"
+    "\\d\\s*/\\s*m(?:o|onth)?\\b", "[x×]\\s*\\d{1,3}\\s*m(?:onths?)?\\b", "per\\s*month", "equated monthly", "processing\\s+fee",
     "interest\\s+rate", "rate\\s+of\\s+interest", "loan\\s+amount", "\\bapr\\b", "\\btenure\\b",
     "ईएमआई", "ईएमआय", "प्रक्रिया\\s*शुल्क", "प्रोसेसिंग\\s*(?:शुल्क|फीस)", "ब्याज\\s*दर",
     "व्याजदर", "व्याज\\s*दर", "किस्त", "हप्ता", "ऋण\\s*राशि", "कर्ज\\s*रक्कम",
@@ -25,7 +27,7 @@
   const SENSITIVE_URL = /(log[\s_-]?in|sign[\s_-]?in|sign[\s_-]?up|register|auth|oauth|sso|account|my-?profile|password|passcode|otp|verify|kyc|net-?banking|ibanking|wallet|checkout\/pay|payment|billing)/i;
   const SENSITIVE_TITLE = /(log\s?in|sign\s?in|sign\s?up|my account|password|otp|net\s?banking|लॉग\s*इन|पासवर्ड|खाता)/i;
 
-  const MIN_SECTION = 60;
+  const MIN_SECTION = 40;
   const MAX_SECTION = 4000;
   const MAX_SEND = 6000;
 
@@ -92,7 +94,53 @@
       lastBlock = block;
     }
     const text = parts.join("").replace(/[ \t]+\n/g, "\n").replace(/\n{2,}/g, "\n").trim();
-    return maskIdentifiers(text).slice(0, MAX_SEND);
+    return maskIdentifiers(dropCounters(text)).slice(0, MAX_SEND);
+  }
+
+  // Animated price counters render every digit 0-9 as its own line ("0\n1\n2\n…").
+  // Runs of six or more one-character lines are dropped.
+  function dropCounters(text) {
+    const out = [];
+    let run = [];
+    for (const line of text.split("\n")) {
+      if (line.trim().length <= 1) { run.push(line); continue; }
+      if (run.length < 6) out.push(...run);
+      run = [];
+      out.push(line);
+    }
+    if (run.length < 6) out.push(...run);
+    return out.filter((l) => l.trim()).join("\n");
+  }
+
+  // The product price shown under the page title (shopping pages), e.g. "₹59,900".
+  // Struck-out prices (MRP) are skipped. Returns "" when none is found.
+  const PRICE_ONLY = /^(?:₹|rs\.?|inr)\s?\d[\d,]*(?:\.\d{1,2})?$/i;
+  function struck(el) {
+    for (let n = el, i = 0; n && n.nodeType === 1 && i < 4; n = n.parentElement, i++) {
+      if (n.tagName === "DEL" || n.tagName === "S" || n.tagName === "STRIKE") return true;
+      const deco = (n.ownerDocument.defaultView || window).getComputedStyle(n).textDecorationLine || "";
+      if (deco.includes("line-through")) return true;
+    }
+    return false;
+  }
+  function findPagePrice(doc) {
+    doc = doc || document;
+    const h1 = Array.from(doc.querySelectorAll("h1")).find((h) => isVisible(h));
+    if (!h1) return "";
+    let seen = 0;
+    for (const node of textNodes(doc.body)) {
+      if (!(h1.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) || h1.contains(node)) continue;
+      if (++seen > 300) break;
+      const p = node.parentElement;
+      for (const cand of [node.nodeValue, p.textContent, p.parentElement && p.parentElement.textContent]) {
+        const v = String(cand || "").replace(/\s+/g, "");
+        if (v.length <= 16 && PRICE_ONLY.test(v)) {
+          if (struck(p)) break;
+          return v;
+        }
+      }
+    }
+    return "";
   }
 
   function maskIdentifiers(text) {
@@ -159,5 +207,6 @@
   }
 
   root.ASLIRATE_DETECT = { looksSensitive, findOfferSections, findCandidateSections, extractVisibleText, maskIdentifiers,
+    findPagePrice, dropCounters,
     STRONG, MONEY, MAX_SEND };
 })(typeof window !== "undefined" ? window : globalThis);
