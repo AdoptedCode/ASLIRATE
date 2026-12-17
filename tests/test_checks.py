@@ -214,3 +214,43 @@ def test_penal_percent_is_not_taken_as_rate():
     rep = analyse(OfferInput(text="Late payment interest of 2% per month on overdue EMIs.",
                              principal=20000, tenure_months=6), MisfileAll())
     assert rep["inputs"]["quoted_rate_pct"] is None
+
+
+# ------------------------------------------------------------------ rules found with the real model
+class FileAs:
+    """Files every clause under one category, like an over-eager real-model match."""
+    threshold = 0.5
+
+    def __init__(self, category):
+        self.category = category
+
+    def classify(self, clauses):
+        return [Match(text=c, category=self.category, score=0.8, best_category=self.category,
+                      nearest="-", nearest_lang="en", runner_up=None, runner_up_score=None) for c in clauses]
+
+
+def test_price_line_is_never_the_emi():
+    rep = analyse(OfferInput(text="Price ₹24,999. No Cost EMI: ₹4,167 x 6 months.", loan_type="shopping_emi"),
+                  FileAs("emi_amount"))
+    assert rep["inputs"]["emi"] == 4167
+
+
+def test_emi_as_large_as_the_loan_is_dropped():
+    rep = analyse(OfferInput(text="Monthly payment ₹50,000.", principal=50000, tenure_months=12, quoted_rate_pct=12),
+                  FileAs("emi_amount"))
+    assert rep["inputs"]["emi"] is None
+
+
+def test_rate_type_not_taken_from_a_resemblance():
+    rep = analyse(OfferInput(text="Interest 16% per year.", principal=50000, tenure_months=12),
+                  FileAs("flat_rate_quote"))
+    assert rep["inputs"]["rate_type"] is None
+
+
+def test_rate_type_worked_out_from_emi():
+    rep = analyse(OfferInput(text="Interest 16% per year.", principal=50000, tenure_months=12, emi=4537),
+                  FileAs("other"))
+    assert rep["inputs"]["rate_type"] == "reducing" and rep["inputs"]["sources"]["rate_type"] == "emi"
+    rep = analyse(OfferInput(text="Interest 16% per year.", principal=50000, tenure_months=12, emi=4833),
+                  FileAs("other"))
+    assert rep["inputs"]["rate_type"] == "flat"

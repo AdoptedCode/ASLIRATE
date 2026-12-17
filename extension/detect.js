@@ -138,6 +138,26 @@
     return found;
   }
 
-  root.ASLIRATE_DETECT = { looksSensitive, findOfferSections, extractVisibleText, maskIdentifiers,
+  // For "Check this page": loan-worded blocks first, then other visible blocks with an
+  // amount or a rate, so the server (Param 2) can pick the one that reads like an offer.
+  function findCandidateSections(rootEl, limit) {
+    rootEl = rootEl || document.body;
+    limit = limit || 8;
+    const out = findOfferSections(rootEl, limit);
+    if (out.length >= limit) return out;
+    for (const node of textNodes(rootEl)) {
+      if (!MONEY.test(node.nodeValue)) continue;
+      let el = node.parentElement;
+      while (el && el !== rootEl && plainText(el).length < MIN_SECTION * 2) el = el.parentElement;
+      if (!el || el === rootEl || el === rootEl.ownerDocument.documentElement) continue;
+      if (plainText(el).length > MAX_SECTION) continue;
+      if (out.some((f) => f === el || f.contains(el) || el.contains(f))) continue;
+      out.push(el);
+      if (out.length >= limit) break;
+    }
+    return out;
+  }
+
+  root.ASLIRATE_DETECT = { looksSensitive, findOfferSections, findCandidateSections, extractVisibleText, maskIdentifiers,
     STRONG, MONEY, MAX_SEND };
 })(typeof window !== "undefined" ? window : globalThis);

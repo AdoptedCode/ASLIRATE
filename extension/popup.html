@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AsliRate</title>
+<style>
+  body { margin: 0; width: 300px; font: 14px/1.45 -apple-system, "Segoe UI", "Nirmala UI", "Noto Sans Devanagari", sans-serif; color: #1d1d1f; background: #f5f5f7; }
+  .wrap { padding: 16px; display: grid; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; }
+  .brand img { width: 26px; height: 26px; }
+  button { font: inherit; border: 0; border-radius: 999px; padding: 12px 16px; font-weight: 600; cursor: pointer; color: #fff;
+    background: linear-gradient(135deg, #ff8a24, #e5321b); box-shadow: 0 6px 16px rgba(229, 50, 27, .3); transition: transform .2s; }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .7; }
+  p { margin: 0; color: #6e6e73; font-size: 12.5px; }
+  #status { color: #1d1d1f; font-size: 13px; min-height: 1em; }
+  a { color: #6e6e73; font-size: 12.5px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand"><img src="logo.svg" alt=""> AsliRate</div>
+    <button id="scan" type="button">Check this page</button>
+    <p id="status" role="status"></p>
+    <p>Reads only the visible text of this tab, only now, and sends it to your own AsliRate server. Open the EMI details on the page first (for example "View EMI plans").</p>
+    <a href="options.html" target="_blank">Settings</a>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+[
+  {
+    "id": "hdfc-personal",
+    "lender": "HDFC Bank",
+    "regulated_entity": "HDFC Bank Ltd",
+    "product": "Personal loan",
+    "loan_types": [
+      "personal_app"
+    ],
+    "rate_pct": 9.99,
+    "rate_type": "reducing",
+    "other_fees": 6500,
+    "fees_include_gst": false,
+    "max_amount": 10000000,
+    "max_tenure_months": 84,
+    "url": "https://www.hdfc.bank.in/personal-loan.html",
+    "source_url": "https://www.hdfc.bank.in/personal-loan/interest-rates-and-charges",
+    "source": "lender",
+    "as_of": "2026-12-17"
+  },
+  {
+    "id": "sbi-xpress-credit",
+    "lender": "State Bank of India",
+    "regulated_entity": "State Bank of India",
+    "product": "Xpress Credit personal loan",
+    "loan_types": [
+      "personal_app"
+    ],
+    "rate_pct": 11.15,
+    "rate_type": "reducing",
+    "processing_fee_pct": 1.5,
+    "processing_fee_min": 1000,
+    "processing_fee_max": 15000,
+    "fees_include_gst": false,
+    "max_amount": 3500000,
+    "max_tenure_months": 72,
+    "url": "https://sbi.bank.in/en/web/faq-s/faq-personal-loan",
+    "source_url": "https://www.wishfin.com/personal-loan/sbi-bank",
+    "source": "comparison_site",
+    "as_of": "2026-12-17"
+  },
+  {
+    "id": "bajaj-personal",
+    "lender": "Bajaj Finance",
+    "regulated_entity": "Bajaj Finance Ltd",
+    "product": "Personal loan",
+    "loan_types": [
+      "personal_app"
+    ],
+    "rate_pct": 10.0,
+    "rate_type": "reducing",
+    "processing_fee_pct": 4.13,
+    "fees_include_gst": true,
+    "min_amount": 40000,
+    "max_amount": 5500000,
+    "max_tenure_months": 96,
+    "url": "https://www.bajajfinserv.in/personal-loan-processing-fees-and-interest-rates",
+    "source_url": "https://www.bajajfinserv.in/personal-loan-processing-fees-and-interest-rates",
+    "source": "lender",
+    "as_of": "2026-12-17"
+  },
+  {
+    "id": "sbi-gold",
+    "lender": "State Bank of India",
+    "regulated_entity": "State Bank of India",
+    "product": "Personal gold loan",
+    "loan_types": [
+      "gold_loan"
+    ],
+    "rate_pct": 8.65,
+    "rate_type": "reducing",
+    "processing_fee_pct": 0.25,
+    "processing_fee_min": 250,
+    "fees_include_gst": false,
+    "min_tenure_months": 3,
+    "max_tenure_months": 36,
+    "url": "https://sbi.bank.in/web/personal-banking/loans/gold-loan/personal-gold-loans",
+    "source_url": "https://cleartax.in/s/sbi-gold-loan-interest-rate",
+    "source": "comparison_site",
+    "as_of": "2026-12-17"
+  },
+  {
+    "id": "sbi-home",
+    "lender": "State Bank of India",
+    "regulated_entity": "State Bank of India",
+    "product": "Home loan (floating)",
+    "loan_types": [
+      "home_loan"
+    ],
+    "rate_pct": 7.25,
+    "rate_type": "reducing",
+    "processing_fee_pct": 0.35,
+    "processing_fee_min": 2000,
+    "processing_fee_max": 10000,
+    "fees_include_gst": false,
+    "url": "https://sbi.bank.in",
+    "source_url": "https://www.bankbazaar.com/sbi-home-loan.html",
+    "source": "comparison_site",
+    "as_of": "2026-12-17"
+  },
+  {
+    "id": "hdfc-home",
+    "lender": "HDFC Bank",
+    "regulated_entity": "HDFC Bank Ltd",
+    "product": "Home loan (floating)",
+    "loan_types": [
+      "home_loan"
+    ],
+    "rate_pct": 8.1,
+    "rate_type": "reducing",
+    "processing_fee_pct": 0.5,
+    "processing_fee_min": 4000,
+    "fees_include_gst": false,
+    "url": "https://www.hdfc.bank.in/home-loan/interest-rates-and-charges",
+    "source_url": "https://www.hdfc.bank.in/home-loan/interest-rates-and-charges",
+    "source": "lender",
+    "as_of": "2026-12-17"
+  }
+]

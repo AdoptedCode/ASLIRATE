@@ -14,7 +14,7 @@ JS = {p.name: p.read_text(encoding="utf-8") for p in EXT.glob("*.js")}
 def test_manifest_v3_and_files_exist():
     assert MANIFEST["manifest_version"] == 3
     files = [MANIFEST["background"]["service_worker"], MANIFEST["options_page"],
-             MANIFEST["action"]["default_popup"]]
+             MANIFEST["action"]["default_popup"], "popup.js", "logo.svg"]
     for cs in MANIFEST["content_scripts"]:
         files += cs["js"]
     for f in files:
@@ -59,15 +59,20 @@ def test_no_innerhtml_in_content_scripts():
 
 def test_only_check_endpoint_called():
     calls = re.findall(r"fetch\(([^,]+)", JS["background.js"])
-    assert calls == ['url + "/api/check"']
-    assert "fetch(" not in JS["content.js"] and "fetch(" not in JS["detect.js"]
+    assert calls == ["url + path"]
+    assert set(re.findall(r'post\("(/api/[a-z]+)"', JS["background.js"])) == {"/api/check", "/api/page"}
+    assert all("fetch(" not in JS[f] for f in ("content.js", "detect.js", "popup.js"))
 
 
 def test_nothing_sent_before_click():
     src = JS["content.js"]
     # the only places that send text: the Check button handler and the context-menu fallback
-    assert src.count('sendMessage({ type: "aslirate-check"') == 1
+    assert src.count('send({ type: "aslirate-check"') == 1
     assert 'check.addEventListener("click", () => runCheck(' in src
+    # the whole-page check starts only from the toolbar popup's button
+    assert src.count('send({ type: "aslirate-page"') == 1
+    assert 'msg.type !== "aslirate-scan"' in src and "aslirate-scan" in JS["popup.js"]
+    assert 'addEventListener("click"' in JS["popup.js"]
 
 
 def test_context_menu_label_and_limits_documented():

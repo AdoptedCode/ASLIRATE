@@ -66,6 +66,7 @@ Text is normalised to NFC first. Every vector is cached on disk under
 | 5 | `traps.TrapDetector.index` | the 140 known-pattern phrases, plus the phrases of #1 (from the cache) | once at start-up |
 | 6 | `traps.TrapDetector.match` | each clause (from the cache after #2) | every check |
 | 7 | `compare.compare` (`/api/compare`) | #2, #4 and #6 for each of the two offers | every comparison |
+| 7b | `page.rank_sections` (`/api/page`, the extension's "Check this page") | the clauses of up to 8 visible text blocks from the page the user chose to check; Param 2 decides which block reads like a loan offer, then #2, #4 and #6 run on it | each page check |
 | 8 | `check_api.py` | 4 fixed test sentences: one request as a string, one as a list, then the cached path | when you run it |
 | 9 | `eval/run_eval.py` | #1, #3 and #5, plus every text in `eval/*.csv` and the string "dimension check" | when you run it |
 
@@ -185,28 +186,23 @@ Results open in a short summary:
 checklist, all flags and patterns, fees and matched sentences. The choice is remembered.
 Compare mode works the same way.
 
-## Partner offers (referral links)
+## Other lenders' published rates
 
-If the team adds partner lenders to `data/partner_offers.json`, AsliRate lists those with a
-**lower real yearly cost** for the same amount, tenure and loan type as the offer being
-checked.
+`data/market_offers.json` lists published terms from lenders, researched by the team
+(December 2026) from the lenders' own pages or, where noted, comparison sites.
 
-- **Data:** offers come only from that file. The team writes it from each lender's
-  published terms and keeps the `as_of` date current. The repository ships it empty, so
-  nothing is shown until real offers are added. The format is in `truerate/partners.py`.
-- **Calculation:** each partner's APR is worked out with the same `calc.compute_cost` as
-  the user's offer (fees plus GST, IRR on the net amount). No model is used.
-- **Selection:** offers are shown only if they are cheaper (by more than 0.05 points), and
-  sorted by APR, lowest first. There is no field for referral fees, so ranking cannot use them.
-  At most three are shown.
-- **Disclosure:** every list says AsliRate may earn a referral fee, that offers are listed by
-  real yearly cost, the date of the terms, and that the approved terms may differ, so the
-  user should check the lender's KFS.
-- **Links:** `https` only, opened in a new tab with `rel="sponsored noopener noreferrer"`.
-  Nothing about the user or their offer is added to the link.
-- **Before you launch this:** a website that refers borrowers to lenders for a fee may count
-  as a lending service provider under RBI's Digital Lending Directions, 2025. Check this with
-  the partner lenders, and list only RBI-regulated lenders.
+- **Which rate and fee:** each entry uses the lender's **lowest published rate** together
+  with its **highest published fee**. Every entry has its source link and the date it was
+  checked.
+- **How offers are chosen:** for the same amount, tenure and loan type as the checked offer,
+  each lender's APR is worked out with the same `calc.compute_cost`. Only lower ones are
+  shown, cheapest first, at most three.
+- **What the page tells the user:** these are published starting rates, not offers to them;
+  the rate they get depends on their credit profile; and AsliRate earns nothing from the
+  links. There are no referral fields.
+- **Keeping it current:** rates change, so re-check the file regularly. Lenders whose
+  published figures conflicted too much were left out (for example some gold-loan NBFCs),
+  as were card EMI schemes whose fees vary by product.
 
 ## Shareable verdict card
 
@@ -263,7 +259,21 @@ Re-run `eval/run_eval.py` after changing one. The clause and type defaults are s
 {"as_of": "YYYY-MM-DD", "source_url": "..."}
 ```
 
-**Extension**: see [extension/README.md](extension/README.md).
+**Home page and checker**: `/` is the home page; the checker is at `/app`. On a laptop
+screen the checker fits without scrolling, and **View all details** opens a side sheet.
+
+**Extension** (Chrome, developer mode; not yet in the Chrome Web Store):
+1. Start the server (`python app.py`).
+2. In Chrome, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**
+   and choose the `extension/` folder.
+3. On a product or loan page (for example a phone on a shopping site), first open the EMI
+   details on the page (for example "EMI options" or "View all plans").
+4. Click the AsliRate icon in the toolbar, then **Check this page**. The result opens on the
+   page.
+5. Alternatives: click **Check** on the prompt that appears by itself, or select text,
+   right-click and choose **Check with TrueRate**.
+
+More in [extension/README.md](extension/README.md).
 
 **Tests**: `pytest` runs offline with a hash-based **test stub** embedder (`tests/`). Stub
 results are marked TEST MODE everywhere and are never reported as results. Use

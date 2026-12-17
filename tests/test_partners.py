@@ -1,5 +1,5 @@
-"""Partner offers: eligibility, ranking by real yearly cost, disclosure, safe links.
-The partner file used here is fictional (tests/fixtures/partner_offers.json)."""
+"""Other lenders' published rates: eligibility, ranking by real yearly cost,
+disclosure, safe links. The file used here is fictional (tests/fixtures/market_offers.json)."""
 
 import json
 from pathlib import Path
@@ -10,7 +10,7 @@ from truerate import messages
 from truerate import partners as P
 from truerate.calc import Fee, compute_cost
 
-FIX = Path(__file__).resolve().parent / "fixtures" / "partner_offers.json"
+FIX = Path(__file__).resolve().parent / "fixtures" / "market_offers.json"
 OFFERS = P.load_offers(FIX)
 
 
@@ -48,21 +48,25 @@ def test_amount_and_tenure_limits():
 def test_nothing_when_user_offer_is_already_cheapest_or_unknown():
     assert P.find_lower_cost(OFFERS, report(apr=8.0))["status"] == "none_lower"
     assert P.find_lower_cost(OFFERS, {"cost": None, "loan_type": {"used": "personal_app"}})["status"] == "no_cost"
-    assert P.find_lower_cost([], report())["status"] == "no_partners"
+    assert P.find_lower_cost([], report())["status"] == "no_offers"
 
 
 def test_missing_file_means_no_offers(tmp_path):
     assert P.load_offers(tmp_path / "none.json") == []
 
 
-def test_shipped_file_has_no_made_up_offers():
-    assert P.load_offers() == []
+def test_shipped_file_loads_and_every_offer_has_a_source_and_date():
+    offers = P.load_offers()
+    assert offers, "data/market_offers.json should list researched offers"
+    for o in offers:
+        assert o.source_url.startswith("https://") and o.url.startswith("https://")
+        assert o.source in P.SOURCES and len(o.as_of) == 10
 
 
 @pytest.mark.parametrize("url", ["http://example.com/x", "javascript:alert(1)", "example.com/x", "ftp://x"])
 def test_only_https_links(tmp_path, url):
     raw = json.loads(FIX.read_text(encoding="utf-8"))[:1]
-    raw[0]["referral_url"] = url
+    raw[0]["url"] = url
     p = tmp_path / "p.json"
     p.write_text(json.dumps(raw), encoding="utf-8")
     with pytest.raises(ValueError, match="https"):
@@ -72,7 +76,7 @@ def test_only_https_links(tmp_path, url):
 def test_link_is_passed_unchanged():
     r = P.find_lower_cost(OFFERS, report())
     for o in r["offers"]:
-        assert o["referral_url"] == next(x.referral_url for x in OFFERS if x.id == o["id"])
+        assert o["url"] == next(x.url for x in OFFERS if x.id == o["id"])
 
 
 @pytest.mark.parametrize("lang", messages.LANGS)
@@ -81,11 +85,11 @@ def test_render_has_disclosure_and_no_banned_words(lang):
     assert out["disclosure"] and "2026-11-20" in out["disclosure"]   # oldest terms date
     assert out["offers"][0]["button"] and out["offers"][0]["url"].startswith("https://")
     blob = json.dumps(out, ensure_ascii=False).lower()
-    for bad in ("best", "fair rate", "guaranteed", "scam", "recommended"):
+    for bad in ("best", "fair rate", "guaranteed", "scam", "recommended", "referral", "sponsored"):
         assert bad not in blob
     assert messages.render_partners({"status": "none_lower", "offers": []}, lang) is None
 
 
-def test_ranking_never_uses_fee_field():
+def test_no_referral_fields():
     src = Path(P.__file__).read_text(encoding="utf-8")
-    assert "commission" not in src and "payout" not in src
+    assert "referral_url" not in src and "payout" not in src

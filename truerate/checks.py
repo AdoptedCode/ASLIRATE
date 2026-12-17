@@ -25,6 +25,11 @@ RATE_CATEGORIES = ("flat_rate_quote", "reducing_rate_quote")
 # Deterministic fallback for the quoted rate, used when no clause was filed as a rate:
 # an interest word plus a percent, in a clause that is not about fees or penalties.
 INTEREST_WORDS = re.compile(r"interest|\broi\b|rate\s+of\s+interest|byaa?j|vyaj|ब्याज|व्याज", re.I)
+# EMI from the text (no model): the clause must not be about the price, and lines that
+# say "EMI", "per month" or "x 6 months" come first. A model match alone is not enough.
+EMI_HINT = re.compile(r"\bemi\b|instal|per\s*month|/\s*mo|a\s+month|monthly|[x×]\s*\d+\s*(?:months?|mo)\b|"
+                      r"ईएमआई|ईएमआय|किस्त|हप्त|प्रति\s*माह|दरमहा|हर\s*महीने|mahina|mahine", re.I)
+EMI_TIMES = re.compile(r"(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d+)?)\s*[x×]\s*\d+\s*(?:months?|mo|महीन|महिन)", re.I)
 PENAL_WORDS = re.compile(r"late|overdue|penal|delay|default|bounce|दंड|विलंब|देरी|उशीर|चूक|थकीत|बाउंस|बाउन्स", re.I)
 
 # (item key, categories that satisfy it). None = deterministic check.
@@ -116,12 +121,20 @@ def analyse(offer: OfferInput, classifier, type_detector=None, trap_detector=Non
         sources["tenure_months"] = "text"
 
     emi = offer.emi
-    emi_clauses = [r for r in of("emi_amount") if r[2].amounts]
+    emi_clauses = [r for r in of("emi_amount") if r[2].amounts and not loan_types.PRICE_WORDS.search(r[0])]
+    emi_clauses.sort(key=lambda r: 0 if EMI_HINT.search(r[0]) else 1)
     if emi:
         sources["emi"] = "input"
     elif emi_clauses:
         emi = emi_clauses[0][2].amounts[0]
         sources["emi"] = "text"
+    else:  # "₹4,167 x 6 months" even if the matcher filed it elsewhere
+        for c in clauses:
+            m = EMI_TIMES.search(extract.normalise(c))
+            if m:
+                emi = float(m.group(1).replace(",", ""))
+                sources["emi"] = "text"
+                break
     payment_model = offer.payment_model
     if used_type == "gold_loan" and not emi:
         payment_model = "bullet"  # gold loans: one payment at the end unless an EMI is given
@@ -137,6 +150,10 @@ def analyse(offer: OfferInput, classifier, type_detector=None, trap_detector=Non
         if not principal and cash_price:
             principal = cash_price
             sources["principal"] = sources["cash_price"]
+    # An instalment read from the text can never be as large as the whole loan.
+    if sources.get("emi") == "text" and principal and tenure and tenure > 1 and emi >= principal:
+        emi = None
+        sources.pop("emi", None)
 
     quoted = offer.quoted_rate_pct
     rate_type = offer.rate_type if offer.rate_type in ("flat", "reducing") else None
@@ -162,12 +179,12 @@ def analyse(offer: OfferInput, classifier, type_detector=None, trap_detector=Non
         sources["quoted_rate_pct"] = "text"
     if rate_type:
         sources["rate_type"] = "input"
-    elif rate_clause:
-        rate_type = rate_clause[2].rate_type or (
-            "flat" if rate_clause[1].category == "flat_rate_quote" else
-            "reducing" if rate_clause[1].category == "reducing_rate_quote" else None)
-        if rate_type:
-            sources["rate_type"] = "text"
+    elif rate_clause and rate_clause[2].rate_type:
+        # Only explicit words ("flat", "reducing", "घटते शेष"...) set the type; a sentence
+        # merely resembling a flat-rate example is not evidence (the real model files
+        # "16% वार्षिक" under flat_rate_quote).
+        rate_type = rate_clause[2].rate_type
+        sources["rate_type"] = "text"
     floating = any(f.floating for _, m, f in rows)
 
     stated_apr = None
@@ -235,6 +252,15 @@ def analyse(offer: OfferInput, classifier, type_detector=None, trap_detector=Non
     contingent = [{"key": m.category, "clause": c, "amounts": f.amounts,
                    "percents": [p.value for p in f.percents]}
                   for c, m, f in of(*CONTINGENT_CATEGORIES)]
+
+    # Rate type not stated: let the arithmetic decide when the EMI matches one of them.
+    if (rate_type is None and emi and quoted and principal and tenure and tenure > 1
+            and payment_model == "emi"):
+        red, flt = emi_reducing(principal, quoted, tenure), emi_flat(principal, quoted, tenure)
+        guess, exp = ("reducing", red) if abs(emi - red) <= abs(emi - flt) else ("flat", flt)
+        if abs(emi - exp) / exp <= EMI_MISMATCH_REL:
+            rate_type = guess
+            sources["rate_type"] = "emi"
 
     # ---------------------------------------------------------------- cost
     cost, cost_error, sched = None, None, []

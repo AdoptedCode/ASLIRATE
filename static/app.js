@@ -80,20 +80,41 @@
   // Summary view (default) or all details; remembered between visits.
   function applyView(animate) {
     const full = state.view === "full";
-    ["#result", "#compare-result"].forEach((sel) => { $(sel).dataset.view = full ? "full" : "simple"; });
-    ["#view-toggle", "#cmp-view-toggle"].forEach((sel) => {
-      const b = $(sel);
-      b.setAttribute("aria-expanded", String(full));
-      b.querySelector(".vt-label").textContent = t(full ? "view_less" : "view_more");
-    });
+    $("#compare-result").dataset.view = full ? "full" : "simple";
+    const cb = $("#cmp-view-toggle");
+    cb.setAttribute("aria-expanded", String(full));
+    cb.querySelector(".vt-label").textContent = t(full ? "view_less" : "view_more");
+    $("#view-toggle .vt-label").textContent = t("view_more");
     if (animate && full) {
       const box = state.mode === "compare" ? $("#compare-result") : $("#result");
       reveal(box.querySelectorAll(":scope > .adv, :scope .kpi.adv"));
-      if (state.mode === "check" && state.last) renderChart(state.last.report.schedule, true);
     }
   }
 
+  let lastFocus = null;
+  function openDrawer() {
+    const d = $("#details-drawer"), scrim = $("#drawer-scrim");
+    lastFocus = document.activeElement;
+    d.hidden = false; scrim.hidden = false;
+    requestAnimationFrame(() => { d.classList.add("open"); scrim.classList.add("open"); });
+    $("#view-toggle").setAttribute("aria-expanded", "true");
+    if (state.last) {
+      renderChart(state.last.report.schedule, true);
+      renderKfs(state.last.text[state.lang], true);
+    }
+    setTimeout(() => $("#drawer-close").focus(), 50);
+  }
+  function closeDrawer() {
+    const d = $("#details-drawer"), scrim = $("#drawer-scrim");
+    if (d.hidden) return;
+    d.classList.remove("open"); scrim.classList.remove("open");
+    $("#view-toggle").setAttribute("aria-expanded", "false");
+    setTimeout(() => { d.hidden = true; scrim.hidden = true; }, REDUCED ? 0 : 450);
+    if (lastFocus) lastFocus.focus();
+  }
+
   function toggleView() {
+    if (state.mode === "check") { openDrawer(); return; }
     state.view = state.view === "full" ? "simple" : "full";
     try { localStorage.setItem("aslirate_view", state.view); } catch (e) { /* storage blocked */ }
     applyView(true);
@@ -112,7 +133,7 @@
       : [el("li", { class: "ok" }, el("span", null, t("top_issues_none")))]));
   }
 
-  // Partner offers: pre-written lines from the server; links must be https.
+  // Other lenders' lower published rates: pre-written lines from the server; https links only.
   function renderPartners(p) {
     const panel = $("#partners-panel");
     panel.hidden = !p || !p.offers || !p.offers.length;
@@ -120,16 +141,19 @@
     $("#partners-title").textContent = p.title;
     $("#partners-sub").textContent = p.sub;
     $("#partners-disclosure").textContent = p.disclosure;
-    $("#partners-list").replaceChildren(...p.offers.filter((o) => /^https:\/\//.test(o.url)).map((o) => {
-      const a = el("a", { class: "offer-cta", target: "_blank", rel: "sponsored noopener noreferrer" }, o.button);
+    const https = (u) => /^https:\/\//.test(u || "");
+    $("#partners-list").replaceChildren(...p.offers.filter((o) => https(o.url)).map((o) => {
+      const a = el("a", { class: "offer-cta", target: "_blank", rel: "noopener noreferrer" }, o.button);
       a.href = o.url;
+      const src = https(o.source_url) ? el("a", { class: "offer-src", target: "_blank", rel: "noopener noreferrer" }, o.source_label) : null;
+      if (src) src.href = o.source_url;
       return el("article", { class: "offer" },
-        el("div", { class: "offer-name" }, o.lender),
+        el("div", { class: "offer-name" }, o.lender, o.product ? el("span", { class: "offer-product" }, " · " + o.product) : null),
         a,
-        el("div", { class: "offer-apr" }, o.apr),
-        el("div", { class: "offer-meta" }, o.apr_line),
-        o.saving ? el("span", { class: "offer-save" }, o.saving) : null,
-        el("div", { class: "offer-meta" }, o.terms + " · " + o.lender_line));
+        el("div", { class: "offer-row" }, el("span", { class: "offer-apr" }, o.apr),
+          o.saving ? el("span", { class: "offer-save" }, o.saving) : null),
+        el("div", { class: "offer-meta offer-vs" }, o.apr_line),
+        el("div", { class: "offer-meta" }, o.terms + " · " + o.lender_line + (src ? " · " : ""), src));
     }));
   }
 
@@ -158,6 +182,8 @@
     $("#compare-mode").hidden = mode !== "compare";
     document.querySelectorAll(".modes button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
     moveThumb($(".seg.modes"));
+    document.body.classList.toggle("glance", mode === "check");
+    if (mode !== "check") closeDrawer();
     const shown = $(mode === "check" ? "#check-mode" : "#compare-mode");
     if (!REDUCED) { shown.classList.remove("mode-enter"); void shown.offsetWidth; shown.classList.add("mode-enter"); }
   }
@@ -260,13 +286,11 @@
   }
 
   function renderExamples() {
-    const box = $("#example-buttons");
-    box.replaceChildren();
-    state.examples.forEach((ex) => {
-      const b = el("button", { type: "button", class: "chip" }, ex.title[state.lang] || ex.title.en);
-      b.addEventListener("click", () => loadExample(ex));
-      box.append(b);
-    });
+    const sel = $("#example-select");
+    const keep = sel.value;
+    sel.replaceChildren(el("option", { value: "" }, "—"),
+      ...state.examples.map((ex) => el("option", { value: ex.id }, ex.title[state.lang] || ex.title.en)));
+    sel.value = keep;
   }
 
   function loadExample(ex) {
@@ -408,6 +432,10 @@
     renderKfs(r, animate);
     renderTopIssues(r);
     renderPartners(r.partners);
+    $("#result").classList.toggle("no-offers", !(r.partners && r.partners.offers && r.partners.offers.length));
+    const vl = $("#verdict-lender");
+    vl.hidden = !r.lender;
+    vl.textContent = r.lender ? r.lender.line : "";
 
     const v = $("#verdict");
     v.className = "panel verdict " + r.verdict;
@@ -587,6 +615,13 @@
     $("#copy-btn").addEventListener("click", copyCard);
     $("#image-btn").addEventListener("click", saveImage);
     $("#view-toggle").addEventListener("click", toggleView);
+    $("#drawer-close").addEventListener("click", closeDrawer);
+    $("#drawer-scrim").addEventListener("click", closeDrawer);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+    $("#example-select").addEventListener("change", (e) => {
+      const ex = state.examples.find((x) => x.id === e.target.value);
+      if (ex) loadExample(ex);
+    });
     $("#cmp-view-toggle").addEventListener("click", toggleView);
     $("#theme-btn").addEventListener("click", () => {
       const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
@@ -595,6 +630,10 @@
     });
     window.addEventListener("resize", moveThumbs);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveThumbs);
+    // /app?example=<id> runs that example straight away (used by the home page)
+    const exId = new URLSearchParams(location.search).get("example");
+    const ex = exId && state.examples.find((e) => e.id === exId);
+    if (ex) loadExample(ex);
   }
 
   init();

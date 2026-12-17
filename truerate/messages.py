@@ -1073,67 +1073,170 @@ UI["mr"].update({
     "cmp_cheaper_badge": "स्वस्त",
 })
 
-# ---------------------------------------------------------------- summary view + partner offers
+# ---------------------------------------------------------------- summary view + other lenders' rates
 UI["en"].update({
     "view_more": "View all details", "view_less": "Show less",
     "top_issues_title": "What to check before you agree",
     "top_issues_none": "No warning signs were found in this text. Still read the Key Facts Statement before you sign.",
-    "partners_title": "Partner offers with a lower real yearly cost",
+    "partners_title": "Lower published rates from other lenders",
     "partners_sub": "Same amount ({amount}) and tenure ({tenure} months), worked out the same way.",
-    "partner_apr": "Real yearly cost {apr} instead of {user_apr}",
-    "partner_saving": "About {saving} less in total cost",
-    "partner_terms": "{rate} {rate_type} · upfront fees {fees} incl. GST",
-    "partner_lender": "Lender: {entity}",
-    "partner_button": "View this offer",
-    "partner_disclosure": "AsliRate may earn a referral fee if you apply through these links. Offers are listed by real yearly cost, lowest first, never by fee. Costs are worked out from each lender's published terms as of {date}; the terms you are approved for may differ, so check the lender's Key Facts Statement before you sign.",
+    "partner_apr": "Real yearly cost from {apr}, against {user_apr} for this offer",
+    "partner_saving": "Up to {saving} less in total cost",
+    "partner_terms": "Rate from {rate} {rate_type} · fees up to {fees} incl. GST",
+    "partner_button": "Lender's page",
+    "partner_source_lender": "Figures from the lender's website",
+    "partner_source_comparison": "Figures from a comparison site",
+    "partner_disclosure": "These are the lowest rates these lenders publish, with their highest published fees, checked on {date}. They are not offers to you: the rate you get depends on your credit profile and the lender's checks. Read the lender's Key Facts Statement before you apply. AsliRate earns nothing from these links.",
 })
 UI["hi"].update({
     "view_more": "सारी जानकारी देखें", "view_less": "कम दिखाएँ",
     "top_issues_title": "हाँ कहने से पहले ये जाँचें",
     "top_issues_none": "इस टेक्स्ट में कोई चेतावनी संकेत नहीं मिला। फिर भी हस्ताक्षर से पहले मुख्य तथ्य विवरण पढ़ें।",
-    "partners_title": "कम असली सालाना लागत वाले पार्टनर ऑफ़र",
+    "partners_title": "दूसरे ऋणदाताओं की कम प्रकाशित दरें",
     "partners_sub": "वही राशि ({amount}) और अवधि ({tenure} महीने), उसी तरह गणना की गई।",
-    "partner_apr": "असली सालाना लागत {apr}, जबकि आपके ऑफ़र में {user_apr}",
-    "partner_saving": "कुल लागत लगभग {saving} कम",
-    "partner_terms": "{rate} {rate_type} · अग्रिम शुल्क {fees} जीएसटी सहित",
-    "partner_lender": "ऋणदाता: {entity}",
-    "partner_button": "यह ऑफ़र देखें",
-    "partner_disclosure": "इन लिंक से आवेदन करने पर AsliRate को रेफ़रल शुल्क मिल सकता है। ऑफ़र असली सालाना लागत के क्रम में दिखाए जाते हैं, सबसे कम पहले, शुल्क के हिसाब से कभी नहीं। लागत हर ऋणदाता की {date} तक प्रकाशित शर्तों से निकाली गई है; आपको मिलने वाली शर्तें अलग हो सकती हैं, इसलिए हस्ताक्षर से पहले ऋणदाता का मुख्य तथ्य विवरण देखें।",
+    "partner_apr": "असली सालाना लागत {apr} से शुरू, जबकि इस ऑफ़र में {user_apr}",
+    "partner_saving": "कुल लागत {saving} तक कम",
+    "partner_terms": "दर {rate} {rate_type} से · शुल्क {fees} तक, जीएसटी सहित",
+    "partner_button": "ऋणदाता का पेज",
+    "partner_source_lender": "आँकड़े ऋणदाता की वेबसाइट से",
+    "partner_source_comparison": "आँकड़े एक तुलना वेबसाइट से",
+    "partner_disclosure": "ये इन ऋणदाताओं की सबसे कम प्रकाशित दरें हैं, उनके सबसे ऊँचे प्रकाशित शुल्क के साथ, {date} को जाँची गईं। ये आपके लिए ऑफ़र नहीं हैं: आपको मिलने वाली दर आपकी क्रेडिट प्रोफ़ाइल और ऋणदाता की जाँच पर निर्भर करती है। आवेदन से पहले ऋणदाता का मुख्य तथ्य विवरण पढ़ें। इन लिंक से AsliRate को कुछ नहीं मिलता।",
 })
 UI["mr"].update({
     "view_more": "सर्व तपशील पाहा", "view_less": "कमी दाखवा",
     "top_issues_title": "होकार देण्यापूर्वी हे तपासा",
     "top_issues_none": "या मजकुरात कोणतेही इशारे आढळले नाहीत. तरीही सही करण्यापूर्वी मुख्य तथ्य विवरण वाचा.",
-    "partners_title": "कमी खऱ्या वार्षिक खर्चाच्या भागीदार ऑफर",
+    "partners_title": "इतर कर्जदात्यांचे कमी प्रकाशित दर",
     "partners_sub": "तीच रक्कम ({amount}) आणि मुदत ({tenure} महिने), त्याच पद्धतीने गणना.",
-    "partner_apr": "खरा वार्षिक खर्च {apr}, तुमच्या ऑफरमध्ये {user_apr}",
-    "partner_saving": "एकूण खर्च सुमारे {saving} कमी",
-    "partner_terms": "{rate} {rate_type} · आगाऊ शुल्क {fees} जीएसटीसह",
-    "partner_lender": "कर्जदाता: {entity}",
-    "partner_button": "ही ऑफर पाहा",
-    "partner_disclosure": "या लिंकवरून अर्ज केल्यास AsliRate ला रेफरल शुल्क मिळू शकते. ऑफर खऱ्या वार्षिक खर्चानुसार, सर्वात कमी आधी, दाखवल्या जातात; शुल्कानुसार कधीही नाही. खर्च प्रत्येक कर्जदात्याच्या {date} पर्यंतच्या प्रकाशित अटींवरून काढला आहे; तुम्हाला मंजूर होणाऱ्या अटी वेगळ्या असू शकतात, म्हणून सही करण्यापूर्वी कर्जदात्याचे मुख्य तथ्य विवरण तपासा.",
+    "partner_apr": "खरा वार्षिक खर्च {apr} पासून, या ऑफरमध्ये {user_apr}",
+    "partner_saving": "एकूण खर्च {saving} पर्यंत कमी",
+    "partner_terms": "दर {rate} {rate_type} पासून · शुल्क {fees} पर्यंत, जीएसटीसह",
+    "partner_button": "कर्जदात्याचे पान",
+    "partner_source_lender": "आकडे कर्जदात्याच्या संकेतस्थळावरून",
+    "partner_source_comparison": "आकडे तुलना संकेतस्थळावरून",
+    "partner_disclosure": "हे या कर्जदात्यांचे सर्वात कमी प्रकाशित दर आहेत, त्यांच्या सर्वात जास्त प्रकाशित शुल्कासह, {date} रोजी तपासलेले. ही तुमच्यासाठी ऑफर नाही: तुम्हाला मिळणारा दर तुमच्या क्रेडिट प्रोफाइलवर आणि कर्जदात्याच्या तपासणीवर अवलंबून असतो. अर्ज करण्यापूर्वी कर्जदात्याचे मुख्य तथ्य विवरण वाचा. या लिंकमधून AsliRate ला काहीही मिळत नाही.",
 })
 
 
 def render_partners(result: Optional[dict], lang: str) -> Optional[dict]:
-    """Pre-written lines for partner offers; None when there is nothing to show."""
+    """Pre-written lines for other lenders' lower published rates; None when nothing to show."""
     if not result or result.get("status") != "found":
         return None
     u = UI[lang]
     offers = []
     for o in result["offers"]:
         offers.append({
-            "id": o["id"], "lender": o["lender"],
+            "id": o["id"], "lender": o["lender"], "product": o.get("product") or "",
             "apr": fmt_pct(o["apr_pct"]),
             "apr_line": u["partner_apr"].format(apr=fmt_pct(o["apr_pct"]), user_apr=fmt_pct(result["user_apr_pct"])),
             "saving": (u["partner_saving"].format(saving=fmt_inr(o["saving"]))
                        if o.get("saving") is not None and o["saving"] > 0 else ""),
             "terms": u["partner_terms"].format(rate=fmt_pct(o["rate_pct"]), rate_type=RATE_TYPE[lang][o["rate_type"]],
                                                fees=fmt_inr(o["upfront_fees"])),
-            "lender_line": u["partner_lender"].format(entity=o["regulated_entity"]),
-            "url": o["referral_url"], "button": u["partner_button"],
+            "lender_line": o["regulated_entity"],
+            "url": o["url"], "button": u["partner_button"],
+            "source_url": o["source_url"],
+            "source_label": u["partner_source_lender" if o["source"] == "lender" else "partner_source_comparison"],
         })
     oldest = min(o["as_of"] for o in result["offers"])
     return {"title": u["partners_title"],
             "sub": u["partners_sub"].format(amount=fmt_inr(result["principal"]), tenure=result["tenure_months"]),
             "offers": offers, "disclosure": u["partner_disclosure"].format(date=oldest)}
+
+UI["en"]["error_no_offer"] = "No loan or EMI offer was found in the visible text of this page. Open the EMI details on the page, or select the offer text and right-click Check with TrueRate."
+UI["hi"]["error_no_offer"] = "इस पेज के दिखने वाले टेक्स्ट में कोई लोन या ईएमआई ऑफ़र नहीं मिला। पेज पर ईएमआई विवरण खोलें, या ऑफ़र का टेक्स्ट चुनकर राइट-क्लिक में Check with TrueRate चुनें।"
+UI["mr"]["error_no_offer"] = "या पानाच्या दिसणाऱ्या मजकुरात कोणतीही कर्ज किंवा ईएमआय ऑफर आढळली नाही. पानावर ईएमआय तपशील उघडा, किंवा ऑफरचा मजकूर निवडून राइट-क्लिकमध्ये Check with TrueRate निवडा."
+
+# ---------------------------------------------------------------- home page
+UI["en"].update({
+    "home_nav_how": "How it works", "home_nav_features": "What it checks", "home_nav_ext": "Chrome extension",
+    "home_cta": "Check an offer", "home_cta2": "See an example",
+    "home_badge": "Built on BharatGen Param 2",
+    "home_h1a": "Know what your loan", "home_h1b": "really costs.",
+    "home_sub": "Paste any loan or EMI offer in English, हिन्दी or मराठी. AsliRate shows the real yearly cost with every fee counted, what the offer leaves out, and what to ask the lender.",
+    "home_f1_t": "Read", "home_f1_d": "any offer, in three languages",
+    "home_f2_t": "Calculate", "home_f2_d": "the real yearly cost",
+    "home_f3_t": "Compare", "home_f3_d": "with other lenders' rates",
+    "home_s1": "English · हिन्दी · मराठी", "home_s2": "RBI Key Facts Statement method",
+    "home_s3": "Only model: BharatGen Param 2 Embedding", "home_s4": "No sign-up. Nothing stored.",
+    "home_how_title": "How it works",
+    "home_how1_t": "Paste the offer", "home_how1_d": "An SMS, an app screen, a shop's EMI box or a loan letter. Add the amount and EMI if you have them.",
+    "home_how2_t": "AsliRate reads it", "home_how2_d": "Param 2 matches every sentence to what RBI's Key Facts Statement asks lenders to tell you, in any of the three languages.",
+    "home_how3_t": "See the real cost", "home_how3_d": "The yearly cost with every fee, what is missing, what to ask the lender, and lower published rates from other lenders.",
+    "home_feat_title": "What it checks",
+    "home_feat1_t": "The real yearly cost", "home_feat1_d": "Worked out the way RBI's Key Facts Statement rules describe: every fee and GST counted, on the money you actually receive.",
+    "home_feat2_t": "Flat rates and monthly rates", "home_feat2_d": "\"Only 1.5% a month\" or \"18% flat\" can cost twice the number shown. You see both.",
+    "home_feat3_t": "What the offer leaves out", "home_feat3_d": "Penal charges, foreclosure, recovery agents, grievance officer, cooling-off: each one found or flagged.",
+    "home_feat4_t": "Patterns to be careful of", "home_feat4_d": "Fees asked before the loan, repayment to a personal UPI ID, pressure to decide in minutes.",
+    "home_feat5_t": "No Cost EMI, gold and home loans", "home_feat5_d": "Checks that fit the loan: cash price against EMI total, gold auction terms, floating-rate resets.",
+    "home_feat6_t": "Two offers side by side", "home_feat6_d": "Even in different languages. See which one costs less once every fee is counted.",
+    "home_ext_badge": "Coming soon",
+    "home_ext_title": "AsliRate for Chrome",
+    "home_ext_desc": "Check the EMI offer on the page you are on, from a shopping site or a lender's site, with one click. It reads only what you choose, only when you ask, and never on login or payment pages.",
+    "home_ext_mock": "Check the real cost of this offer?",
+    "home_footer": "AsliRate reads only the text you give it and does arithmetic. It is not legal or financial advice.",
+})
+UI["hi"].update({
+    "home_nav_how": "यह कैसे काम करता है", "home_nav_features": "यह क्या जाँचता है", "home_nav_ext": "क्रोम एक्सटेंशन",
+    "home_cta": "ऑफ़र जाँचें", "home_cta2": "उदाहरण देखें",
+    "home_badge": "BharatGen Param 2 पर बना",
+    "home_h1a": "जानिए आपका लोन", "home_h1b": "असल में कितना महँगा है।",
+    "home_sub": "अंग्रेज़ी, हिन्दी या मराठी में कोई भी लोन या ईएमआई ऑफ़र चिपकाएँ। AsliRate हर शुल्क जोड़कर असली सालाना लागत, ऑफ़र में क्या छूटा है, और ऋणदाता से क्या पूछें, दिखाता है।",
+    "home_f1_t": "पढ़ें", "home_f1_d": "कोई भी ऑफ़र, तीन भाषाओं में",
+    "home_f2_t": "गणना करें", "home_f2_d": "असली सालाना लागत",
+    "home_f3_t": "तुलना करें", "home_f3_d": "दूसरे ऋणदाताओं की दरों से",
+    "home_s1": "English · हिन्दी · मराठी", "home_s2": "आरबीआई मुख्य तथ्य विवरण का तरीका",
+    "home_s3": "एकमात्र मॉडल: BharatGen Param 2 Embedding", "home_s4": "कोई साइन-अप नहीं। कुछ भी सहेजा नहीं जाता।",
+    "home_how_title": "यह कैसे काम करता है",
+    "home_how1_t": "ऑफ़र चिपकाएँ", "home_how1_d": "SMS, ऐप स्क्रीन, दुकान का ईएमआई बॉक्स या लोन पत्र। राशि और ईएमआई हो तो वह भी भरें।",
+    "home_how2_t": "AsliRate पढ़ता है", "home_how2_d": "Param 2 हर वाक्य को उन बातों से मिलाता है जो आरबीआई का मुख्य तथ्य विवरण ऋणदाता से बताने को कहता है, तीनों भाषाओं में।",
+    "home_how3_t": "असली लागत देखें", "home_how3_d": "हर शुल्क सहित सालाना लागत, क्या छूटा है, ऋणदाता से क्या पूछें, और दूसरे ऋणदाताओं की कम प्रकाशित दरें।",
+    "home_feat_title": "यह क्या जाँचता है",
+    "home_feat1_t": "असली सालाना लागत", "home_feat1_d": "आरबीआई के मुख्य तथ्य विवरण नियमों के तरीके से: हर शुल्क और जीएसटी जोड़कर, उस पैसे पर जो आपको सच में मिलता है।",
+    "home_feat2_t": "फ्लैट और मासिक दरें", "home_feat2_d": "\"सिर्फ 1.5% महीना\" या \"18% फ्लैट\" दिखाई गई संख्या से दोगुना पड़ सकता है। आप दोनों देखते हैं।",
+    "home_feat3_t": "ऑफ़र में क्या छूटा है", "home_feat3_d": "दंड शुल्क, फोरक्लोज़र, वसूली एजेंट, शिकायत अधिकारी, कूलिंग-ऑफ: हर बात मिली या चिह्नित।",
+    "home_feat4_t": "सावधानी वाले पैटर्न", "home_feat4_d": "लोन से पहले माँगा गया शुल्क, निजी यूपीआई आईडी पर भुगतान, कुछ मिनट में फ़ैसले का दबाव।",
+    "home_feat5_t": "नो कॉस्ट ईएमआई, गोल्ड और होम लोन", "home_feat5_d": "लोन के हिसाब से जाँच: नकद कीमत बनाम ईएमआई का कुल, सोने की नीलामी की शर्तें, फ्लोटिंग दर का रीसेट।",
+    "home_feat6_t": "दो ऑफ़र साथ-साथ", "home_feat6_d": "अलग-अलग भाषाओं में भी। देखें कि हर शुल्क गिनने पर कौन सा सस्ता है।",
+    "home_ext_badge": "जल्द आ रहा है",
+    "home_ext_title": "क्रोम के लिए AsliRate",
+    "home_ext_desc": "आप जिस पेज पर हैं, किसी शॉपिंग साइट या ऋणदाता की साइट पर, वहाँ का ईएमआई ऑफ़र एक क्लिक में जाँचें। यह सिर्फ वही पढ़ता है जो आप चुनें, सिर्फ तब जब आप कहें, और लॉगिन या भुगतान पेज पर कभी नहीं।",
+    "home_ext_mock": "इस ऑफ़र की असली लागत जाँचें?",
+    "home_footer": "AsliRate केवल आपके दिए टेक्स्ट को पढ़ता है और गणना करता है। यह कानूनी या वित्तीय सलाह नहीं है।",
+})
+UI["mr"].update({
+    "home_nav_how": "हे कसे काम करते", "home_nav_features": "हे काय तपासते", "home_nav_ext": "क्रोम एक्सटेंशन",
+    "home_cta": "ऑफर तपासा", "home_cta2": "उदाहरण पाहा",
+    "home_badge": "BharatGen Param 2 वर आधारित",
+    "home_h1a": "जाणून घ्या तुमचे कर्ज", "home_h1b": "प्रत्यक्षात किती महाग आहे.",
+    "home_sub": "इंग्रजी, हिंदी किंवा मराठीत कोणतीही कर्ज किंवा ईएमआय ऑफर पेस्ट करा. AsliRate प्रत्येक शुल्क धरून खरा वार्षिक खर्च, ऑफरमध्ये काय राहिले आणि कर्जदात्याला काय विचारायचे ते दाखवते.",
+    "home_f1_t": "वाचा", "home_f1_d": "कोणतीही ऑफर, तीन भाषांत",
+    "home_f2_t": "गणना करा", "home_f2_d": "खरा वार्षिक खर्च",
+    "home_f3_t": "तुलना करा", "home_f3_d": "इतर कर्जदात्यांच्या दरांशी",
+    "home_s1": "English · हिन्दी · मराठी", "home_s2": "आरबीआय मुख्य तथ्य विवरणाची पद्धत",
+    "home_s3": "एकमेव मॉडेल: BharatGen Param 2 Embedding", "home_s4": "साइन-अप नाही. काहीही साठवले जात नाही.",
+    "home_how_title": "हे कसे काम करते",
+    "home_how1_t": "ऑफर पेस्ट करा", "home_how1_d": "SMS, अ‍ॅप स्क्रीन, दुकानाचा ईएमआय बॉक्स किंवा कर्ज पत्र. रक्कम आणि ईएमआय असल्यास तेही भरा.",
+    "home_how2_t": "AsliRate वाचते", "home_how2_d": "Param 2 प्रत्येक वाक्य आरबीआयचे मुख्य तथ्य विवरण कर्जदात्याला सांगायला सांगते त्या बाबींशी जुळवते, तिन्ही भाषांत.",
+    "home_how3_t": "खरा खर्च पाहा", "home_how3_d": "प्रत्येक शुल्कासह वार्षिक खर्च, काय राहिले, कर्जदात्याला काय विचारायचे, आणि इतर कर्जदात्यांचे कमी प्रकाशित दर.",
+    "home_feat_title": "हे काय तपासते",
+    "home_feat1_t": "खरा वार्षिक खर्च", "home_feat1_d": "आरबीआयच्या मुख्य तथ्य विवरण नियमांच्या पद्धतीने: प्रत्येक शुल्क आणि जीएसटी धरून, तुम्हाला प्रत्यक्षात मिळणाऱ्या रकमेवर.",
+    "home_feat2_t": "फ्लॅट आणि मासिक दर", "home_feat2_d": "\"फक्त दरमहा 1.5%\" किंवा \"18% फ्लॅट\" दाखवलेल्या आकड्याच्या दुप्पट पडू शकते. तुम्ही दोन्ही पाहता.",
+    "home_feat3_t": "ऑफरमध्ये काय राहिले", "home_feat3_d": "दंड शुल्क, फोरक्लोजर, वसुली प्रतिनिधी, तक्रार अधिकारी, कूलिंग-ऑफ: प्रत्येक बाब आढळली किंवा नोंदवली.",
+    "home_feat4_t": "सावधगिरीचे पॅटर्न", "home_feat4_d": "कर्जापूर्वी मागितलेले शुल्क, वैयक्तिक यूपीआय आयडीवर भरणा, काही मिनिटांत निर्णयाचा दबाव.",
+    "home_feat5_t": "नो कॉस्ट ईएमआय, सोने आणि गृहकर्ज", "home_feat5_d": "कर्जानुसार तपासणी: रोख किंमत विरुद्ध ईएमआयची एकूण रक्कम, सोन्याच्या लिलावाच्या अटी, फ्लोटिंग दराचा रीसेट.",
+    "home_feat6_t": "दोन ऑफर शेजारी", "home_feat6_d": "वेगवेगळ्या भाषांतही. सर्व शुल्क धरल्यावर कोणती स्वस्त आहे ते पाहा.",
+    "home_ext_badge": "लवकरच",
+    "home_ext_title": "क्रोमसाठी AsliRate",
+    "home_ext_desc": "तुम्ही ज्या पानावर आहात, शॉपिंग साइट किंवा कर्जदात्याची साइट, तेथील ईएमआय ऑफर एका क्लिकमध्ये तपासा. तुम्ही निवडलेलेच वाचते, तुम्ही सांगाल तेव्हाच, आणि लॉगिन किंवा पेमेंट पानांवर कधीच नाही.",
+    "home_ext_mock": "या ऑफरचा खरा खर्च तपासायचा?",
+    "home_footer": "AsliRate फक्त तुम्ही दिलेला मजकूर वाचते आणि गणित करते. हा कायदेशीर किंवा आर्थिक सल्ला नाही.",
+})
+
+UI["en"]["more_options"] = "More options: loan type, lender name, GST, cash price"
+UI["hi"]["more_options"] = "और विकल्प: लोन का प्रकार, ऋणदाता का नाम, जीएसटी, नकद कीमत"
+UI["mr"]["more_options"] = "अधिक पर्याय: कर्जाचा प्रकार, कर्जदात्याचे नाव, जीएसटी, रोख किंमत"
+
+UI["en"]["source_emi"] = "worked out from the EMI"
+UI["hi"]["source_emi"] = "ईएमआई से निकाला गया"
+UI["mr"]["source_emi"] = "ईएमआयवरून काढलेले"

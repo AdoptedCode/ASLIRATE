@@ -24,6 +24,7 @@ from truerate.classify import ClauseClassifier
 from truerate.compare import compare
 from truerate.lender import DEFAULT_CSV, LenderChecker
 from truerate import partners as partner_offers
+from truerate import page as page_reader
 from truerate.loan_types import TYPES as LOAN_TYPES, LoanTypeDetector
 from truerate.traps import TrapDetector
 from truerate.embedder import Embedder, EmbeddingError, MissingKeyError, load_dotenv_file
@@ -93,7 +94,8 @@ def _load_json(path: Path):
 
 def create_app(embedder, threshold: float | None = None, type_threshold: float | None = None,
                trap_threshold: float | None = None, lender_csv: Path = DEFAULT_CSV,
-               partners_file: Path = partner_offers.DEFAULT_FILE) -> Flask:
+               partners_file: Path = partner_offers.DEFAULT_FILE,
+               page_threshold: float | None = None) -> Flask:
     app = Flask(__name__, static_folder=str(STATIC), static_url_path="/static")
     app.json.ensure_ascii = False
     classifier = ClauseClassifier(embedder, threshold)
@@ -111,6 +113,10 @@ def create_app(embedder, threshold: float | None = None, type_threshold: float |
                         "embedder": embedder_info(embedder)}), status
 
     @app.get("/")
+    def home():
+        return send_from_directory(STATIC, "home.html")
+
+    @app.get("/app")
     def index():
         return send_from_directory(STATIC, "index.html")
 
@@ -139,17 +145,45 @@ def create_app(embedder, threshold: float | None = None, type_threshold: float |
         if not offer.text.strip() and not (offer.principal and offer.tenure_months):
             return api_error("empty", 400, "error_empty")
         try:
-            report = analyse(offer, classifier, type_detector, trap_detector)
+            return jsonify(full_check(offer, lender))
         except EmbeddingError as exc:
             log.error("Embedding API error: %s", exc)  # never logs the offer text
             return api_error("embedding_unavailable", 503, "error_api")
+
+    def full_check(offer, lender) -> dict:
+        report = analyse(offer, classifier, type_detector, trap_detector)
         report["lender"] = lender
         report["partners"] = partner_offers.find_lower_cost(offers, report, offer.gst_pct)
         text = messages.render_all(report)
         for lang in messages.LANGS:
             text[lang]["lender"] = messages.render_lender(lender, lang)
             text[lang]["partners"] = messages.render_partners(report["partners"], lang)
-        return jsonify({"report": report, "text": text, "embedder": embedder_info(embedder)})
+        return {"report": report, "text": text, "embedder": embedder_info(embedder)}
+
+    @app.post("/api/page")
+    def check_page():
+        """Browser extension: candidate text blocks from the page the user chose to check.
+        Param 2 picks the block that reads most like a loan offer; that block is analysed."""
+        data = request.get_json(silent=True)
+        sections = data.get("sections") if isinstance(data, dict) else None
+        if (not isinstance(sections, list) or not sections
+                or not all(isinstance(x, str) for x in sections)):
+            return api_error("bad_input", 400, "error_input")
+        sections = [x for x in sections[:page_reader.MAX_SECTIONS] if x.strip()]
+        if not sections:
+            return api_error("empty", 400, "error_empty")
+        try:
+            ranked = page_reader.rank_sections(classifier, sections, page_threshold)
+            best = ranked[0]
+            if not page_reader.looks_like_offer(best):
+                return api_error("no_offer", 422, "error_no_offer")
+            offer = OfferInput(text=sections[best["index"]][:page_reader.MAX_SECTION_CHARS])
+            result = full_check(offer, None)
+        except EmbeddingError as exc:
+            log.error("Embedding API error: %s", exc)
+            return api_error("embedding_unavailable", 503, "error_api")
+        result["page"] = {"picked": best["index"], "ranked": ranked}
+        return jsonify(result)
 
     @app.get("/api/lender")
     def lender_only():

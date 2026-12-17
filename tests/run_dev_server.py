@@ -21,13 +21,13 @@ from tests.stub_embedder import StubEmbedder  # noqa: E402
 STUB_THRESHOLD = 0.30
 STUB_TYPE_THRESHOLD = 0.30
 STUB_TRAP_THRESHOLD = 0.55
+STUB_PAGE_THRESHOLD = 0.30
 
 
 def build():
-    # fictional partner offers, so the partner cards can be previewed (TEST ONLY)
     app = create_app(StubEmbedder(), threshold=STUB_THRESHOLD,
                      type_threshold=STUB_TYPE_THRESHOLD, trap_threshold=STUB_TRAP_THRESHOLD,
-                     partners_file=ROOT / "tests" / "fixtures" / "partner_offers.json")
+                     page_threshold=STUB_PAGE_THRESHOLD)
     _add_extension_test_routes(app)
     return app
 

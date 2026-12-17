@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>AsliRate — know what your loan really costs</title>
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/home.css">
+<script>
+  try {
+    var th = localStorage.getItem("aslirate_theme");
+    if (!th && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) th = "dark";
+    if (th) document.documentElement.dataset.theme = th;
+  } catch (e) {}
+</script>
+</head>
+<body class="home">
+<div class="glow g1" aria-hidden="true"></div>
+<div class="glow g2" aria-hidden="true"></div>
+
+<header class="hnav">
+  <a class="brand" href="/" aria-label="AsliRate">
+    <img class="mark" src="/static/logo.svg" alt="">
+    <span class="wordmark">AsliRate</span>
+  </a>
+  <nav class="hlinks" aria-label="Sections">
+    <a href="#how" data-i18n="home_nav_how"></a>
+    <a href="#features" data-i18n="home_nav_features"></a>
+    <a href="#extension" data-i18n="home_nav_ext"></a>
+  </nav>
+  <div class="top-right">
+    <nav class="seg seg-light lang" aria-label="Language">
+      <span class="seg-thumb" aria-hidden="true"></span>
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="hi">हिन्दी</button>
+      <button type="button" data-lang="mr">मराठी</button>
+    </nav>
+    <a class="btn-orange" href="/app"><span data-i18n="home_cta"></span><i class="arrow" aria-hidden="true">→</i></a>
+  </div>
+</header>
+
+<main>
+  <section class="hhero">
+    <div class="hcopy">
+      <span class="badge-pill"><i class="bolt" aria-hidden="true">⚡</i><span data-i18n="home_badge"></span></span>
+      <h1><span data-i18n="home_h1a"></span> <em data-i18n="home_h1b"></em></h1>
+      <p class="hsub" data-i18n="home_sub"></p>
+      <div class="hctas">
+        <a class="btn-orange big" href="/app"><span data-i18n="home_cta"></span><i class="arrow" aria-hidden="true">→</i></a>
+        <a class="btn-outline big" href="/app?example=app_loan_en"><i class="play" aria-hidden="true"></i><span data-i18n="home_cta2"></span></a>
+      </div>
+      <ul class="hpoints">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg><div><b data-i18n="home_f1_t"></b><span data-i18n="home_f1_d"></span></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-6"/></svg><div><b data-i18n="home_f2_t"></b><span data-i18n="home_f2_d"></span></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg><div><b data-i18n="home_f3_t"></b><span data-i18n="home_f3_d"></span></div></li>
+      </ul>
+    </div>
+
+    <!-- product preview: the real result for the "App loan (English)" example -->
+    <div class="hstage" aria-hidden="true">
+      <div class="blob"></div>
+      <div class="device" id="device">
+        <div class="dv-top"><img src="/static/logo.svg" alt=""><b>AsliRate</b><span class="dv-pill">Check one offer</span><span class="dv-muted">Compare</span></div>
+        <div class="dv-grid">
+          <div class="dv-hero"><small>Real yearly cost (APR)</small><strong data-count="45.04">45.04%</strong><span>Quoted 18.00% flat</span></div>
+          <div class="dv-tile"><small>EMI</small><b>₹4,917</b></div>
+          <div class="dv-tile"><small>You receive</small><b>₹46,814</b></div>
+          <div class="dv-tile"><small>Total you repay</small><b>₹59,004</b></div>
+          <div class="dv-tile"><small>Total cost</small><b>₹12,190</b></div>
+          <div class="dv-chart"><small>Where each instalment goes</small>
+            <div class="dv-bars"><i style="--p:73%;--i:27%"></i><i style="--p:75%;--i:25%"></i><i style="--p:77%;--i:23%"></i><i style="--p:79%;--i:21%"></i><i style="--p:81%;--i:19%"></i><i style="--p:83%;--i:17%"></i><i style="--p:85%;--i:15%"></i><i style="--p:87%;--i:13%"></i><i style="--p:90%;--i:10%"></i><i style="--p:92%;--i:8%"></i><i style="--p:94%;--i:6%"></i><i style="--p:97%;--i:3%"></i></div>
+          </div>
+          <div class="dv-flags"><small>What to check</small>
+            <p class="r">A flat rate is quoted as if it were yearly</p>
+            <p class="r">Fees are not included in the quoted rate</p>
+            <p class="a">Insurance added to the loan</p>
+          </div>
+        </div>
+      </div>
+      <div class="chip c1"><i class="dot r"></i>18% flat → 45.04% real</div>
+      <div class="chip c2"><i class="dot g"></i>SBI published rate: 15.70% real</div>
+      <div class="chip c3"><i class="dot a"></i>5 KFS items not found</div>
+    </div>
+  </section>
+
+  <section class="strip">
+    <span data-i18n="home_s1"></span><span data-i18n="home_s2"></span>
+    <span data-i18n="home_s3"></span><span data-i18n="home_s4"></span>
+  </section>
+
+  <section class="hsection" id="how">
+    <h2 class="reveal-on-scroll" data-i18n="home_how_title"></h2>
+    <ol class="steps">
+      <li class="reveal-on-scroll"><span class="step-n">1</span><h3 data-i18n="home_how1_t"></h3><p data-i18n="home_how1_d"></p></li>
+      <li class="reveal-on-scroll"><span class="step-n">2</span><h3 data-i18n="home_how2_t"></h3><p data-i18n="home_how2_d"></p></li>
+      <li class="reveal-on-scroll"><span class="step-n">3</span><h3 data-i18n="home_how3_t"></h3><p data-i18n="home_how3_d"></p></li>
+    </ol>
+  </section>
+
+  <section class="hsection" id="features">
+    <h2 class="reveal-on-scroll" data-i18n="home_feat_title"></h2>
+    <div class="feats">
+      <article class="feat feat-big reveal-on-scroll"><h3 data-i18n="home_feat1_t"></h3><p data-i18n="home_feat1_d"></p><div class="feat-num">45.04%</div></article>
+      <article class="feat reveal-on-scroll"><h3 data-i18n="home_feat2_t"></h3><p data-i18n="home_feat2_d"></p></article>
+      <article class="feat reveal-on-scroll"><h3 data-i18n="home_feat3_t"></h3><p data-i18n="home_feat3_d"></p></article>
+      <article class="feat reveal-on-scroll"><h3 data-i18n="home_feat4_t"></h3><p data-i18n="home_feat4_d"></p></article>
+      <article class="feat reveal-on-scroll"><h3 data-i18n="home_feat5_t"></h3><p data-i18n="home_feat5_d"></p></article>
+      <article class="feat reveal-on-scroll"><h3 data-i18n="home_feat6_t"></h3><p data-i18n="home_feat6_d"></p></article>
+    </div>
+  </section>
+
+  <section class="hsection ext reveal-on-scroll" id="extension">
+    <div class="ext-copy">
+      <span class="soon" data-i18n="home_ext_badge"></span>
+      <h2 data-i18n="home_ext_title"></h2>
+      <p data-i18n="home_ext_desc"></p>
+    </div>
+    <div class="ext-mock" aria-hidden="true">
+      <div class="browser">
+        <div class="b-bar"><i></i><i></i><i></i><span>shop.example / phone</span></div>
+        <div class="b-body">
+          <div class="b-line w70"></div><div class="b-line w40"></div>
+          <div class="b-emi">No Cost EMI · ₹4,375 × 6 months</div>
+          <div class="b-line w55"></div>
+          <div class="b-prompt"><img src="/static/logo.svg" alt=""><span data-i18n="home_ext_mock"></span><b>Check</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hsection final reveal-on-scroll">
+    <h2><span data-i18n="home_h1a"></span> <em data-i18n="home_h1b"></em></h2>
+    <a class="btn-orange big" href="/app"><span data-i18n="home_cta"></span><i class="arrow" aria-hidden="true">→</i></a>
+  </section>
+</main>
+
+<footer class="hfoot">
+  <p data-i18n="home_footer"></p>
+  <p class="muted" data-i18n="model_note"></p>
+</footer>
+<script src="/static/home.js"></script>
+</body>
+</html>

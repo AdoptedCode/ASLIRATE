@@ -15,7 +15,7 @@
   } catch (e) {}
 </script>
 </head>
-<body>
+<body class="app-page">
 <div id="stub-banner" class="stub-banner" hidden data-i18n="stub_banner"></div>
 
 <div class="shell">
@@ -58,34 +58,16 @@
     </div>
   </header>
 
-  <section class="hero">
-    <h1 data-i18n="tagline"></h1>
-    <p class="hero-sub" data-i18n="scope_note"></p>
-  </section>
-
   <!-- ============================================================ CHECK -->
   <div id="check-mode" class="board">
     <section class="panel form-panel" aria-labelledby="form-title">
       <h2 id="form-title" class="panel-title" data-i18n="offer_label"></h2>
       <form id="offer-form" novalidate>
-        <textarea id="text" rows="8" aria-labelledby="form-title" data-i18n-placeholder="offer_placeholder"></textarea>
-        <div class="examples">
-          <span class="muted" data-i18n="examples_label"></span>
-          <div id="example-buttons" class="chips"></div>
-        </div>
-
-        <label class="field"><span data-i18n="lender_label"></span>
-          <input id="lender_name" autocomplete="off" maxlength="120"></label>
+        <label class="example-pick"><span class="muted" data-i18n="examples_label"></span>
+          <select id="example-select"><option value="">—</option></select></label>
+        <textarea id="text" rows="4" aria-labelledby="form-title" data-i18n-placeholder="offer_placeholder"></textarea>
 
         <div class="grid">
-          <label class="field"><span data-i18n="loan_type_label"></span>
-            <select id="loan_type">
-              <option value="" data-i18n="loan_type_auto"></option>
-              <option value="personal_app" data-i18n="loan_type_personal_app"></option>
-              <option value="shopping_emi" data-i18n="loan_type_shopping_emi"></option>
-              <option value="gold_loan" data-i18n="loan_type_gold_loan"></option>
-              <option value="home_loan" data-i18n="loan_type_home_loan"></option>
-            </select></label>
           <label class="field"><span data-i18n="amount_label"></span>
             <input id="principal" inputmode="decimal" autocomplete="off"></label>
           <label class="field"><span data-i18n="tenure_label"></span>
@@ -100,14 +82,31 @@
               <option value="flat" data-i18n="rate_type_flat"></option>
               <option value="reducing" data-i18n="rate_type_reducing"></option>
             </select></label>
-          <label class="field"><span data-i18n="gst_label"></span>
-            <input id="gst_pct" inputmode="decimal" value="18" autocomplete="off"></label>
-          <label class="field" id="cash-price-field"><span data-i18n="cash_price_label"></span>
-            <input id="cash_price" inputmode="decimal" autocomplete="off"></label>
         </div>
-        <p class="hint" data-i18n="inputs_hint"></p>
+        <details class="more-fields">
+          <summary data-i18n="more_options"></summary>
+          <div class="grid">
+            <label class="field"><span data-i18n="loan_type_label"></span>
+              <select id="loan_type">
+                <option value="" data-i18n="loan_type_auto"></option>
+                <option value="personal_app" data-i18n="loan_type_personal_app"></option>
+                <option value="shopping_emi" data-i18n="loan_type_shopping_emi"></option>
+                <option value="gold_loan" data-i18n="loan_type_gold_loan"></option>
+                <option value="home_loan" data-i18n="loan_type_home_loan"></option>
+              </select></label>
+            <label class="field"><span data-i18n="lender_label"></span>
+              <input id="lender_name" autocomplete="off" maxlength="120"></label>
+            <label class="field"><span data-i18n="gst_label"></span>
+              <input id="gst_pct" inputmode="decimal" value="18" autocomplete="off"></label>
+            <label class="field" id="cash-price-field"><span data-i18n="cash_price_label"></span>
+              <input id="cash_price" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <p class="hint" data-i18n="inputs_hint"></p>
+        </details>
         <button type="submit" id="check-btn" class="btn-primary" data-i18n="check_button"></button>
       </form>
+      <p class="scope muted small" data-i18n="scope_note"></p>
+      <p class="scope muted small" data-i18n="disclaimer"></p>
     </section>
 
     <section class="dash" aria-live="polite">
@@ -131,10 +130,6 @@
             <p class="kpi-value" id="kpi-apr-value">–</p>
             <p class="kpi-sub"><span class="delta" id="kpi-apr-quoted"></span></p>
           </article>
-          <article class="kpi adv" data-key="emi"><p class="kpi-label"></p><p class="kpi-value">–</p></article>
-          <article class="kpi adv" data-key="net_disbursed"><p class="kpi-label"></p><p class="kpi-value">–</p></article>
-          <article class="kpi adv" data-key="total_repayable"><p class="kpi-label"></p><p class="kpi-value">–</p></article>
-          <article class="kpi adv" data-key="total_cost"><p class="kpi-label"></p><p class="kpi-value">–</p></article>
         </div>
 
         <div id="verdict" class="panel verdict">
@@ -145,10 +140,7 @@
           <h2 id="headline"></h2>
           <p id="loan-type-line" class="type-line"></p>
           <p id="cost-error" class="cost-error" hidden></p>
-          <details class="figures adv">
-            <summary data-i18n="all_figures"></summary>
-            <dl id="cost-grid" class="cost-grid"></dl>
-          </details>
+          <p id="verdict-lender" class="verdict-lender" hidden></p>
           <div class="card-actions">
             <button type="button" id="copy-btn" class="btn-ghost" data-i18n="copy_card"></button>
             <button type="button" id="image-btn" class="btn-ghost" data-i18n="save_image"></button>
@@ -158,15 +150,6 @@
         <div class="panel top-issues simple-only">
           <h3 data-i18n="top_issues_title"></h3>
           <ul id="top-issues" class="flags"></ul>
-        </div>
-
-        <div class="panel" id="lender-card" hidden>
-          <h3 data-i18n="lender_title"></h3>
-          <p id="lender-line" class="lender-line"></p>
-          <p id="lender-closest-label" class="muted"></p>
-          <ul id="lender-closest" class="plain"></ul>
-          <p id="lender-note" class="muted small"></p>
-          <div class="ask"><b data-i18n="ask_label"></b>: <span id="lender-ask"></span></div>
         </div>
 
         <div class="panel partners" id="partners-panel" hidden>
@@ -180,82 +163,6 @@
           <span class="vt-label"></span><i class="chev" aria-hidden="true"></i>
         </button>
 
-        <div class="panel chart-panel adv" id="schedule-card">
-          <div class="panel-head">
-            <div>
-              <h3 data-i18n="chart_title"></h3>
-              <p class="muted small" data-i18n="chart_note"></p>
-            </div>
-            <div class="legend">
-              <span><i class="sw sw-p"></i><span data-i18n="sch_principal"></span></span>
-              <span><i class="sw sw-i"></i><span data-i18n="sch_interest"></span></span>
-            </div>
-          </div>
-          <div id="chart" class="chart" role="img"></div>
-          <details>
-            <summary data-i18n="schedule_title"></summary>
-            <div class="table-wrap"><table id="schedule-table" class="num">
-              <thead><tr>
-                <th data-i18n="sch_no"></th><th data-i18n="sch_outstanding"></th>
-                <th data-i18n="sch_principal"></th><th data-i18n="sch_interest"></th>
-                <th data-i18n="sch_instalment"></th>
-              </tr></thead>
-              <tbody></tbody>
-            </table></div>
-          </details>
-        </div>
-
-        <div class="grid-2 adv">
-          <div class="panel">
-            <h3 data-i18n="flags_title"></h3>
-            <ul id="flags" class="flags"></ul>
-          </div>
-          <div class="panel">
-            <h3 data-i18n="traps_title"></h3>
-            <ul id="traps" class="flags"></ul>
-          </div>
-        </div>
-
-        <div class="panel kfs adv">
-          <h3 data-i18n="missing_title"></h3>
-          <div class="meter"><span id="kfs-bar"></span></div>
-          <p id="kfs-progress" class="muted small"></p>
-          <p id="checklist-title" class="type-line"></p>
-          <p class="muted small" data-i18n="missing_note"></p>
-          <ul id="missing" class="missing"></ul>
-          <details>
-            <summary data-i18n="found_title"></summary>
-            <ul id="found" class="plain"></ul>
-          </details>
-        </div>
-
-        <div class="panel adv">
-          <h3 data-i18n="fees_title"></h3>
-          <div class="table-wrap"><table id="fees-table" class="list">
-            <thead><tr>
-              <th data-i18n="fee_col_name"></th><th data-i18n="fee_col_amount"></th>
-              <th data-i18n="fee_col_gst"></th><th data-i18n="fee_col_total"></th>
-              <th data-i18n="fee_col_quoted"></th><th data-i18n="fee_col_apr"></th>
-            </tr></thead>
-            <tbody></tbody>
-          </table></div>
-          <p id="no-fees" class="muted" data-i18n="no_fees" hidden></p>
-          <div id="contingent-wrap" hidden>
-            <h4 data-i18n="contingent_title"></h4>
-            <ul id="contingent" class="plain"></ul>
-          </div>
-        </div>
-
-        <details class="panel adv">
-          <summary data-i18n="clauses_title"></summary>
-          <div class="table-wrap"><table id="clauses-table" class="list">
-            <thead><tr>
-              <th data-i18n="clause_col_text"></th><th data-i18n="clause_col_cat"></th>
-              <th data-i18n="clause_col_score"></th><th data-i18n="clause_col_nearest"></th>
-            </tr></thead>
-            <tbody></tbody>
-          </table></div>
-        </details>
       </div>
     </section>
   </div>
@@ -324,6 +231,114 @@
     <p class="muted" data-i18n="model_note"></p>
   </footer>
 </div>
+
+<!-- "View all details": a side sheet, so the main screen never has to scroll -->
+<div id="drawer-scrim" class="scrim" hidden></div>
+<aside id="details-drawer" class="drawer" hidden aria-labelledby="drawer-title" role="dialog" aria-modal="true">
+  <header class="drawer-head">
+    <h2 id="drawer-title" data-i18n="view_more"></h2>
+    <button type="button" class="icon-btn" id="drawer-close" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+  <div class="drawer-body">
+    <div class="kpis kpis-detail">
+          <article class="kpi" data-key="emi"><p class="kpi-label"></p><p class="kpi-value">–</p></article>
+          <article class="kpi" data-key="net_disbursed"><p class="kpi-label"></p><p class="kpi-value">–</p></article>
+          <article class="kpi" data-key="total_repayable"><p class="kpi-label"></p><p class="kpi-value">–</p></article>
+          <article class="kpi" data-key="total_cost"><p class="kpi-label"></p><p class="kpi-value">–</p></article>
+    </div>
+    <details class="panel figures">
+      <summary data-i18n="all_figures"></summary>
+      <dl id="cost-grid" class="cost-grid"></dl>
+    </details>
+    <div class="panel" id="lender-card" hidden>
+          <h3 data-i18n="lender_title"></h3>
+          <p id="lender-line" class="lender-line"></p>
+          <p id="lender-closest-label" class="muted"></p>
+          <ul id="lender-closest" class="plain"></ul>
+          <p id="lender-note" class="muted small"></p>
+          <div class="ask"><b data-i18n="ask_label"></b>: <span id="lender-ask"></span></div>
+        </div>
+
+        <div class="panel chart-panel" id="schedule-card">
+          <div class="panel-head">
+            <div>
+              <h3 data-i18n="chart_title"></h3>
+              <p class="muted small" data-i18n="chart_note"></p>
+            </div>
+            <div class="legend">
+              <span><i class="sw sw-p"></i><span data-i18n="sch_principal"></span></span>
+              <span><i class="sw sw-i"></i><span data-i18n="sch_interest"></span></span>
+            </div>
+          </div>
+          <div id="chart" class="chart" role="img"></div>
+          <details>
+            <summary data-i18n="schedule_title"></summary>
+            <div class="table-wrap"><table id="schedule-table" class="num">
+              <thead><tr>
+                <th data-i18n="sch_no"></th><th data-i18n="sch_outstanding"></th>
+                <th data-i18n="sch_principal"></th><th data-i18n="sch_interest"></th>
+                <th data-i18n="sch_instalment"></th>
+              </tr></thead>
+              <tbody></tbody>
+            </table></div>
+          </details>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3 data-i18n="flags_title"></h3>
+            <ul id="flags" class="flags"></ul>
+          </div>
+          <div class="panel">
+            <h3 data-i18n="traps_title"></h3>
+            <ul id="traps" class="flags"></ul>
+          </div>
+        </div>
+
+        <div class="panel kfs">
+          <h3 data-i18n="missing_title"></h3>
+          <div class="meter"><span id="kfs-bar"></span></div>
+          <p id="kfs-progress" class="muted small"></p>
+          <p id="checklist-title" class="type-line"></p>
+          <p class="muted small" data-i18n="missing_note"></p>
+          <ul id="missing" class="missing"></ul>
+          <details>
+            <summary data-i18n="found_title"></summary>
+            <ul id="found" class="plain"></ul>
+          </details>
+        </div>
+
+        <div class="panel">
+          <h3 data-i18n="fees_title"></h3>
+          <div class="table-wrap"><table id="fees-table" class="list">
+            <thead><tr>
+              <th data-i18n="fee_col_name"></th><th data-i18n="fee_col_amount"></th>
+              <th data-i18n="fee_col_gst"></th><th data-i18n="fee_col_total"></th>
+              <th data-i18n="fee_col_quoted"></th><th data-i18n="fee_col_apr"></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table></div>
+          <p id="no-fees" class="muted" data-i18n="no_fees" hidden></p>
+          <div id="contingent-wrap" hidden>
+            <h4 data-i18n="contingent_title"></h4>
+            <ul id="contingent" class="plain"></ul>
+          </div>
+        </div>
+
+        <details class="panel">
+          <summary data-i18n="clauses_title"></summary>
+          <div class="table-wrap"><table id="clauses-table" class="list">
+            <thead><tr>
+              <th data-i18n="clause_col_text"></th><th data-i18n="clause_col_cat"></th>
+              <th data-i18n="clause_col_score"></th><th data-i18n="clause_col_nearest"></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table></div>
+        </details>
+  </div>
+</aside>
 <script src="/static/app.js"></script>
 </body>
 </html>

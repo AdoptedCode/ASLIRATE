@@ -1,4 +1,4 @@
-# ASLIRATE Chrome extension (Manifest V3)
+# AsliRate Chrome extension (Manifest V3)
 
 Shows the real yearly cost of a loan or EMI offer on a web page, **after you ask**.
 
@@ -12,7 +12,13 @@ Shows the real yearly cost of a loan or EMI offer on a web page, **after you ask
 3. Only after you click **Check** does it take the visible text of that one section,
    mask identifiers, and pass it to the extension's background worker, which sends it
    to **your own** ASLIRATE server (`POST /api/check`). The result panel then opens on the page.
-4. Fallback: select any text, right-click, **Check with TrueRate**.
+4. **Check this page** (toolbar button): click the AsliRate icon, then **Check this page**.
+   The page sends up to 8 candidate blocks of visible text (loan wording first, then other
+   blocks with an amount or a rate) to `POST /api/page`. There, Param 2 Embedding matches
+   each block's sentences to the loan phrase bank and the block that reads most like an
+   offer is analysed. On shopping sites, open the EMI details first ("EMI options", "View
+   all plans"), because the plans are often hidden until you click.
+5. Fallback: select any text, right-click, **Check with TrueRate**.
 
 The server does all the work (BharatGen Param 2 Embedding + fixed rules + arithmetic).
 The extension never calls a model and never has the API key.

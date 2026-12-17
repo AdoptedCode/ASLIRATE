@@ -1,0 +1,84 @@
+[
+ {
+  "id": "test-a",
+  "lender": "Test Lender A (fictional)",
+  "regulated_entity": "Test Finance A Ltd (fictional)",
+  "loan_types": [
+   "personal_app"
+  ],
+  "rate_pct": 13.0,
+  "rate_type": "reducing",
+  "processing_fee_pct": 1.0,
+  "processing_fee_min": 500,
+  "processing_fee_max": 3000,
+  "min_amount": 10000,
+  "max_amount": 500000,
+  "min_tenure_months": 6,
+  "max_tenure_months": 60,
+  "as_of": "2026-12-01",
+  "url": "https://example.com/lender/test-a",
+  "source_url": "https://example.com/lender/test-a",
+  "source": "lender",
+  "product": "Test product (fictional)"
+ },
+ {
+  "id": "test-b",
+  "lender": "Test Lender B (fictional)",
+  "regulated_entity": "Test Bank B Ltd (fictional)",
+  "loan_types": [
+   "personal_app",
+   "shopping_emi"
+  ],
+  "rate_pct": 11.0,
+  "rate_type": "reducing",
+  "other_fees": 999,
+  "fees_include_gst": true,
+  "min_amount": 20000,
+  "max_amount": 300000,
+  "min_tenure_months": 3,
+  "max_tenure_months": 36,
+  "as_of": "2026-11-20",
+  "url": "https://example.com/lender/test-b",
+  "source_url": "https://example.com/lender/test-b",
+  "source": "lender",
+  "product": "Test product (fictional)"
+ },
+ {
+  "id": "test-c",
+  "lender": "Test Lender C (fictional)",
+  "regulated_entity": "Test NBFC C Ltd (fictional)",
+  "loan_types": [
+   "personal_app"
+  ],
+  "rate_pct": 30.0,
+  "rate_type": "reducing",
+  "min_amount": 5000,
+  "max_amount": 100000,
+  "min_tenure_months": 3,
+  "max_tenure_months": 24,
+  "as_of": "2026-12-01",
+  "url": "https://example.com/lender/test-c",
+  "source_url": "https://example.com/lender/test-c",
+  "source": "lender",
+  "product": "Test product (fictional)"
+ },
+ {
+  "id": "test-gold",
+  "lender": "Test Gold Lender (fictional)",
+  "regulated_entity": "Test Gold Ltd (fictional)",
+  "loan_types": [
+   "gold_loan"
+  ],
+  "rate_pct": 9.0,
+  "rate_type": "reducing",
+  "min_amount": 5000,
+  "max_amount": 1000000,
+  "min_tenure_months": 3,
+  "max_tenure_months": 36,
+  "as_of": "2026-12-01",
+  "url": "https://example.com/lender/test-gold",
+  "source_url": "https://example.com/lender/test-gold",
+  "source": "lender",
+  "product": "Test product (fictional)"
+ }
+]

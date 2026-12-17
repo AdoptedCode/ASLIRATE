@@ -123,7 +123,7 @@
     }));
     later.addEventListener("click", () => { dismissed = true; unmount(); });
     setBox(el("div", "box",
-      el("div", "row", el("span", "brand", "ASLIRATE"), langSelect()),
+      el("div", "row", el("span", "brand", "AsliRate"), langSelect()),
       el("p", null, t("prompt")),
       el("div", "row", check, later),
       el("p", "muted", t("privacy"))));
@@ -136,10 +136,25 @@
       showMessage(t("nothing"));
       return;
     }
+    await send({ type: "aslirate-check", text });
+  }
+
+  // "Check this page": candidate blocks go to the server, where Param 2 picks the offer.
+  async function runPageCheck() {
+    const sections = D.findCandidateSections(document.body, 8)
+      .map((s) => D.extractVisibleText(s)).filter((x) => x.trim().length > 20);
+    if (!sections.length) {
+      showMessage(t("nothing"));
+      return;
+    }
+    await send({ type: "aslirate-page", sections });
+  }
+
+  async function send(message) {
     showMessage(t("checking"));
     let res;
     try {
-      res = await chrome.runtime.sendMessage({ type: "aslirate-check", text });
+      res = await chrome.runtime.sendMessage(message);
     } catch (e) {
       res = { ok: false, network: true };
     }
@@ -159,7 +174,7 @@
 
   function showMessage(msg, isError) {
     setBox(el("div", "box panel",
-      el("div", "row", el("span", "brand", "ASLIRATE"), closeButton()),
+      el("div", "row", el("span", "brand", "AsliRate"), closeButton()),
       el("p", isError ? "err" : null, msg)));
   }
 
@@ -167,7 +182,7 @@
     lastData = data;
     const r = data.text[lang] || data.text.en;
     const box = el("div", "box panel",
-      el("div", "row", el("span", "brand", "ASLIRATE"), el("span", null, langSelect(), " ", closeButton())));
+      el("div", "row", el("span", "brand", "AsliRate"), el("span", null, langSelect(), " ", closeButton())));
     if (data.embedder && data.embedder.is_stub) {
       box.append(el("div", "stub", t("test_mode")));
     }
@@ -197,6 +212,17 @@
     for (const m of r.missing) ml.append(el("li", null, m.label));
     box.append(r.missing.length ? ml : el("p", "muted", t("none")));
 
+    if (r.partners && r.partners.offers && r.partners.offers.length) {
+      box.append(el("h3", null, r.partners.title));
+      const pl = el("ul");
+      for (const o of r.partners.offers) {
+        if (!/^https:\/\//.test(o.url)) continue;
+        const a = el("a", null, o.lender + (o.product ? " · " + o.product : ""));
+        a.href = o.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+        pl.append(el("li", null, a, el("div", "muted", o.apr_line)));
+      }
+      box.append(pl, el("p", "muted", r.partners.disclosure));
+    }
     box.append(el("p", "muted", r.disclaimer));
     box.append(el("p", "muted", t("limits")));
     setBox(box);
@@ -227,6 +253,16 @@
     observer = null;
     clearTimeout(timer);
   }
+
+  // Toolbar popup: "Check this page".
+  chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+    if (!msg || msg.type !== "aslirate-scan") return;
+    if (D.looksSensitive(document, location)) { sendResponse({ blocked: true }); return; }
+    dismissed = true;
+    stop();
+    runPageCheck();
+    sendResponse({ started: true });
+  });
 
   // Right-click "Check with TrueRate" on selected text (fallback).
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {

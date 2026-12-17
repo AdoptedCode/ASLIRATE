@@ -24,7 +24,9 @@ def client():
 
 def test_index_and_ui(client):
     r = client.get("/")
-    assert r.status_code == 200 and b"AsliRate" in r.data
+    assert r.status_code == 200 and b"home.js" in r.data          # home page
+    r = client.get("/app")
+    assert r.status_code == 200 and b"AsliRate" in r.data and b"offer-form" in r.data
     d = client.get("/api/ui").get_json()
     assert set(d["ui"]) == {"en", "hi", "mr"}
     assert len(d["examples"]) >= 4
@@ -219,7 +221,7 @@ def test_check_returns_partner_offers_with_fixture():
     from tests.run_dev_server import STUB_THRESHOLD, STUB_TRAP_THRESHOLD, STUB_TYPE_THRESHOLD
     c = app_module.create_app(StubEmbedder(), threshold=STUB_THRESHOLD, type_threshold=STUB_TYPE_THRESHOLD,
                               trap_threshold=STUB_TRAP_THRESHOLD,
-                              partners_file=ROOT / "tests" / "fixtures" / "partner_offers.json").test_client()
+                              partners_file=ROOT / "tests" / "fixtures" / "market_offers.json").test_client()
     d = c.post("/api/check", json={"text": "Loan amount ₹50,000. Tenure 12 months. Interest 18% flat.",
                                    "loan_type": "personal_app", "principal": 50000, "tenure_months": 12,
                                    "quoted_rate_pct": 18, "rate_type": "flat"}).get_json()
@@ -228,7 +230,37 @@ def test_check_returns_partner_offers_with_fixture():
         assert d["text"][lang]["partners"]["disclosure"]
 
 
-def test_default_app_shows_no_partner_offers():
-    client = app_module.create_app(StubEmbedder(), threshold=0.3).test_client()  # shipped (empty) partner file
-    d = client.post("/api/check", json={"text": "Loan amount ₹50,000. Tenure 12 months.", "quoted_rate_pct": 18}).get_json()
+def test_no_market_offers_when_offer_is_already_cheaper():
+    client = app_module.create_app(StubEmbedder(), threshold=0.3).test_client()  # shipped researched file
+    d = client.post("/api/check", json={"text": "Loan amount ₹50,000. Tenure 12 months.", "loan_type": "personal_app",
+                                        "quoted_rate_pct": 6, "rate_type": "reducing"}).get_json()
     assert d["text"]["en"]["partners"] is None
+
+
+# ------------------------------------------------------------------ /api/page (extension "Check this page")
+def test_page_picks_the_offer_block(client):
+    noise = "Great camera, long battery life and a bright screen. Ships in two days. Free returns within 7 days."
+    offer = EXAMPLES[0]["text"]
+    d = client.post("/api/page", json={"sections": [noise, offer, noise]}).get_json()
+    assert d["page"]["picked"] == 1
+    assert d["report"]["cost"] is None or d["report"]["inputs"]["tenure_months"]
+    assert d["embedder"]["is_stub"] is True
+
+
+def test_page_without_offer_is_422(client):
+    r = client.post("/api/page", json={"sections": ["Weekend recipes: mix the flour and bake for 20 minutes."]})
+    assert r.status_code == 422 and r.get_json()["error"] == "no_offer"
+
+
+def test_page_bad_input(client):
+    assert client.post("/api/page", json={"sections": "x"}).status_code == 400
+    assert client.post("/api/page", json={"sections": [" "]}).status_code == 400
+
+
+def test_home_page_makes_no_unbacked_claims():
+    html = (ROOT / "static" / "home.html").read_text(encoding="utf-8").lower()
+    for bad in ("trusted by", "bank-grade", "visa", "mastercard", "rupay", "best rate", "guaranteed", "log in", "pricing"):
+        assert bad not in html, bad
+    text = " ".join(v for k, v in messages.UI["en"].items() if k.startswith("home_")).lower()
+    for bad in ("best", "guaranteed", "scam", "fair rate", "trusted"):
+        assert bad not in text, bad
