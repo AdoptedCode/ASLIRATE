@@ -38,6 +38,14 @@
       </label>
 
       <div class="grid">
+        <label class="field"><span data-i18n="loan_type_label"></span>
+          <select id="loan_type">
+            <option value="" data-i18n="loan_type_auto"></option>
+            <option value="personal_app" data-i18n="loan_type_personal_app"></option>
+            <option value="shopping_emi" data-i18n="loan_type_shopping_emi"></option>
+            <option value="gold_loan" data-i18n="loan_type_gold_loan"></option>
+            <option value="home_loan" data-i18n="loan_type_home_loan"></option>
+          </select></label>
         <label class="field"><span data-i18n="amount_label"></span>
           <input id="principal" inputmode="decimal" autocomplete="off"></label>
         <label class="field"><span data-i18n="tenure_label"></span>
@@ -54,6 +62,8 @@
           </select></label>
         <label class="field"><span data-i18n="gst_label"></span>
           <input id="gst_pct" inputmode="decimal" value="18" autocomplete="off"></label>
+        <label class="field" id="cash-price-field"><span data-i18n="cash_price_label"></span>
+          <input id="cash_price" inputmode="decimal" autocomplete="off"></label>
       </div>
       <p class="hint" data-i18n="inputs_hint"></p>
       <button type="submit" id="check-btn" class="primary" data-i18n="check_button"></button>
@@ -70,6 +80,7 @@
         <span class="based" data-i18n="based_on_text"></span>
       </div>
       <h2 id="headline"></h2>
+      <p id="loan-type-line" class="type-line"></p>
       <p id="cost-error" class="cost-error" hidden></p>
       <dl id="cost-grid" class="cost-grid"></dl>
       <div class="card-actions">
@@ -80,6 +91,11 @@
     <div class="card">
       <h3 data-i18n="flags_title"></h3>
       <ul id="flags" class="flags"></ul>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="traps_title"></h3>
+      <ul id="traps" class="flags"></ul>
     </div>
 
     <div class="card">
@@ -101,6 +117,7 @@
 
     <div class="card">
       <h3 data-i18n="missing_title"></h3>
+      <p id="checklist-title" class="type-line"></p>
       <p class="muted" data-i18n="missing_note"></p>
       <ul id="missing" class="missing"></ul>
       <details>

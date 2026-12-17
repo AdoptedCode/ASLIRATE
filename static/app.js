@@ -5,7 +5,7 @@
 
   const state = { ui: null, examples: [], lang: "en", last: null, embedder: null };
   const $ = (sel) => document.querySelector(sel);
-  const FIELDS = ["principal", "tenure_months", "emi", "quoted_rate_pct", "rate_type", "gst_pct"];
+  const FIELDS = ["loan_type", "principal", "tenure_months", "emi", "quoted_rate_pct", "rate_type", "gst_pct", "cash_price"];
 
   function t(key) {
     return (state.ui && state.ui[state.lang] && state.ui[state.lang][key]) || "";
@@ -105,6 +105,19 @@
     const ce = $("#cost-error");
     ce.hidden = !r.cost_error;
     ce.textContent = r.cost_error || "";
+
+    $("#loan-type-line").textContent = r.loan_type.line;
+    $("#checklist-title").textContent = r.loan_type.checklist_title;
+
+    const traps = $("#traps");
+    if (r.traps.length) {
+      traps.replaceChildren(...r.traps.map((x) => el("li", { class: "medium" },
+        el("strong", null, x.title), el("span", null, x.detail),
+        x.evidence ? el("div", { class: "small" }, "“" + x.evidence + "”") : null,
+        el("div", { class: "ask" }, el("b", null, t("ask_label") + ": "), x.ask))));
+    } else {
+      traps.replaceChildren(el("li", null, t("no_traps")));
+    }
 
     $("#cost-grid").replaceChildren(...r.cost_rows.map((row) =>
       el("div", null, el("dt", null, row.label), el("dd", null, row.value))));

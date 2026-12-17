@@ -493,7 +493,8 @@ def render(report: dict, lang: str) -> dict:
         quoted = cost.get("quoted_rate_pct")
         if quoted is not None:
             rt = RATE_TYPE[lang].get(cost.get("rate_type"))
-            q = f"{fmt_pct(quoted)} {rt}" if cost.get("rate_type") else fmt_pct(quoted)
+            show_type = cost.get("rate_type") and cost.get("payment_model") != "bullet"
+            q = f"{fmt_pct(quoted)} {rt}" if show_type else fmt_pct(quoted)
             out["headline"] = HEADLINE[lang]["quoted"].format(quoted=q, apr=fmt_pct(cost["apr_pct"]))
         else:
             out["headline"] = HEADLINE[lang]["apr_only"].format(apr=fmt_pct(cost["apr_pct"]))
@@ -547,7 +548,7 @@ def render(report: dict, lang: str) -> dict:
         for k, v in p.items():
             if k in ("quoted", "apr", "stated", "computed", "monthly", "annual", "gst", "apr_wo"):
                 values[k] = fmt_pct(v)
-            elif k in ("fees", "net", "principal"):
+            elif k in ("fees", "net", "principal", "total", "cash", "extra"):
                 values[k] = fmt_inr(v)
             elif k in ("emi", "expected"):
                 values[k] = _emi_fmt(v)
@@ -573,6 +574,20 @@ def render(report: dict, lang: str) -> dict:
                     for r in report["required"] if r["found"]]
     out["clauses"] = [{"text": c["text"], "category": CATEGORY[lang].get(c["category"], c["category"]),
                        "score": f"{c['score']:.2f}", "nearest": c["nearest"]} for c in report["clauses"]]
+    lt = report.get("loan_type") or {"used": "personal_app", "source": "default"}
+    type_name = LOAN_TYPE[lang][lt["used"]]
+    out["loan_type"] = {
+        "used": lt["used"], "source": lt["source"], "name": type_name,
+        "line": (UI[lang]["type_unclear"] if lt["source"] == "unclear"
+                 else UI[lang]["type_" + lt["source"]].format(type=type_name)),
+        "checklist_title": UI[lang]["checklist_for"].format(type=type_name),
+    }
+    out["traps"] = []
+    for h in report.get("traps", []):
+        tname, detail, ask = TRAPS[lang][h["code"]]
+        out["traps"].append({"code": h["code"], "title": TRAP_TITLE[lang].format(name=tname),
+                             "detail": detail, "ask": ask,
+                             "evidence": UI[lang]["trap_from_numbers"] if h["source"] == "calc" else h["clause"]})
     out["scope_note"] = UI[lang]["scope_note"]
     out["disclaimer"] = UI[lang]["disclaimer"]
     out["share_text"] = share_text(out, lang)
@@ -580,10 +595,13 @@ def render(report: dict, lang: str) -> dict:
 
 
 def share_text(rendered: dict, lang: str) -> str:
-    lines = [f"ASLIRATE — {rendered['verdict_label']} ({UI[lang]['based_on_text']})", rendered["headline"]]
+    lines = [f"ASLIRATE — {rendered['verdict_label']} ({UI[lang]['based_on_text']})", rendered["headline"],
+             rendered["loan_type"]["name"]]
     for f in rendered["flags"]:
         if f["severity"] != "info":
             lines.append(f"• {f['title']}")
+    for t in rendered["traps"]:
+        lines.append(f"• {t['title']}")
     if rendered["missing"]:
         lines.append(f"{UI[lang]['missing_title']}: {len(rendered['missing'])}")
     lines.append(UI[lang]["disclaimer"])
@@ -592,3 +610,243 @@ def share_text(rendered: dict, lang: str) -> str:
 
 def render_all(report: dict) -> dict:
     return {lang: render(report, lang) for lang in LANGS}
+
+
+# ===================================================================== Phase 2
+LOAN_TYPE = {
+    "en": {"personal_app": "Personal / app loan", "shopping_emi": "Electronics / shopping EMI",
+           "gold_loan": "Gold loan", "home_loan": "Home loan"},
+    "hi": {"personal_app": "पर्सनल / ऐप लोन", "shopping_emi": "इलेक्ट्रॉनिक्स / शॉपिंग ईएमआई",
+           "gold_loan": "गोल्ड लोन", "home_loan": "होम लोन"},
+    "mr": {"personal_app": "वैयक्तिक / ॲप कर्ज", "shopping_emi": "इलेक्ट्रॉनिक्स / खरेदी ईएमआय",
+           "gold_loan": "सोने तारण कर्ज", "home_loan": "गृहकर्ज"},
+}
+
+UI["en"].update({
+    "loan_type_label": "Loan type",
+    "loan_type_auto": "Detect from the text",
+    "cash_price_label": "Cash price if paid in full (₹, shopping EMI)",
+    "type_detected": "Loan type read from the text: {type}",
+    "type_user": "Loan type chosen by you: {type}",
+    "type_default": "Loan type: {type}",
+    "type_unclear": "The loan type is unclear from this text, so the personal loan checklist is used. Choose the type above to see its own checklist.",
+    "checklist_for": "Checklist for: {type}",
+    "traps_title": "Resembles known patterns",
+    "no_traps": "This text does not resemble any of the known patterns checked.",
+    "trap_from_numbers": "shown by the numbers",
+    "trap_match": "closest example",
+})
+UI["hi"].update({
+    "loan_type_label": "लोन का प्रकार",
+    "loan_type_auto": "टेक्स्ट से पहचानें",
+    "cash_price_label": "पूरा भुगतान करने पर नकद कीमत (₹, शॉपिंग ईएमआई)",
+    "type_detected": "टेक्स्ट से पहचाना गया लोन प्रकार: {type}",
+    "type_user": "आपके द्वारा चुना गया लोन प्रकार: {type}",
+    "type_default": "लोन का प्रकार: {type}",
+    "type_unclear": "इस टेक्स्ट से लोन का प्रकार साफ़ नहीं है, इसलिए पर्सनल लोन की सूची इस्तेमाल हुई है। उसकी अपनी सूची देखने के लिए ऊपर प्रकार चुनें।",
+    "checklist_for": "इसकी जाँच सूची: {type}",
+    "traps_title": "जाने-पहचाने पैटर्न से मिलता-जुलता",
+    "no_traps": "यह टेक्स्ट जाँचे गए किसी भी जाने-पहचाने पैटर्न से मेल नहीं खाता।",
+    "trap_from_numbers": "संख्याओं से दिखा",
+    "trap_match": "सबसे नज़दीकी उदाहरण",
+})
+UI["mr"].update({
+    "loan_type_label": "कर्जाचा प्रकार",
+    "loan_type_auto": "मजकुरातून ओळखा",
+    "cash_price_label": "पूर्ण रक्कम भरल्यास रोख किंमत (₹, खरेदी ईएमआय)",
+    "type_detected": "मजकुरातून ओळखलेला कर्ज प्रकार: {type}",
+    "type_user": "तुम्ही निवडलेला कर्ज प्रकार: {type}",
+    "type_default": "कर्जाचा प्रकार: {type}",
+    "type_unclear": "या मजकुरातून कर्जाचा प्रकार स्पष्ट नाही, म्हणून वैयक्तिक कर्जाची यादी वापरली आहे. त्याची स्वतःची यादी पाहण्यासाठी वर प्रकार निवडा.",
+    "checklist_for": "यासाठी तपासणी यादी: {type}",
+    "traps_title": "ओळखीच्या पॅटर्नशी साम्य",
+    "no_traps": "हा मजकूर तपासलेल्या कोणत्याही ओळखीच्या पॅटर्नशी जुळत नाही.",
+    "trap_from_numbers": "आकड्यांवरून दिसले",
+    "trap_match": "सर्वात जवळचे उदाहरण",
+})
+for _lang, _types in LOAN_TYPE.items():
+    for _t, _name in _types.items():
+        UI[_lang]["loan_type_" + _t] = _name
+
+REQUIRED["en"].update({
+    "cash_price": ("Cash price of the product", "What is the price if I pay in full today, with any discount?"),
+    "part_payment": ("Part-payment rules", "Can I repay part of the loan early, and will interest reduce?"),
+    "default_auction": ("What happens on default (notice, auction of gold)", "What notice do I get before the gold is auctioned, and how is any surplus returned?"),
+    "reset_terms": ("Floating-rate reset details (benchmark, spread, reset dates)", "Which benchmark is the rate linked to, what is the spread, and how often is it reset?"),
+})
+REQUIRED["hi"].update({
+    "cash_price": ("उत्पाद की नकद कीमत", "आज पूरा भुगतान करने पर, छूट सहित, कीमत कितनी है?"),
+    "part_payment": ("आंशिक भुगतान के नियम", "क्या मैं लोन का कुछ हिस्सा पहले चुका सकता/सकती हूँ, और क्या ब्याज घटेगा?"),
+    "default_auction": ("चूक होने पर क्या होगा (सूचना, सोने की नीलामी)", "सोने की नीलामी से पहले कितनी सूचना मिलेगी, और बची हुई राशि कैसे लौटाई जाएगी?"),
+    "reset_terms": ("फ्लोटिंग दर बदलने का विवरण (बेंचमार्क, स्प्रेड, तारीखें)", "दर किस बेंचमार्क से जुड़ी है, स्प्रेड कितना है, और यह कितनी बार बदलती है?"),
+})
+REQUIRED["mr"].update({
+    "cash_price": ("उत्पादनाची रोख किंमत", "आज पूर्ण रक्कम भरल्यास, सवलतीसह, किंमत किती आहे?"),
+    "part_payment": ("अंशतः परतफेडीचे नियम", "मी कर्जाचा काही भाग आधी फेडू शकतो/शकते का, आणि व्याज कमी होईल का?"),
+    "default_auction": ("कसूर झाल्यास काय होईल (सूचना, सोन्याचा लिलाव)", "सोन्याच्या लिलावापूर्वी किती सूचना मिळेल, आणि उरलेली रक्कम कशी परत मिळेल?"),
+    "reset_terms": ("बदलत्या दराचा तपशील (बेंचमार्क, स्प्रेड, तारखा)", "दर कोणत्या बेंचमार्कशी जोडलेला आहे, स्प्रेड किती आहे, आणि तो किती वेळा बदलतो?"),
+})
+
+FLAGS["en"].update({
+    "no_cost_emi_costs_more": ("\"No cost EMI\" costs more than the cash price",
+                               "You pay {total} in total (EMIs plus upfront fees) against a cash price of {cash}: {extra} more.",
+                               "Why is the total higher than the cash price if the EMI is \"no cost\"? Is a discount withdrawn for EMI buyers?"),
+    "pays_more_than_cash": ("The EMIs add up to more than the cash price",
+                            "You pay {total} in total (EMIs plus upfront fees) against a cash price of {cash}: {extra} more.",
+                            "What is the interest rate and APR on this EMI plan?"),
+    "discount_withdrawn": ("A discount may be lost by choosing EMI",
+                           "The text suggests a discount applies only to full payment. Losing it is a cost of the EMI.",
+                           "Is the same discount given if I pay by EMI?"),
+    "card_emi_outside_kfs": ("Card EMIs are outside the KFS rules",
+                             "Credit card EMIs are credit card receivables, which are outside RBI's Key Facts Statement rules, so a KFS may not be given.",
+                             "What is the interest, processing fee and GST on this card EMI, in total?"),
+    "gold_bullet": ("Calculated as one payment at the end",
+                    "No EMI was given, so the real cost assumes the whole amount and interest are paid at the end of the term.",
+                    "Is interest paid monthly or all at the end?"),
+    "gold_part_payment_missing": ("Part-payment details not found",
+                                  "The text does not say whether you can repay part of the gold loan early.",
+                                  "Can I make part-payments, and will interest reduce on them?"),
+    "gold_default_missing": ("What happens on default is not found",
+                             "The text does not say what happens if you cannot repay: notice period, auction of the gold and return of any surplus.",
+                             "What notice is given before auction, and how is any surplus returned?"),
+    "home_floating_no_reset": ("Floating rate without reset details",
+                               "The rate is floating, but the text does not say which benchmark it follows, the spread, or how often it is reset.",
+                               "Which benchmark is the rate linked to, what is the spread, and how often is it reset?"),
+    "home_prepayment_check": ("Check this: prepayment or foreclosure charges",
+                              "The text mentions prepayment or foreclosure charges. RBI has issued directions on such charges for floating-rate loans to individuals; check with the lender whether they apply to this loan.",
+                              "Do prepayment or foreclosure charges apply to this loan, given RBI's directions on floating-rate loans to individuals?"),
+})
+FLAGS["hi"].update({
+    "no_cost_emi_costs_more": ("\"नो कॉस्ट ईएमआई\" नकद कीमत से महँगी है",
+                               "आप कुल {total} चुकाते हैं (ईएमआई और अग्रिम शुल्क), जबकि नकद कीमत {cash} है: {extra} ज़्यादा।",
+                               "अगर ईएमआई \"नो कॉस्ट\" है तो कुल राशि नकद कीमत से ज़्यादा क्यों है? क्या ईएमआई लेने वालों की छूट हटा दी जाती है?"),
+    "pays_more_than_cash": ("ईएमआई का जोड़ नकद कीमत से ज़्यादा है",
+                            "आप कुल {total} चुकाते हैं (ईएमआई और अग्रिम शुल्क), जबकि नकद कीमत {cash} है: {extra} ज़्यादा।",
+                            "इस ईएमआई योजना पर ब्याज दर और APR कितना है?"),
+    "discount_withdrawn": ("ईएमआई चुनने पर छूट छूट सकती है",
+                           "टेक्स्ट से लगता है कि छूट केवल पूरे भुगतान पर है। उसे खोना भी ईएमआई की एक लागत है।",
+                           "क्या ईएमआई से भुगतान करने पर भी वही छूट मिलेगी?"),
+    "card_emi_outside_kfs": ("कार्ड ईएमआई KFS नियमों से बाहर है",
+                             "क्रेडिट कार्ड ईएमआई क्रेडिट कार्ड बकाया है, जो आरबीआई के मुख्य तथ्य विवरण नियमों से बाहर है, इसलिए KFS शायद न मिले।",
+                             "इस कार्ड ईएमआई पर कुल ब्याज, प्रोसेसिंग शुल्क और जीएसटी कितना है?"),
+    "gold_bullet": ("अंत में एक बार भुगतान मानकर गणना",
+                    "कोई ईएमआई नहीं दी गई, इसलिए असली लागत यह मानकर निकाली गई है कि पूरी राशि और ब्याज अवधि के अंत में चुकाए जाएँगे।",
+                    "ब्याज हर महीने देना है या अंत में एक साथ?"),
+    "gold_part_payment_missing": ("आंशिक भुगतान का विवरण नहीं मिला",
+                                  "टेक्स्ट में नहीं लिखा कि क्या आप गोल्ड लोन का कुछ हिस्सा पहले चुका सकते हैं।",
+                                  "क्या मैं आंशिक भुगतान कर सकता/सकती हूँ, और क्या उस पर ब्याज घटेगा?"),
+    "gold_default_missing": ("चूक होने पर क्या होगा, यह नहीं मिला",
+                             "टेक्स्ट में नहीं लिखा कि न चुका पाने पर क्या होगा: सूचना अवधि, सोने की नीलामी और बची राशि की वापसी।",
+                             "नीलामी से पहले कितनी सूचना मिलेगी, और बची राशि कैसे लौटाई जाएगी?"),
+    "home_floating_no_reset": ("फ्लोटिंग दर, पर बदलने का विवरण नहीं",
+                               "दर फ्लोटिंग है, पर टेक्स्ट में नहीं लिखा कि यह किस बेंचमार्क से जुड़ी है, स्प्रेड कितना है, या कितनी बार बदलती है।",
+                               "दर किस बेंचमार्क से जुड़ी है, स्प्रेड कितना है, और यह कितनी बार बदलती है?"),
+    "home_prepayment_check": ("जाँचें: पूर्व-भुगतान या फोरक्लोज़र शुल्क",
+                              "टेक्स्ट में पूर्व-भुगतान या फोरक्लोज़र शुल्क का ज़िक्र है। आरबीआई ने व्यक्तियों के फ्लोटिंग दर वाले लोन पर ऐसे शुल्क के बारे में निर्देश जारी किए हैं; ऋणदाता से पूछें कि क्या वे इस लोन पर लागू होते हैं।",
+                              "व्यक्तियों के फ्लोटिंग दर वाले लोन पर आरबीआई के निर्देशों को देखते हुए, क्या इस लोन पर पूर्व-भुगतान या फोरक्लोज़र शुल्क लगेगा?"),
+})
+FLAGS["mr"].update({
+    "no_cost_emi_costs_more": ("\"नो कॉस्ट ईएमआय\" रोख किमतीपेक्षा महाग आहे",
+                               "तुम्ही एकूण {total} भरता (ईएमआय आणि आगाऊ शुल्क), तर रोख किंमत {cash} आहे: {extra} जास्त.",
+                               "ईएमआय \"नो कॉस्ट\" असेल तर एकूण रक्कम रोख किमतीपेक्षा जास्त का आहे? ईएमआय घेणाऱ्यांची सवलत काढली जाते का?"),
+    "pays_more_than_cash": ("ईएमआयची बेरीज रोख किमतीपेक्षा जास्त आहे",
+                            "तुम्ही एकूण {total} भरता (ईएमआय आणि आगाऊ शुल्क), तर रोख किंमत {cash} आहे: {extra} जास्त.",
+                            "या ईएमआय योजनेवर व्याजदर आणि APR किती आहे?"),
+    "discount_withdrawn": ("ईएमआय निवडल्यास सवलत जाऊ शकते",
+                           "मजकुरावरून सवलत फक्त पूर्ण रक्कम भरल्यास दिसते. ती गमावणे हाही ईएमआयचा खर्च आहे.",
+                           "ईएमआयने भरल्यासही तीच सवलत मिळेल का?"),
+    "card_emi_outside_kfs": ("कार्ड ईएमआय KFS नियमांच्या बाहेर आहे",
+                             "क्रेडिट कार्ड ईएमआय ही क्रेडिट कार्ड थकबाकी आहे, जी आरबीआयच्या मुख्य तथ्य विवरण नियमांच्या बाहेर आहे, त्यामुळे KFS कदाचित मिळणार नाही.",
+                             "या कार्ड ईएमआयवर एकूण व्याज, प्रक्रिया शुल्क आणि जीएसटी किती आहे?"),
+    "gold_bullet": ("शेवटी एकदाच भरणा धरून गणना",
+                    "ईएमआय दिलेला नाही, त्यामुळे खरा खर्च संपूर्ण रक्कम आणि व्याज मुदतीच्या शेवटी भरले जाईल असे धरून मोजला आहे.",
+                    "व्याज दरमहा भरायचे की शेवटी एकदम?"),
+    "gold_part_payment_missing": ("अंशतः परतफेडीचा तपशील आढळला नाही",
+                                  "सोने कर्जाचा काही भाग आधी फेडता येतो का हे मजकुरात सांगितलेले नाही.",
+                                  "मी अंशतः परतफेड करू शकतो/शकते का, आणि त्यावर व्याज कमी होईल का?"),
+    "gold_default_missing": ("कसूर झाल्यास काय होईल हे आढळले नाही",
+                             "परतफेड करता न आल्यास काय होईल हे मजकुरात नाही: सूचना कालावधी, सोन्याचा लिलाव आणि उरलेल्या रकमेची परतफेड.",
+                             "लिलावापूर्वी किती सूचना मिळेल, आणि उरलेली रक्कम कशी परत मिळेल?"),
+    "home_floating_no_reset": ("बदलता दर, पण बदलाचा तपशील नाही",
+                               "दर बदलता आहे, पण तो कोणत्या बेंचमार्कशी जोडलेला आहे, स्प्रेड किती आहे किंवा तो किती वेळा बदलतो हे मजकुरात नाही.",
+                               "दर कोणत्या बेंचमार्कशी जोडलेला आहे, स्प्रेड किती आहे, आणि तो किती वेळा बदलतो?"),
+    "home_prepayment_check": ("तपासा: पूर्वफेड किंवा फोरक्लोजर शुल्क",
+                              "मजकुरात पूर्वफेड किंवा फोरक्लोजर शुल्काचा उल्लेख आहे. व्यक्तींच्या बदलत्या दराच्या कर्जांवरील अशा शुल्कांबाबत आरबीआयने निर्देश दिले आहेत; ते या कर्जाला लागू होतात का हे कर्जदात्याला विचारा.",
+                              "व्यक्तींच्या बदलत्या दराच्या कर्जांवरील आरबीआयचे निर्देश लक्षात घेता, या कर्जावर पूर्वफेड किंवा फोरक्लोजर शुल्क लागेल का?"),
+})
+
+# Trap patterns: (name, detail, question). Title is "Resembles a known pattern: {name}".
+TRAP_TITLE = {"en": "Resembles a known pattern: {name}",
+              "hi": "एक जाने-पहचाने पैटर्न से मिलता-जुलता: {name}",
+              "mr": "एका ओळखीच्या पॅटर्नशी साम्य: {name}"}
+TRAPS = {
+    "en": {
+        "advance_fee": ("a fee asked for before the loan is paid out",
+                        "Asking for money before the loan reaches you is a pattern that public advisories warn about. Based only on this text.",
+                        "Why must I pay before receiving the loan, and to which account? Is this fee in the Key Facts Statement?"),
+        "zero_interest": ("\"0% interest\" with the cost moved into fees",
+                          "Offers that say 0% interest but charge fees still cost more than zero per year once the fees are counted.",
+                          "What is the APR including all fees?"),
+        "flat_as_yearly": ("a flat or monthly rate shown as if it were the yearly rate",
+                           "The rate shown looks lower than the real yearly cost (APR) calculated above.",
+                           "What is the APR on a reducing-balance basis, including all fees?"),
+        "bundled_insurance": ("insurance added without being asked for",
+                              "The text resembles offers that add insurance automatically. Insurance should be your choice.",
+                              "Can I take the loan without this insurance?"),
+        "personal_account_payment": ("payment to a personal account or UPI ID",
+                                     "Public advisories warn against paying an individual's account or UPI ID; repayments normally go to the regulated lender's own account.",
+                                     "Is this account in the lender's own name? Can I pay through the lender's official app or website?"),
+        "urgency_pressure": ("pressure or threats to act fast",
+                             "Short deadlines, threats, or warnings that your contacts will be called resemble patterns in public advisories.",
+                             "Can I take time to read the Key Facts Statement before agreeing?"),
+        "broad_data_access": ("a demand for broad access to your phone data",
+                              "Asking for contacts, photos, SMS or call logs resembles patterns that public advisories warn about.",
+                              "Which phone permissions are needed, and why? Can I refuse access to contacts and the gallery?"),
+    },
+    "hi": {
+        "advance_fee": ("लोन मिलने से पहले माँगा गया शुल्क",
+                        "लोन आपके पास पहुँचने से पहले पैसे माँगना ऐसा पैटर्न है जिसके बारे में सार्वजनिक चेतावनियाँ दी गई हैं। केवल इसी टेक्स्ट के आधार पर।",
+                        "लोन मिलने से पहले मुझे भुगतान क्यों करना है, और किस खाते में? क्या यह शुल्क मुख्य तथ्य विवरण में है?"),
+        "zero_interest": ("\"0% ब्याज\" पर लागत शुल्क में डाली गई",
+                          "जो ऑफ़र 0% ब्याज कहते हैं पर शुल्क लेते हैं, शुल्क गिनने पर उनकी सालाना लागत शून्य से ज़्यादा होती है।",
+                          "सभी शुल्क मिलाकर APR कितना है?"),
+        "flat_as_yearly": ("फ्लैट या मासिक दर को सालाना दर की तरह दिखाना",
+                           "दिखाई गई दर ऊपर निकाली गई असली सालाना लागत (APR) से कम दिखती है।",
+                           "सभी शुल्क मिलाकर, घटते शेष आधार पर APR कितना है?"),
+        "bundled_insurance": ("बिना माँगे जोड़ा गया बीमा",
+                              "यह टेक्स्ट उन ऑफ़र जैसा है जो अपने आप बीमा जोड़ देते हैं। बीमा लेना आपकी मर्ज़ी होनी चाहिए।",
+                              "क्या मैं यह बीमा लिए बिना लोन ले सकता/सकती हूँ?"),
+        "personal_account_payment": ("निजी खाते या यूपीआई आईडी पर भुगतान",
+                                     "सार्वजनिक चेतावनियाँ किसी व्यक्ति के खाते या यूपीआई आईडी पर भुगतान करने से सावधान करती हैं; चुकौती आम तौर पर विनियमित ऋणदाता के अपने खाते में जाती है।",
+                                     "क्या यह खाता ऋणदाता के अपने नाम पर है? क्या मैं ऋणदाता के आधिकारिक ऐप या वेबसाइट से भुगतान कर सकता/सकती हूँ?"),
+        "urgency_pressure": ("जल्दी करने का दबाव या धमकी",
+                             "कम समय-सीमा, धमकियाँ, या संपर्कों को कॉल करने की चेतावनी सार्वजनिक चेतावनियों में बताए पैटर्न जैसी हैं।",
+                             "क्या मैं सहमति देने से पहले मुख्य तथ्य विवरण पढ़ने के लिए समय ले सकता/सकती हूँ?"),
+        "broad_data_access": ("फ़ोन के डेटा तक व्यापक पहुँच की माँग",
+                              "संपर्क, फ़ोटो, एसएमएस या कॉल लॉग माँगना उन पैटर्न जैसा है जिनके बारे में सार्वजनिक चेतावनियाँ दी गई हैं।",
+                              "कौन-सी फ़ोन अनुमतियाँ चाहिए, और क्यों? क्या मैं संपर्क और गैलरी की अनुमति मना कर सकता/सकती हूँ?"),
+    },
+    "mr": {
+        "advance_fee": ("कर्ज मिळण्यापूर्वी मागितलेले शुल्क",
+                        "कर्ज तुमच्यापर्यंत पोहोचण्यापूर्वी पैसे मागणे हा असा पॅटर्न आहे ज्याबद्दल सार्वजनिक इशारे दिले आहेत. फक्त या मजकुराच्या आधारे.",
+                        "कर्ज मिळण्यापूर्वी मला पैसे का भरायचे, आणि कोणत्या खात्यात? हे शुल्क मुख्य तथ्य विवरणात आहे का?"),
+        "zero_interest": ("\"0% व्याज\" पण खर्च शुल्कात टाकलेला",
+                          "जे ऑफर 0% व्याज म्हणतात पण शुल्क घेतात, त्यांचा वार्षिक खर्च शुल्क धरल्यावर शून्यापेक्षा जास्त असतो.",
+                          "सर्व शुल्कांसह APR किती आहे?"),
+        "flat_as_yearly": ("फ्लॅट किंवा मासिक दर वार्षिक दर असल्यासारखा दाखवणे",
+                           "दाखवलेला दर वर मोजलेल्या खऱ्या वार्षिक खर्चापेक्षा (APR) कमी दिसतो.",
+                           "सर्व शुल्कांसह, घटत्या शिलकीवर APR किती आहे?"),
+        "bundled_insurance": ("न मागता जोडलेला विमा",
+                              "हा मजकूर आपोआप विमा जोडणाऱ्या ऑफरसारखा आहे. विमा घेणे तुमच्या मर्जीवर असावे.",
+                              "हा विमा न घेता मी कर्ज घेऊ शकतो/शकते का?"),
+        "personal_account_payment": ("वैयक्तिक खात्यात किंवा यूपीआय आयडीवर भरणा",
+                                     "सार्वजनिक इशारे एखाद्या व्यक्तीच्या खात्यात किंवा यूपीआय आयडीवर पैसे भरण्याबाबत सावध करतात; परतफेड सहसा नियमित कर्जदात्याच्या स्वतःच्या खात्यात जाते.",
+                                     "हे खाते कर्जदात्याच्या स्वतःच्या नावावर आहे का? मी कर्जदात्याच्या अधिकृत ॲप किंवा संकेतस्थळावरून भरू शकतो/शकते का?"),
+        "urgency_pressure": ("घाई करण्याचा दबाव किंवा धमकी",
+                             "कमी मुदत, धमक्या, किंवा संपर्कांना फोन करण्याचा इशारा हे सार्वजनिक इशाऱ्यांतील पॅटर्नसारखे आहे.",
+                             "संमती देण्यापूर्वी मुख्य तथ्य विवरण वाचण्यासाठी मी वेळ घेऊ शकतो/शकते का?"),
+        "broad_data_access": ("फोनमधील डेटाचा व्यापक प्रवेश मागणे",
+                              "संपर्क, फोटो, एसएमएस किंवा कॉल लॉग मागणे हे सार्वजनिक इशाऱ्यांतील पॅटर्नसारखे आहे.",
+                              "कोणत्या फोन परवानग्या लागतात, आणि का? मी संपर्क आणि गॅलरीची परवानगी नाकारू शकतो/शकते का?"),
+    },
+}
