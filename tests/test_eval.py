@@ -1,4 +1,4 @@
-"""Phase 5: eval/run_eval.py refuses the stub and missing keys, and its arithmetic is
+"""Phase 5: evaluation/run_eval.py refuses the stub and missing keys, and its arithmetic is
 right. Stub numbers here are only checked for shape; they are never written."""
 
 import csv
@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "eval"))
+sys.path.insert(0, str(ROOT / "evaluation"))
 
 import run_eval  # noqa: E402
 import keyword_baseline  # noqa: E402
@@ -18,7 +18,7 @@ from tests.stub_embedder import StubEmbedder  # noqa: E402
 
 
 def rows(name):
-    with open(ROOT / "eval" / name, encoding="utf-8", newline="") as f:
+    with open(ROOT / "evaluation" / name, encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f))
 
 
@@ -82,7 +82,7 @@ def test_main_refuses_if_embedder_is_stub(tmp_path, monkeypatch):
 
 
 def test_run_eval_does_not_import_stub():
-    src = (ROOT / "eval" / "run_eval.py").read_text(encoding="utf-8")
+    src = (ROOT / "evaluation" / "run_eval.py").read_text(encoding="utf-8")
     assert "stub_embedder" not in src and "StubEmbedder" not in src
     for bad in ("/rerank", "/score", "openai", "anthropic", "sentence_transformers"):
         assert bad not in src

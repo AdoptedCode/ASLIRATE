@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src"))
 
 from app import create_app  # noqa: E402
 from tests.stub_embedder import StubEmbedder  # noqa: E402
@@ -21,11 +22,13 @@ from tests.stub_embedder import StubEmbedder  # noqa: E402
 STUB_THRESHOLD = 0.30
 STUB_TYPE_THRESHOLD = 0.30
 STUB_TRAP_THRESHOLD = 0.55
+STUB_PAGE_THRESHOLD = 0.30
 
 
 def build():
     app = create_app(StubEmbedder(), threshold=STUB_THRESHOLD,
-                     type_threshold=STUB_TYPE_THRESHOLD, trap_threshold=STUB_TRAP_THRESHOLD)
+                     type_threshold=STUB_TYPE_THRESHOLD, trap_threshold=STUB_TRAP_THRESHOLD,
+                     page_threshold=STUB_PAGE_THRESHOLD)
     _add_extension_test_routes(app)
     return app
 
@@ -38,7 +41,7 @@ def _add_extension_test_routes(app):
 
     @app.get("/_ext/<path:name>")
     def _ext(name):
-        return send_from_directory(ROOT / "extension", name)
+        return send_from_directory(ROOT / "src" / "extension", name)
 
     @app.get("/_exttest/<path:name>")
     def _exttest(name):

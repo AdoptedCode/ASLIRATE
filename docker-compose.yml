@@ -1,0 +1,21 @@
+# docker compose up --build   ->  http://127.0.0.1:5000
+# Needs a .env file next to this one (copy .env.example and add your key).
+services:
+  aslirate:
+    build: .
+    image: aslirate:latest
+    env_file: .env
+    environment:
+      TRUERATE_CACHE_DIR: /app/cache
+      # Per-IP limit on checks (requests per minute). 0 = off. Set it on a public server.
+      TRUERATE_RATE_LIMIT: ${TRUERATE_RATE_LIMIT:-0}
+    ports:
+      # Local only by default, so the Chrome extension finds it at http://127.0.0.1:5000.
+      # On a server behind HTTPS, change to "5000:5000" and set TRUERATE_RATE_LIMIT.
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - aslirate-cache:/app/cache
+    restart: unless-stopped
+
+volumes:
+  aslirate-cache:

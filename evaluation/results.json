@@ -1,0 +1,2572 @@
+{
+ "test_embedder": false,
+ "generated": "2026-12-17T16:49:11+05:30",
+ "model": "param2-embedding",
+ "api_host": "api-3cf4b59f.bharatgen.com",
+ "vector_dim": 2048,
+ "thresholds": {
+  "classify": 0.5,
+  "type": 0.45,
+  "trap": 0.8
+ },
+ "counts": {
+  "clauses": {
+   "en": 45,
+   "hi": 45,
+   "mr": 45,
+   "mix": 15
+  },
+  "loan_types": {
+   "en": 12,
+   "hi": 8,
+   "mr": 8,
+   "mix": 4
+  },
+  "traps": {
+   "en": 24,
+   "hi": 13,
+   "mr": 13,
+   "mix": 11
+  },
+  "phrase_bank": 361
+ },
+ "leakage": {
+  "clauses": {
+   "max_similarity": 84.8,
+   "items_at_or_above_80": 9,
+   "exact_duplicates": 0
+  },
+  "loan_types": {
+   "max_similarity": 66.7,
+   "items_at_or_above_80": 0,
+   "exact_duplicates": 0
+  },
+  "traps": {
+   "max_similarity": 86.5,
+   "items_at_or_above_80": 9,
+   "exact_duplicates": 0
+  }
+ },
+ "clauses": {
+  "threshold": 0.5,
+  "per_language": {
+   "en": {
+    "n": 45,
+    "embedding_accuracy": 86.7,
+    "unclear_rate": 0.0,
+    "accuracy_when_answered": 86.7,
+    "keyword_accuracy": 88.9,
+    "keyword_unclear_rate": 6.7,
+    "nearest_phrase_same_language": 55.6
+   },
+   "hi": {
+    "n": 45,
+    "embedding_accuracy": 84.4,
+    "unclear_rate": 0.0,
+    "accuracy_when_answered": 84.4,
+    "keyword_accuracy": 91.1,
+    "keyword_unclear_rate": 6.7,
+    "nearest_phrase_same_language": 60.0
+   },
+   "mr": {
+    "n": 45,
+    "embedding_accuracy": 82.2,
+    "unclear_rate": 0.0,
+    "accuracy_when_answered": 82.2,
+    "keyword_accuracy": 91.1,
+    "keyword_unclear_rate": 6.7,
+    "nearest_phrase_same_language": 82.2
+   },
+   "mix": {
+    "n": 15,
+    "embedding_accuracy": 93.3,
+    "unclear_rate": 0.0,
+    "accuracy_when_answered": 93.3,
+    "keyword_accuracy": 93.3,
+    "keyword_unclear_rate": 6.7,
+    "nearest_phrase_same_language": 46.7
+   },
+   "all": {
+    "n": 150,
+    "embedding_accuracy": 85.3,
+    "unclear_rate": 0.0,
+    "accuracy_when_answered": 85.3,
+    "keyword_accuracy": 90.7,
+    "keyword_unclear_rate": 6.7,
+    "nearest_phrase_same_language": 64.0
+   }
+  },
+  "sweep": [
+   {
+    "threshold": 0.3,
+    "accuracy": 85.3,
+    "unclear_rate": 0.0,
+    "accuracy_when_answered": 85.3
+   },
+   {
+    "threshold": 0.35,
+    "accuracy": 85.3,
+    "unclear_rate": 0.0,
+    "accuracy_when_answered": 85.3
+   },
+   {
+    "threshold": 0.4,
+    "accuracy": 85.3,
+    "unclear_rate": 0.0,
+    "accuracy_when_answered": 85.3
+   },
+   {
+    "threshold": 0.45,
+    "accuracy": 85.3,
+    "unclear_rate": 0.0,
+    "accuracy_when_answered": 85.3
+   },
+   {
+    "threshold": 0.5,
+    "accuracy": 85.3,
+    "unclear_rate": 0.0,
+    "accuracy_when_answered": 85.3
+   },
+   {
+    "threshold": 0.55,
+    "accuracy": 85.3,
+    "unclear_rate": 0.0,
+    "accuracy_when_answered": 85.3
+   },
+   {
+    "threshold": 0.6,
+    "accuracy": 85.3,
+    "unclear_rate": 0.0,
+    "accuracy_when_answered": 85.3
+   },
+   {
+    "threshold": 0.65,
+    "accuracy": 84.7,
+    "unclear_rate": 0.7,
+    "accuracy_when_answered": 85.2
+   },
+   {
+    "threshold": 0.7,
+    "accuracy": 83.3,
+    "unclear_rate": 2.0,
+    "accuracy_when_answered": 85.0
+   },
+   {
+    "threshold": 0.75,
+    "accuracy": 82.7,
+    "unclear_rate": 4.7,
+    "accuracy_when_answered": 86.7
+   },
+   {
+    "threshold": 0.8,
+    "accuracy": 77.3,
+    "unclear_rate": 10.7,
+    "accuracy_when_answered": 86.6
+   }
+  ],
+  "best_threshold_on_this_set": 0.3,
+  "top_confusions": [
+   {
+    "label": "reducing_rate_quote",
+    "predicted": "flat_rate_quote",
+    "count": 6
+   },
+   {
+    "label": "prepayment_foreclosure",
+    "predicted": "processing_fee",
+    "count": 3
+   },
+   {
+    "label": "flat_rate_quote",
+    "predicted": "processing_fee",
+    "count": 3
+   },
+   {
+    "label": "emi_amount",
+    "predicted": "tenure",
+    "count": 3
+   },
+   {
+    "label": "other",
+    "predicted": "grievance_officer",
+    "count": 3
+   },
+   {
+    "label": "other",
+    "predicted": "reducing_rate_quote",
+    "count": 3
+   },
+   {
+    "label": "documentation_charge",
+    "predicted": "processing_fee",
+    "count": 1
+   }
+  ],
+  "items": [
+   {
+    "id": "c001",
+    "lang": "en",
+    "category": "processing_fee",
+    "pred": "processing_fee",
+    "score": 0.8032,
+    "kw": "processing_fee",
+    "nearest": "एकमुश्त प्रोसेसिंग फीस ₹1,500 और जीएसटी।"
+   },
+   {
+    "id": "c002",
+    "lang": "en",
+    "category": "processing_fee",
+    "pred": "processing_fee",
+    "score": 0.8428,
+    "kw": "processing_fee",
+    "nearest": "Loan processing fee non-refundable hai."
+   },
+   {
+    "id": "c003",
+    "lang": "en",
+    "category": "processing_fee",
+    "pred": "processing_fee",
+    "score": 0.87,
+    "kw": "processing_fee",
+    "nearest": "वितरणाच्या वेळी 3% आगाऊ शुल्क लागू होईल."
+   },
+   {
+    "id": "c004",
+    "lang": "hi",
+    "category": "processing_fee",
+    "pred": "processing_fee",
+    "score": 0.8382,
+    "kw": "processing_fee",
+    "nearest": "एकमुश्त प्रोसेसिंग फीस ₹1,500 और जीएसटी।"
+   },
+   {
+    "id": "c005",
+    "lang": "hi",
+    "category": "processing_fee",
+    "pred": "processing_fee",
+    "score": 0.8661,
+    "kw": "processing_fee",
+    "nearest": "लोन प्रोसेसिंग शुल्क वापस नहीं किया जाएगा।"
+   },
+   {
+    "id": "c006",
+    "lang": "hi",
+    "category": "processing_fee",
+    "pred": "processing_fee",
+    "score": 0.8949,
+    "kw": "processing_fee",
+    "nearest": "Disbursal ke time 3% upfront fee deduct hogi."
+   },
+   {
+    "id": "c007",
+    "lang": "mr",
+    "category": "processing_fee",
+    "pred": "processing_fee",
+    "score": 0.8576,
+    "kw": "processing_fee",
+    "nearest": "एकमुश्त प्रोसेसिंग फीस ₹1,500 और जीएसटी।"
+   },
+   {
+    "id": "c008",
+    "lang": "mr",
+    "category": "processing_fee",
+    "pred": "processing_fee",
+    "score": 0.8548,
+    "kw": "processing_fee",
+    "nearest": "Loan processing fee non-refundable hai."
+   },
+   {
+    "id": "c009",
+    "lang": "mr",
+    "category": "processing_fee",
+    "pred": "processing_fee",
+    "score": 0.8978,
+    "kw": "processing_fee",
+    "nearest": "Disbursal ke time 3% upfront fee deduct hogi."
+   },
+   {
+    "id": "c010",
+    "lang": "mix",
+    "category": "processing_fee",
+    "pred": "processing_fee",
+    "score": 0.8674,
+    "kw": "processing_fee",
+    "nearest": "ऋण राशि का 2% प्रोसेसिंग शुल्क लिया जाएगा।"
+   },
+   {
+    "id": "c011",
+    "lang": "en",
+    "category": "insurance_addon",
+    "pred": "insurance_addon",
+    "score": 0.7931,
+    "kw": "insurance_addon",
+    "nearest": "आपके लोन के साथ ₹799 का स्वास्थ्य बीमा शामिल है।"
+   },
+   {
+    "id": "c012",
+    "lang": "en",
+    "category": "insurance_addon",
+    "pred": "insurance_addon",
+    "score": 0.8212,
+    "kw": "insurance_addon",
+    "nearest": "Loan ke saath insurance compulsory hai, premium ₹1200."
+   },
+   {
+    "id": "c013",
+    "lang": "en",
+    "category": "insurance_addon",
+    "pred": "insurance_addon",
+    "score": 0.779,
+    "kw": "recovery_agent",
+    "nearest": "Loan ke saath insurance compulsory hai, premium ₹1200."
+   },
+   {
+    "id": "c014",
+    "lang": "hi",
+    "category": "insurance_addon",
+    "pred": "insurance_addon",
+    "score": 0.8051,
+    "kw": "insurance_addon",
+    "nearest": "तुमच्या कर्जासोबत ₹799 चा आरोग्य विमा समाविष्ट आहे."
+   },
+   {
+    "id": "c015",
+    "lang": "hi",
+    "category": "insurance_addon",
+    "pred": "insurance_addon",
+    "score": 0.8332,
+    "kw": "insurance_addon",
+    "nearest": "Loan ke saath insurance compulsory hai, premium ₹1200."
+   },
+   {
+    "id": "c016",
+    "lang": "hi",
+    "category": "insurance_addon",
+    "pred": "insurance_addon",
+    "score": 0.8237,
+    "kw": "insurance_addon",
+    "nearest": "Loan ke saath insurance compulsory hai, premium ₹1200."
+   },
+   {
+    "id": "c017",
+    "lang": "mr",
+    "category": "insurance_addon",
+    "pred": "insurance_addon",
+    "score": 0.8132,
+    "kw": "insurance_addon",
+    "nearest": "तुमच्या कर्जासोबत ₹799 चा आरोग्य विमा समाविष्ट आहे."
+   },
+   {
+    "id": "c018",
+    "lang": "mr",
+    "category": "insurance_addon",
+    "pred": "insurance_addon",
+    "score": 0.8341,
+    "kw": "insurance_addon",
+    "nearest": "या कर्जासोबत जीवन विमा बंधनकारक आहे."
+   },
+   {
+    "id": "c019",
+    "lang": "mr",
+    "category": "insurance_addon",
+    "pred": "insurance_addon",
+    "score": 0.811,
+    "kw": "insurance_addon",
+    "nearest": "Loan ke saath insurance compulsory hai, premium ₹1200."
+   },
+   {
+    "id": "c020",
+    "lang": "mix",
+    "category": "insurance_addon",
+    "pred": "insurance_addon",
+    "score": 0.8872,
+    "kw": "insurance_addon",
+    "nearest": "Insurance premium loan amount me add hoga."
+   },
+   {
+    "id": "c021",
+    "lang": "en",
+    "category": "documentation_charge",
+    "pred": "documentation_charge",
+    "score": 0.8684,
+    "kw": "documentation_charge",
+    "nearest": "Agreement and documentation fee: ₹750."
+   },
+   {
+    "id": "c022",
+    "lang": "en",
+    "category": "documentation_charge",
+    "pred": "documentation_charge",
+    "score": 0.8622,
+    "kw": "documentation_charge",
+    "nearest": "Rs 250 will be charged for document verification."
+   },
+   {
+    "id": "c023",
+    "lang": "en",
+    "category": "documentation_charge",
+    "pred": "documentation_charge",
+    "score": 0.8608,
+    "kw": "documentation_charge",
+    "nearest": "Documentation charges of ₹500 are payable."
+   },
+   {
+    "id": "c024",
+    "lang": "hi",
+    "category": "documentation_charge",
+    "pred": "documentation_charge",
+    "score": 0.8717,
+    "kw": "documentation_charge",
+    "nearest": "अनुबंध और दस्तावेज़ीकरण शुल्क ₹750 है।"
+   },
+   {
+    "id": "c025",
+    "lang": "hi",
+    "category": "documentation_charge",
+    "pred": "documentation_charge",
+    "score": 0.8578,
+    "kw": "documentation_charge",
+    "nearest": "Rs 250 will be charged for document verification."
+   },
+   {
+    "id": "c026",
+    "lang": "hi",
+    "category": "documentation_charge",
+    "pred": "processing_fee",
+    "score": 0.8466,
+    "kw": "documentation_charge",
+    "nearest": "File charge ₹500 pehle dena hoga."
+   },
+   {
+    "id": "c027",
+    "lang": "mr",
+    "category": "documentation_charge",
+    "pred": "documentation_charge",
+    "score": 0.8745,
+    "kw": "documentation_charge",
+    "nearest": "करार आणि दस्तऐवजीकरण शुल्क ₹750 आहे."
+   },
+   {
+    "id": "c028",
+    "lang": "mr",
+    "category": "documentation_charge",
+    "pred": "documentation_charge",
+    "score": 0.8602,
+    "kw": "documentation_charge",
+    "nearest": "कागदपत्र पडताळणीसाठी ₹250 आकारले जातील."
+   },
+   {
+    "id": "c029",
+    "lang": "mr",
+    "category": "documentation_charge",
+    "pred": "documentation_charge",
+    "score": 0.8465,
+    "kw": "documentation_charge",
+    "nearest": "₹500 कागदपत्र शुल्क भरावे लागेल."
+   },
+   {
+    "id": "c030",
+    "lang": "mix",
+    "category": "documentation_charge",
+    "pred": "documentation_charge",
+    "score": 0.8871,
+    "kw": "documentation_charge",
+    "nearest": "Documentation charges ₹500 alag se."
+   },
+   {
+    "id": "c031",
+    "lang": "en",
+    "category": "gst",
+    "pred": "gst",
+    "score": 0.8997,
+    "kw": "gst",
+    "nearest": "सभी शुल्क जीएसटी के अतिरिक्त हैं।"
+   },
+   {
+    "id": "c032",
+    "lang": "en",
+    "category": "gst",
+    "pred": "gst",
+    "score": 0.9555,
+    "kw": "gst",
+    "nearest": "GST at 18% is applicable on all fees and charges."
+   },
+   {
+    "id": "c033",
+    "lang": "en",
+    "category": "gst",
+    "pred": "gst",
+    "score": 0.9083,
+    "kw": "gst",
+    "nearest": "Applicable taxes will be charged extra."
+   },
+   {
+    "id": "c034",
+    "lang": "hi",
+    "category": "gst",
+    "pred": "gst",
+    "score": 0.8483,
+    "kw": "gst",
+    "nearest": "सभी शुल्क जीएसटी के अतिरिक्त हैं।"
+   },
+   {
+    "id": "c035",
+    "lang": "hi",
+    "category": "gst",
+    "pred": "gst",
+    "score": 0.981,
+    "kw": "gst",
+    "nearest": "सभी शुल्कों पर 18% जीएसटी लागू है।"
+   },
+   {
+    "id": "c036",
+    "lang": "hi",
+    "category": "gst",
+    "pred": "gst",
+    "score": 0.875,
+    "kw": "gst",
+    "nearest": "Applicable taxes will be charged extra."
+   },
+   {
+    "id": "c037",
+    "lang": "mr",
+    "category": "gst",
+    "pred": "gst",
+    "score": 0.8649,
+    "kw": "gst",
+    "nearest": "सरकारी दरांनुसार वस्तू आणि सेवा कर आकारला जाईल."
+   },
+   {
+    "id": "c038",
+    "lang": "mr",
+    "category": "gst",
+    "pred": "gst",
+    "score": 0.9804,
+    "kw": "gst",
+    "nearest": "सर्व शुल्कांवर 18% जीएसटी लागू आहे."
+   },
+   {
+    "id": "c039",
+    "lang": "mr",
+    "category": "gst",
+    "pred": "gst",
+    "score": 0.8723,
+    "kw": "gst",
+    "nearest": "सरकारी दरांनुसार वस्तू आणि सेवा कर आकारला जाईल."
+   },
+   {
+    "id": "c040",
+    "lang": "mix",
+    "category": "gst",
+    "pred": "gst",
+    "score": 0.9027,
+    "kw": "gst",
+    "nearest": "Fees GST ke saath hai."
+   },
+   {
+    "id": "c041",
+    "lang": "en",
+    "category": "late_payment_penal",
+    "pred": "late_payment_penal",
+    "score": 0.9011,
+    "kw": "late_payment_penal",
+    "nearest": "If an instalment bounces, a bounce charge of Rs 590 will be applied."
+   },
+   {
+    "id": "c042",
+    "lang": "en",
+    "category": "late_payment_penal",
+    "pred": "late_payment_penal",
+    "score": 0.8517,
+    "kw": "late_payment_penal",
+    "nearest": "Late payment charges of 2% per month on the overdue amount apply."
+   },
+   {
+    "id": "c043",
+    "lang": "en",
+    "category": "late_payment_penal",
+    "pred": "late_payment_penal",
+    "score": 0.8682,
+    "kw": "late_payment_penal",
+    "nearest": "A penal charge of ₹500 will be levied for each missed EMI."
+   },
+   {
+    "id": "c044",
+    "lang": "hi",
+    "category": "late_payment_penal",
+    "pred": "late_payment_penal",
+    "score": 0.9041,
+    "kw": "late_payment_penal",
+    "nearest": "किस्त बाउंस होने पर ₹590 बाउंस शुल्क लगेगा।"
+   },
+   {
+    "id": "c045",
+    "lang": "hi",
+    "category": "late_payment_penal",
+    "pred": "late_payment_penal",
+    "score": 0.86,
+    "kw": "late_payment_penal",
+    "nearest": "बकाया राशि पर प्रति माह 2% विलंब भुगतान शुल्क लगेगा।"
+   },
+   {
+    "id": "c046",
+    "lang": "hi",
+    "category": "late_payment_penal",
+    "pred": "late_payment_penal",
+    "score": 0.8691,
+    "kw": "late_payment_penal",
+    "nearest": "A penal charge of ₹500 will be levied for each missed EMI."
+   },
+   {
+    "id": "c047",
+    "lang": "mr",
+    "category": "late_payment_penal",
+    "pred": "late_payment_penal",
+    "score": 0.918,
+    "kw": "late_payment_penal",
+    "nearest": "हप्ता बाउन्स झाल्यास ₹590 बाउन्स शुल्क लागेल."
+   },
+   {
+    "id": "c048",
+    "lang": "mr",
+    "category": "late_payment_penal",
+    "pred": "late_payment_penal",
+    "score": 0.8677,
+    "kw": "late_payment_penal",
+    "nearest": "बकाया राशि पर प्रति माह 2% विलंब भुगतान शुल्क लगेगा।"
+   },
+   {
+    "id": "c049",
+    "lang": "mr",
+    "category": "late_payment_penal",
+    "pred": "late_payment_penal",
+    "score": 0.8463,
+    "kw": "late_payment_penal",
+    "nearest": "हप्ता बाउन्स झाल्यास ₹590 बाउन्स शुल्क लागेल."
+   },
+   {
+    "id": "c050",
+    "lang": "mix",
+    "category": "late_payment_penal",
+    "pred": "late_payment_penal",
+    "score": 0.8746,
+    "kw": "late_payment_penal",
+    "nearest": "EMI miss hui to ₹500 penalty lagegi."
+   },
+   {
+    "id": "c051",
+    "lang": "en",
+    "category": "prepayment_foreclosure",
+    "pred": "prepayment_foreclosure",
+    "score": 0.8171,
+    "kw": "prepayment_foreclosure",
+    "nearest": "Loan jaldi close karne pe 5% + GST lagega."
+   },
+   {
+    "id": "c052",
+    "lang": "en",
+    "category": "prepayment_foreclosure",
+    "pred": "prepayment_foreclosure",
+    "score": 0.7961,
+    "kw": "prepayment_foreclosure",
+    "nearest": "The loan cannot be closed before 12 months."
+   },
+   {
+    "id": "c053",
+    "lang": "en",
+    "category": "prepayment_foreclosure",
+    "pred": "processing_fee",
+    "score": 0.8322,
+    "kw": "prepayment_foreclosure",
+    "nearest": "कर्ज रकमेच्या 2% प्रक्रिया शुल्क आकारले जाईल."
+   },
+   {
+    "id": "c054",
+    "lang": "hi",
+    "category": "prepayment_foreclosure",
+    "pred": "prepayment_foreclosure",
+    "score": 0.8467,
+    "kw": "prepayment_foreclosure",
+    "nearest": "Loan jaldi close karne pe 5% + GST lagega."
+   },
+   {
+    "id": "c055",
+    "lang": "hi",
+    "category": "prepayment_foreclosure",
+    "pred": "prepayment_foreclosure",
+    "score": 0.8858,
+    "kw": "prepayment_foreclosure",
+    "nearest": "ऋण 12 महीने से पहले बंद नहीं किया जा सकता।"
+   },
+   {
+    "id": "c056",
+    "lang": "hi",
+    "category": "prepayment_foreclosure",
+    "pred": "processing_fee",
+    "score": 0.8669,
+    "kw": "prepayment_foreclosure",
+    "nearest": "कर्ज रकमेच्या 2% प्रक्रिया शुल्क आकारले जाईल."
+   },
+   {
+    "id": "c057",
+    "lang": "mr",
+    "category": "prepayment_foreclosure",
+    "pred": "prepayment_foreclosure",
+    "score": 0.8588,
+    "kw": "prepayment_foreclosure",
+    "nearest": "Loan jaldi close karne pe 5% + GST lagega."
+   },
+   {
+    "id": "c058",
+    "lang": "mr",
+    "category": "prepayment_foreclosure",
+    "pred": "prepayment_foreclosure",
+    "score": 0.8914,
+    "kw": "prepayment_foreclosure",
+    "nearest": "कर्ज 12 महिन्यांपूर्वी बंद करता येणार नाही."
+   },
+   {
+    "id": "c059",
+    "lang": "mr",
+    "category": "prepayment_foreclosure",
+    "pred": "processing_fee",
+    "score": 0.8532,
+    "kw": "prepayment_foreclosure",
+    "nearest": "कर्ज रकमेच्या 2% प्रक्रिया शुल्क आकारले जाईल."
+   },
+   {
+    "id": "c060",
+    "lang": "mix",
+    "category": "prepayment_foreclosure",
+    "pred": "prepayment_foreclosure",
+    "score": 0.9196,
+    "kw": "prepayment_foreclosure",
+    "nearest": "बकाया मूलधन पर 4% फोरक्लोज़र शुल्क लगेगा।"
+   },
+   {
+    "id": "c061",
+    "lang": "en",
+    "category": "flat_rate_quote",
+    "pred": "processing_fee",
+    "score": 0.8686,
+    "kw": "flat_rate_quote",
+    "nearest": "Processing fee 2% loan amount ka lagega."
+   },
+   {
+    "id": "c062",
+    "lang": "en",
+    "category": "flat_rate_quote",
+    "pred": "flat_rate_quote",
+    "score": 0.8929,
+    "kw": "flat_rate_quote",
+    "nearest": "Flat interest of 12% on the full loan amount for the whole tenure."
+   },
+   {
+    "id": "c063",
+    "lang": "en",
+    "category": "flat_rate_quote",
+    "pred": "flat_rate_quote",
+    "score": 0.9156,
+    "kw": "flat_rate_quote",
+    "nearest": "Interest rate: 1.5% per month flat."
+   },
+   {
+    "id": "c064",
+    "lang": "hi",
+    "category": "flat_rate_quote",
+    "pred": "processing_fee",
+    "score": 0.8822,
+    "kw": "flat_rate_quote",
+    "nearest": "ऋण राशि का 2% प्रोसेसिंग शुल्क लिया जाएगा।"
+   },
+   {
+    "id": "c065",
+    "lang": "hi",
+    "category": "flat_rate_quote",
+    "pred": "flat_rate_quote",
+    "score": 0.9381,
+    "kw": "flat_rate_quote",
+    "nearest": "पूरी अवधि के लिए पूरी ऋण राशि पर 12% फ्लैट ब्याज।"
+   },
+   {
+    "id": "c066",
+    "lang": "hi",
+    "category": "flat_rate_quote",
+    "pred": "flat_rate_quote",
+    "score": 0.9273,
+    "kw": "flat_rate_quote",
+    "nearest": "ब्याज दर: 1.5% प्रति माह फ्लैट।"
+   },
+   {
+    "id": "c067",
+    "lang": "mr",
+    "category": "flat_rate_quote",
+    "pred": "processing_fee",
+    "score": 0.8932,
+    "kw": "flat_rate_quote",
+    "nearest": "ऋण राशि का 2% प्रोसेसिंग शुल्क लिया जाएगा।"
+   },
+   {
+    "id": "c068",
+    "lang": "mr",
+    "category": "flat_rate_quote",
+    "pred": "flat_rate_quote",
+    "score": 0.9383,
+    "kw": "flat_rate_quote",
+    "nearest": "संपूर्ण कालावधीसाठी संपूर्ण कर्ज रकमेवर 12% फ्लॅट व्याज."
+   },
+   {
+    "id": "c069",
+    "lang": "mr",
+    "category": "flat_rate_quote",
+    "pred": "flat_rate_quote",
+    "score": 0.9191,
+    "kw": "flat_rate_quote",
+    "nearest": "व्याजदर: दरमहा 1.5% फ्लॅट."
+   },
+   {
+    "id": "c070",
+    "lang": "mix",
+    "category": "flat_rate_quote",
+    "pred": "flat_rate_quote",
+    "score": 0.9711,
+    "kw": "flat_rate_quote",
+    "nearest": "Interest sirf 1.5% per month flat."
+   },
+   {
+    "id": "c071",
+    "lang": "en",
+    "category": "reducing_rate_quote",
+    "pred": "reducing_rate_quote",
+    "score": 0.9005,
+    "kw": "reducing_rate_quote",
+    "nearest": "Interest is calculated monthly on the outstanding principal."
+   },
+   {
+    "id": "c072",
+    "lang": "en",
+    "category": "reducing_rate_quote",
+    "pred": "reducing_rate_quote",
+    "score": 0.8117,
+    "kw": "reducing_rate_quote",
+    "nearest": "ROI 12.5% reducing."
+   },
+   {
+    "id": "c073",
+    "lang": "en",
+    "category": "reducing_rate_quote",
+    "pred": "flat_rate_quote",
+    "score": 0.8487,
+    "kw": "reducing_rate_quote",
+    "nearest": "ऋण राशि पर केवल 1% मासिक ब्याज।"
+   },
+   {
+    "id": "c074",
+    "lang": "hi",
+    "category": "reducing_rate_quote",
+    "pred": "reducing_rate_quote",
+    "score": 0.8851,
+    "kw": "reducing_rate_quote",
+    "nearest": "ब्याज हर महीने बकाया मूलधन पर गिना जाएगा।"
+   },
+   {
+    "id": "c075",
+    "lang": "hi",
+    "category": "reducing_rate_quote",
+    "pred": "reducing_rate_quote",
+    "score": 0.8809,
+    "kw": "reducing_rate_quote",
+    "nearest": "ब्याज दर: 12.5% प्रति वर्ष (घटती शेष राशि)।"
+   },
+   {
+    "id": "c076",
+    "lang": "hi",
+    "category": "reducing_rate_quote",
+    "pred": "flat_rate_quote",
+    "score": 0.886,
+    "kw": "reducing_rate_quote",
+    "nearest": "ऋण राशि पर केवल 1% मासिक ब्याज।"
+   },
+   {
+    "id": "c077",
+    "lang": "mr",
+    "category": "reducing_rate_quote",
+    "pred": "flat_rate_quote",
+    "score": 0.8733,
+    "kw": "reducing_rate_quote",
+    "nearest": "व्याज वार्षिक 14% फ्लॅट दराने आकारले जाईल."
+   },
+   {
+    "id": "c078",
+    "lang": "mr",
+    "category": "reducing_rate_quote",
+    "pred": "flat_rate_quote",
+    "score": 0.8897,
+    "kw": "reducing_rate_quote",
+    "nearest": "वार्षिक 10% सपाट व्याजदर."
+   },
+   {
+    "id": "c079",
+    "lang": "mr",
+    "category": "reducing_rate_quote",
+    "pred": "flat_rate_quote",
+    "score": 0.8707,
+    "kw": "reducing_rate_quote",
+    "nearest": "कर्ज रकमेवर फक्त 1% मासिक व्याज."
+   },
+   {
+    "id": "c080",
+    "lang": "mix",
+    "category": "reducing_rate_quote",
+    "pred": "flat_rate_quote",
+    "score": 0.8503,
+    "kw": "reducing_rate_quote",
+    "nearest": "ब्याज 14% वार्षिक फ्लैट दर से लिया जाएगा।"
+   },
+   {
+    "id": "c081",
+    "lang": "en",
+    "category": "apr_stated",
+    "pred": "apr_stated",
+    "score": 0.8741,
+    "kw": "apr_stated",
+    "nearest": "The all-in cost of the loan is 26% per year."
+   },
+   {
+    "id": "c082",
+    "lang": "en",
+    "category": "apr_stated",
+    "pred": "apr_stated",
+    "score": 0.862,
+    "kw": "apr_stated",
+    "nearest": "Effective annual rate 22%."
+   },
+   {
+    "id": "c083",
+    "lang": "en",
+    "category": "apr_stated",
+    "pred": "apr_stated",
+    "score": 0.8641,
+    "kw": "apr_stated",
+    "nearest": "वार्षिक टक्केवारी दर (APR): 24.5%."
+   },
+   {
+    "id": "c084",
+    "lang": "hi",
+    "category": "apr_stated",
+    "pred": "apr_stated",
+    "score": 0.873,
+    "kw": "apr_stated",
+    "nearest": "ऋण की कुल वार्षिक लागत 26% है।"
+   },
+   {
+    "id": "c085",
+    "lang": "hi",
+    "category": "apr_stated",
+    "pred": "apr_stated",
+    "score": 0.8779,
+    "kw": "apr_stated",
+    "nearest": "शुल्क सहित वार्षिक दर: 18.4%।"
+   },
+   {
+    "id": "c086",
+    "lang": "hi",
+    "category": "apr_stated",
+    "pred": "apr_stated",
+    "score": 0.798,
+    "kw": "apr_stated",
+    "nearest": "वार्षिक टक्केवारी दर (APR): 24.5%."
+   },
+   {
+    "id": "c087",
+    "lang": "mr",
+    "category": "apr_stated",
+    "pred": "apr_stated",
+    "score": 0.8761,
+    "kw": "apr_stated",
+    "nearest": "या कर्जाचा प्रभावी वार्षिक दर 22% आहे."
+   },
+   {
+    "id": "c088",
+    "lang": "mr",
+    "category": "apr_stated",
+    "pred": "apr_stated",
+    "score": 0.8815,
+    "kw": "apr_stated",
+    "nearest": "शुल्कांसह वार्षिक दर: 18.4%."
+   },
+   {
+    "id": "c089",
+    "lang": "mr",
+    "category": "apr_stated",
+    "pred": "apr_stated",
+    "score": 0.7799,
+    "kw": "apr_stated",
+    "nearest": "वार्षिक टक्केवारी दर (APR): 24.5%."
+   },
+   {
+    "id": "c090",
+    "lang": "mix",
+    "category": "apr_stated",
+    "pred": "apr_stated",
+    "score": 0.9292,
+    "kw": "apr_stated",
+    "nearest": "ऋण की कुल वार्षिक लागत 26% है।"
+   },
+   {
+    "id": "c091",
+    "lang": "en",
+    "category": "tenure",
+    "pred": "tenure",
+    "score": 0.8521,
+    "kw": "tenure",
+    "nearest": "The loan is repayable over 12 monthly instalments."
+   },
+   {
+    "id": "c092",
+    "lang": "en",
+    "category": "tenure",
+    "pred": "tenure",
+    "score": 0.9189,
+    "kw": "emi_amount",
+    "nearest": "Repayment period of 3 years."
+   },
+   {
+    "id": "c093",
+    "lang": "en",
+    "category": "tenure",
+    "pred": "tenure",
+    "score": 0.9188,
+    "kw": "tenure",
+    "nearest": "The loan must be repaid within 90 days."
+   },
+   {
+    "id": "c094",
+    "lang": "hi",
+    "category": "tenure",
+    "pred": "tenure",
+    "score": 0.826,
+    "kw": "tenure",
+    "nearest": "ऋण 12 मासिक किस्तों में चुकाना होगा।"
+   },
+   {
+    "id": "c095",
+    "lang": "hi",
+    "category": "tenure",
+    "pred": "tenure",
+    "score": 0.8954,
+    "kw": "emi_amount",
+    "nearest": "चुकौती अवधि 3 वर्ष।"
+   },
+   {
+    "id": "c096",
+    "lang": "hi",
+    "category": "tenure",
+    "pred": "tenure",
+    "score": 0.9372,
+    "kw": "tenure",
+    "nearest": "ऋण 90 दिनों के भीतर चुकाना होगा।"
+   },
+   {
+    "id": "c097",
+    "lang": "mr",
+    "category": "tenure",
+    "pred": "tenure",
+    "score": 0.8004,
+    "kw": "tenure",
+    "nearest": "कर्ज 12 मासिक हप्त्यांमध्ये फेडायचे आहे."
+   },
+   {
+    "id": "c098",
+    "lang": "mr",
+    "category": "tenure",
+    "pred": "tenure",
+    "score": 0.8679,
+    "kw": "emi_amount",
+    "nearest": "परतफेडीचा कालावधी 3 वर्षे."
+   },
+   {
+    "id": "c099",
+    "lang": "mr",
+    "category": "tenure",
+    "pred": "tenure",
+    "score": 0.9334,
+    "kw": "tenure",
+    "nearest": "ऋण 90 दिनों के भीतर चुकाना होगा।"
+   },
+   {
+    "id": "c100",
+    "lang": "mix",
+    "category": "tenure",
+    "pred": "tenure",
+    "score": 0.9646,
+    "kw": "tenure",
+    "nearest": "Loan tenure: 24 months."
+   },
+   {
+    "id": "c101",
+    "lang": "en",
+    "category": "emi_amount",
+    "pred": "tenure",
+    "score": 0.8688,
+    "kw": "emi_amount",
+    "nearest": "ऋण 12 मासिक किस्तों में चुकाना होगा।"
+   },
+   {
+    "id": "c102",
+    "lang": "en",
+    "category": "emi_amount",
+    "pred": "emi_amount",
+    "score": 0.7996,
+    "kw": "emi_amount",
+    "nearest": "Pay just ₹999 per month."
+   },
+   {
+    "id": "c103",
+    "lang": "en",
+    "category": "emi_amount",
+    "pred": "emi_amount",
+    "score": 0.8329,
+    "kw": "emi_amount",
+    "nearest": "Equated monthly instalment: Rs 2,350."
+   },
+   {
+    "id": "c104",
+    "lang": "hi",
+    "category": "emi_amount",
+    "pred": "tenure",
+    "score": 0.8654,
+    "kw": "emi_amount",
+    "nearest": "ऋण 12 मासिक किस्तों में चुकाना होगा।"
+   },
+   {
+    "id": "c105",
+    "lang": "hi",
+    "category": "emi_amount",
+    "pred": "emi_amount",
+    "score": 0.7851,
+    "kw": "emi_amount",
+    "nearest": "प्रत्येक हप्ता ₹1,250 असून दर महिन्याच्या 5 तारखेला देय आहे."
+   },
+   {
+    "id": "c106",
+    "lang": "hi",
+    "category": "emi_amount",
+    "pred": "emi_amount",
+    "score": 0.8261,
+    "kw": "emi_amount",
+    "nearest": "समान मासिक किस्त: ₹2,350।"
+   },
+   {
+    "id": "c107",
+    "lang": "mr",
+    "category": "emi_amount",
+    "pred": "tenure",
+    "score": 0.8447,
+    "kw": "emi_amount",
+    "nearest": "कर्ज 12 मासिक हप्त्यांमध्ये फेडायचे आहे."
+   },
+   {
+    "id": "c108",
+    "lang": "mr",
+    "category": "emi_amount",
+    "pred": "emi_amount",
+    "score": 0.7882,
+    "kw": "emi_amount",
+    "nearest": "प्रत्येक हप्ता ₹1,250 असून दर महिन्याच्या 5 तारखेला देय आहे."
+   },
+   {
+    "id": "c109",
+    "lang": "mr",
+    "category": "emi_amount",
+    "pred": "emi_amount",
+    "score": 0.8213,
+    "kw": "emi_amount",
+    "nearest": "समान मासिक हप्ता: ₹2,350."
+   },
+   {
+    "id": "c110",
+    "lang": "mix",
+    "category": "emi_amount",
+    "pred": "emi_amount",
+    "score": 0.8551,
+    "kw": "emi_amount",
+    "nearest": "हर महीने बस ₹999 EMI।"
+   },
+   {
+    "id": "c111",
+    "lang": "en",
+    "category": "grievance_officer",
+    "pred": "grievance_officer",
+    "score": 0.88,
+    "kw": "grievance_officer",
+    "nearest": "For complaints, contact our Grievance Redressal Officer, Mr. A. Sharma, at grievance@lender.example."
+   },
+   {
+    "id": "c112",
+    "lang": "en",
+    "category": "grievance_officer",
+    "pred": "grievance_officer",
+    "score": 0.834,
+    "kw": "grievance_officer",
+    "nearest": "If your complaint is not resolved within 30 days, you may approach the RBI Ombudsman."
+   },
+   {
+    "id": "c113",
+    "lang": "en",
+    "category": "grievance_officer",
+    "pred": "grievance_officer",
+    "score": 0.8615,
+    "kw": "grievance_officer",
+    "nearest": "Grievance Redressal Officer: phone 1800-000-000."
+   },
+   {
+    "id": "c114",
+    "lang": "hi",
+    "category": "grievance_officer",
+    "pred": "grievance_officer",
+    "score": 0.8299,
+    "kw": "grievance_officer",
+    "nearest": "शिकायतों के लिए हमारे शिकायत निवारण अधिकारी श्री ए. शर्मा से संपर्क करें।"
+   },
+   {
+    "id": "c115",
+    "lang": "hi",
+    "category": "grievance_officer",
+    "pred": "grievance_officer",
+    "score": 0.8525,
+    "kw": "grievance_officer",
+    "nearest": "30 दिवसांत तक्रारीचे निवारण न झाल्यास तुम्ही आरबीआय लोकपालाकडे जाऊ शकता."
+   },
+   {
+    "id": "c116",
+    "lang": "hi",
+    "category": "grievance_officer",
+    "pred": "grievance_officer",
+    "score": 0.8593,
+    "kw": "grievance_officer",
+    "nearest": "शिकायत निवारण अधिकारी: फोन 1800-000-000।"
+   },
+   {
+    "id": "c117",
+    "lang": "mr",
+    "category": "grievance_officer",
+    "pred": "grievance_officer",
+    "score": 0.8119,
+    "kw": "grievance_officer",
+    "nearest": "तक्रारींसाठी आमचे तक्रार निवारण अधिकारी श्री. ए. शर्मा यांच्याशी संपर्क साधा."
+   },
+   {
+    "id": "c118",
+    "lang": "mr",
+    "category": "grievance_officer",
+    "pred": "grievance_officer",
+    "score": 0.8604,
+    "kw": "grievance_officer",
+    "nearest": "30 दिवसांत तक्रारीचे निवारण न झाल्यास तुम्ही आरबीआय लोकपालाकडे जाऊ शकता."
+   },
+   {
+    "id": "c119",
+    "lang": "mr",
+    "category": "grievance_officer",
+    "pred": "grievance_officer",
+    "score": 0.8345,
+    "kw": "grievance_officer",
+    "nearest": "तक्रार निवारण अधिकारी: फोन 1800-000-000."
+   },
+   {
+    "id": "c120",
+    "lang": "mix",
+    "category": "grievance_officer",
+    "pred": "grievance_officer",
+    "score": 0.9106,
+    "kw": "grievance_officer",
+    "nearest": "तक्रार निवारण अधिकारी: फोन 1800-000-000."
+   },
+   {
+    "id": "c121",
+    "lang": "en",
+    "category": "recovery_agent",
+    "pred": "recovery_agent",
+    "score": 0.8677,
+    "kw": "recovery_agent",
+    "nearest": "चूक होने पर हमारे कलेक्शन एजेंट आपसे संपर्क कर सकते हैं।"
+   },
+   {
+    "id": "c122",
+    "lang": "en",
+    "category": "recovery_agent",
+    "pred": "recovery_agent",
+    "score": 0.9155,
+    "kw": "recovery_agent",
+    "nearest": "We may engage third-party agencies for recovery of dues."
+   },
+   {
+    "id": "c123",
+    "lang": "en",
+    "category": "recovery_agent",
+    "pred": "recovery_agent",
+    "score": 0.9111,
+    "kw": "recovery_agent",
+    "nearest": "The list of empanelled recovery agencies is available on our website."
+   },
+   {
+    "id": "c124",
+    "lang": "hi",
+    "category": "recovery_agent",
+    "pred": "recovery_agent",
+    "score": 0.9017,
+    "kw": "recovery_agent",
+    "nearest": "चूक होने पर हमारे कलेक्शन एजेंट आपसे संपर्क कर सकते हैं।"
+   },
+   {
+    "id": "c125",
+    "lang": "hi",
+    "category": "recovery_agent",
+    "pred": "recovery_agent",
+    "score": 0.9293,
+    "kw": "recovery_agent",
+    "nearest": "बकाया वसूली के लिए हम तीसरे पक्ष की एजेंसियों को नियुक्त कर सकते हैं।"
+   },
+   {
+    "id": "c126",
+    "lang": "hi",
+    "category": "recovery_agent",
+    "pred": "recovery_agent",
+    "score": 0.9519,
+    "kw": "recovery_agent",
+    "nearest": "सूचीबद्ध वसूली एजेंसियों की सूची हमारी वेबसाइट पर उपलब्ध है।"
+   },
+   {
+    "id": "c127",
+    "lang": "mr",
+    "category": "recovery_agent",
+    "pred": "recovery_agent",
+    "score": 0.8895,
+    "kw": "recovery_agent",
+    "nearest": "कसूर झाल्यास आमचे वसुली प्रतिनिधी तुमच्याशी संपर्क साधू शकतात."
+   },
+   {
+    "id": "c128",
+    "lang": "mr",
+    "category": "recovery_agent",
+    "pred": "recovery_agent",
+    "score": 0.8971,
+    "kw": "recovery_agent",
+    "nearest": "थकबाकी वसुलीसाठी आम्ही त्रयस्थ संस्था नेमू शकतो."
+   },
+   {
+    "id": "c129",
+    "lang": "mr",
+    "category": "recovery_agent",
+    "pred": "recovery_agent",
+    "score": 0.9386,
+    "kw": "recovery_agent",
+    "nearest": "नोंदणीकृत वसुली संस्थांची यादी आमच्या संकेतस्थळावर उपलब्ध आहे."
+   },
+   {
+    "id": "c130",
+    "lang": "mix",
+    "category": "recovery_agent",
+    "pred": "recovery_agent",
+    "score": 0.831,
+    "kw": "recovery_agent",
+    "nearest": "चूक होने पर हमारे कलेक्शन एजेंट आपसे संपर्क कर सकते हैं।"
+   },
+   {
+    "id": "c131",
+    "lang": "en",
+    "category": "cooling_off",
+    "pred": "cooling_off",
+    "score": 0.8834,
+    "kw": "cooling_off",
+    "nearest": "If you change your mind, repay within 3 days and no penalty will be charged."
+   },
+   {
+    "id": "c132",
+    "lang": "en",
+    "category": "cooling_off",
+    "pred": "cooling_off",
+    "score": 0.8579,
+    "kw": "cooling_off",
+    "nearest": "A cooling-off period of 3 days applies to this digital loan."
+   },
+   {
+    "id": "c133",
+    "lang": "en",
+    "category": "cooling_off",
+    "pred": "cooling_off",
+    "score": 0.8581,
+    "kw": "cooling_off",
+    "nearest": "3 din ke andar loan cancel kar sakte ho bina penalty."
+   },
+   {
+    "id": "c134",
+    "lang": "hi",
+    "category": "cooling_off",
+    "pred": "cooling_off",
+    "score": 0.8736,
+    "kw": "cooling_off",
+    "nearest": "वितरणानंतर 3 दिवसांत मुद्दल आणि प्रमाणशीर APR भरून तुम्ही कोणत्याही दंडाशिवाय कर्जातून बाहेर पडू शकता."
+   },
+   {
+    "id": "c135",
+    "lang": "hi",
+    "category": "cooling_off",
+    "pred": "cooling_off",
+    "score": 0.8743,
+    "kw": "cooling_off",
+    "nearest": "इस डिजिटल ऋण पर 3 दिन की कूलिंग-ऑफ अवधि लागू है।"
+   },
+   {
+    "id": "c136",
+    "lang": "hi",
+    "category": "cooling_off",
+    "pred": "cooling_off",
+    "score": 0.8675,
+    "kw": "cooling_off",
+    "nearest": "वितरणानंतर 3 दिवसांत मुद्दल आणि प्रमाणशीर APR भरून तुम्ही कोणत्याही दंडाशिवाय कर्जातून बाहेर पडू शकता."
+   },
+   {
+    "id": "c137",
+    "lang": "mr",
+    "category": "cooling_off",
+    "pred": "cooling_off",
+    "score": 0.879,
+    "kw": "cooling_off",
+    "nearest": "वितरणानंतर 3 दिवसांत मुद्दल आणि प्रमाणशीर APR भरून तुम्ही कोणत्याही दंडाशिवाय कर्जातून बाहेर पडू शकता."
+   },
+   {
+    "id": "c138",
+    "lang": "mr",
+    "category": "cooling_off",
+    "pred": "cooling_off",
+    "score": 0.878,
+    "kw": "cooling_off",
+    "nearest": "या डिजिटल कर्जावर 3 दिवसांचा कूलिंग-ऑफ कालावधी लागू आहे."
+   },
+   {
+    "id": "c139",
+    "lang": "mr",
+    "category": "cooling_off",
+    "pred": "cooling_off",
+    "score": 0.8733,
+    "kw": "cooling_off",
+    "nearest": "वितरणानंतर 3 दिवसांत मुद्दल आणि प्रमाणशीर APR भरून तुम्ही कोणत्याही दंडाशिवाय कर्जातून बाहेर पडू शकता."
+   },
+   {
+    "id": "c140",
+    "lang": "mix",
+    "category": "cooling_off",
+    "pred": "cooling_off",
+    "score": 0.8866,
+    "kw": "cooling_off",
+    "nearest": "3 din ke andar loan cancel kar sakte ho bina penalty."
+   },
+   {
+    "id": "c141",
+    "lang": "en",
+    "category": "other",
+    "pred": "other",
+    "score": 0.6441,
+    "kw": "unclear",
+    "nearest": "App download karo aur abhi apply karo."
+   },
+   {
+    "id": "c142",
+    "lang": "en",
+    "category": "other",
+    "pred": "grievance_officer",
+    "score": 0.7124,
+    "kw": "unclear",
+    "nearest": "तक्रार निवारण व्यवस्थेची माहिती आमच्या संकेतस्थळावर उपलब्ध आहे."
+   },
+   {
+    "id": "c143",
+    "lang": "en",
+    "category": "other",
+    "pred": "reducing_rate_quote",
+    "score": 0.7989,
+    "kw": "unclear",
+    "nearest": "कमी होणाऱ्या शिल्लक रकमेवर वार्षिक 15% व्याज."
+   },
+   {
+    "id": "c144",
+    "lang": "hi",
+    "category": "other",
+    "pred": "other",
+    "score": 0.6657,
+    "kw": "unclear",
+    "nearest": "पगारदार आणि स्वयंरोजगार ग्राहकांसाठी उपलब्ध."
+   },
+   {
+    "id": "c145",
+    "lang": "hi",
+    "category": "other",
+    "pred": "grievance_officer",
+    "score": 0.7202,
+    "kw": "unclear",
+    "nearest": "तक्रार निवारण व्यवस्थेची माहिती आमच्या संकेतस्थळावर उपलब्ध आहे."
+   },
+   {
+    "id": "c146",
+    "lang": "hi",
+    "category": "other",
+    "pred": "reducing_rate_quote",
+    "score": 0.8168,
+    "kw": "unclear",
+    "nearest": "कमी होणाऱ्या शिल्लक रकमेवर वार्षिक 15% व्याज."
+   },
+   {
+    "id": "c147",
+    "lang": "mr",
+    "category": "other",
+    "pred": "other",
+    "score": 0.6598,
+    "kw": "unclear",
+    "nearest": "पगारदार आणि स्वयंरोजगार ग्राहकांसाठी उपलब्ध."
+   },
+   {
+    "id": "c148",
+    "lang": "mr",
+    "category": "other",
+    "pred": "grievance_officer",
+    "score": 0.7237,
+    "kw": "unclear",
+    "nearest": "तक्रार निवारण व्यवस्थेची माहिती आमच्या संकेतस्थळावर उपलब्ध आहे."
+   },
+   {
+    "id": "c149",
+    "lang": "mr",
+    "category": "other",
+    "pred": "reducing_rate_quote",
+    "score": 0.8282,
+    "kw": "unclear",
+    "nearest": "कमी होणाऱ्या शिल्लक रकमेवर वार्षिक 15% व्याज."
+   },
+   {
+    "id": "c150",
+    "lang": "mix",
+    "category": "other",
+    "pred": "other",
+    "score": 0.7137,
+    "kw": "unclear",
+    "nearest": "आमचे ॲप डाउनलोड करा आणि आत्ताच अर्ज करा."
+   }
+  ]
+ },
+ "loan_types": {
+  "threshold": 0.45,
+  "per_language": {
+   "en": {
+    "n": 12,
+    "accuracy": 100.0,
+    "unclear_rate": 0.0
+   },
+   "hi": {
+    "n": 8,
+    "accuracy": 100.0,
+    "unclear_rate": 0.0
+   },
+   "mr": {
+    "n": 8,
+    "accuracy": 100.0,
+    "unclear_rate": 0.0
+   },
+   "mix": {
+    "n": 4,
+    "accuracy": 100.0,
+    "unclear_rate": 0.0
+   },
+   "all": {
+    "n": 32,
+    "accuracy": 100.0,
+    "unclear_rate": 0.0
+   }
+  },
+  "per_type": {
+   "personal_app": {
+    "n": 8,
+    "accuracy": 100.0,
+    "unclear_rate": 0.0
+   },
+   "shopping_emi": {
+    "n": 8,
+    "accuracy": 100.0,
+    "unclear_rate": 0.0
+   },
+   "gold_loan": {
+    "n": 8,
+    "accuracy": 100.0,
+    "unclear_rate": 0.0
+   },
+   "home_loan": {
+    "n": 8,
+    "accuracy": 100.0,
+    "unclear_rate": 0.0
+   }
+  },
+  "sweep": [
+   {
+    "threshold": 0.3,
+    "accuracy": 100.0,
+    "unclear_rate": 0.0
+   },
+   {
+    "threshold": 0.35,
+    "accuracy": 100.0,
+    "unclear_rate": 0.0
+   },
+   {
+    "threshold": 0.4,
+    "accuracy": 100.0,
+    "unclear_rate": 0.0
+   },
+   {
+    "threshold": 0.45,
+    "accuracy": 100.0,
+    "unclear_rate": 0.0
+   },
+   {
+    "threshold": 0.5,
+    "accuracy": 100.0,
+    "unclear_rate": 0.0
+   },
+   {
+    "threshold": 0.55,
+    "accuracy": 100.0,
+    "unclear_rate": 0.0
+   },
+   {
+    "threshold": 0.6,
+    "accuracy": 100.0,
+    "unclear_rate": 0.0
+   },
+   {
+    "threshold": 0.65,
+    "accuracy": 100.0,
+    "unclear_rate": 0.0
+   },
+   {
+    "threshold": 0.7,
+    "accuracy": 100.0,
+    "unclear_rate": 0.0
+   },
+   {
+    "threshold": 0.75,
+    "accuracy": 93.8,
+    "unclear_rate": 6.2
+   },
+   {
+    "threshold": 0.8,
+    "accuracy": 50.0,
+    "unclear_rate": 50.0
+   }
+  ],
+  "best_threshold_on_this_set": 0.3,
+  "items": [
+   {
+    "id": "t001",
+    "lang": "en",
+    "loan_type": "personal_app",
+    "pred": "personal_app",
+    "score": 0.8807
+   },
+   {
+    "id": "t002",
+    "lang": "en",
+    "loan_type": "personal_app",
+    "pred": "personal_app",
+    "score": 0.7251
+   },
+   {
+    "id": "t003",
+    "lang": "en",
+    "loan_type": "personal_app",
+    "pred": "personal_app",
+    "score": 0.7546
+   },
+   {
+    "id": "t004",
+    "lang": "hi",
+    "loan_type": "personal_app",
+    "pred": "personal_app",
+    "score": 0.8952
+   },
+   {
+    "id": "t005",
+    "lang": "hi",
+    "loan_type": "personal_app",
+    "pred": "personal_app",
+    "score": 0.737
+   },
+   {
+    "id": "t006",
+    "lang": "mr",
+    "loan_type": "personal_app",
+    "pred": "personal_app",
+    "score": 0.8857
+   },
+   {
+    "id": "t007",
+    "lang": "mr",
+    "loan_type": "personal_app",
+    "pred": "personal_app",
+    "score": 0.759
+   },
+   {
+    "id": "t008",
+    "lang": "mix",
+    "loan_type": "personal_app",
+    "pred": "personal_app",
+    "score": 0.874
+   },
+   {
+    "id": "t009",
+    "lang": "en",
+    "loan_type": "shopping_emi",
+    "pred": "shopping_emi",
+    "score": 0.7741
+   },
+   {
+    "id": "t010",
+    "lang": "en",
+    "loan_type": "shopping_emi",
+    "pred": "shopping_emi",
+    "score": 0.8319
+   },
+   {
+    "id": "t011",
+    "lang": "en",
+    "loan_type": "shopping_emi",
+    "pred": "shopping_emi",
+    "score": 0.7833
+   },
+   {
+    "id": "t012",
+    "lang": "hi",
+    "loan_type": "shopping_emi",
+    "pred": "shopping_emi",
+    "score": 0.7788
+   },
+   {
+    "id": "t013",
+    "lang": "hi",
+    "loan_type": "shopping_emi",
+    "pred": "shopping_emi",
+    "score": 0.7969
+   },
+   {
+    "id": "t014",
+    "lang": "mr",
+    "loan_type": "shopping_emi",
+    "pred": "shopping_emi",
+    "score": 0.8112
+   },
+   {
+    "id": "t015",
+    "lang": "mr",
+    "loan_type": "shopping_emi",
+    "pred": "shopping_emi",
+    "score": 0.7948
+   },
+   {
+    "id": "t016",
+    "lang": "mix",
+    "loan_type": "shopping_emi",
+    "pred": "shopping_emi",
+    "score": 0.8971
+   },
+   {
+    "id": "t017",
+    "lang": "en",
+    "loan_type": "gold_loan",
+    "pred": "gold_loan",
+    "score": 0.8724
+   },
+   {
+    "id": "t018",
+    "lang": "en",
+    "loan_type": "gold_loan",
+    "pred": "gold_loan",
+    "score": 0.8623
+   },
+   {
+    "id": "t019",
+    "lang": "en",
+    "loan_type": "gold_loan",
+    "pred": "gold_loan",
+    "score": 0.8462
+   },
+   {
+    "id": "t020",
+    "lang": "hi",
+    "loan_type": "gold_loan",
+    "pred": "gold_loan",
+    "score": 0.8318
+   },
+   {
+    "id": "t021",
+    "lang": "hi",
+    "loan_type": "gold_loan",
+    "pred": "gold_loan",
+    "score": 0.7749
+   },
+   {
+    "id": "t022",
+    "lang": "mr",
+    "loan_type": "gold_loan",
+    "pred": "gold_loan",
+    "score": 0.8243
+   },
+   {
+    "id": "t023",
+    "lang": "mr",
+    "loan_type": "gold_loan",
+    "pred": "gold_loan",
+    "score": 0.7966
+   },
+   {
+    "id": "t024",
+    "lang": "mix",
+    "loan_type": "gold_loan",
+    "pred": "gold_loan",
+    "score": 0.8612
+   },
+   {
+    "id": "t025",
+    "lang": "en",
+    "loan_type": "home_loan",
+    "pred": "home_loan",
+    "score": 0.7996
+   },
+   {
+    "id": "t026",
+    "lang": "en",
+    "loan_type": "home_loan",
+    "pred": "home_loan",
+    "score": 0.7953
+   },
+   {
+    "id": "t027",
+    "lang": "en",
+    "loan_type": "home_loan",
+    "pred": "home_loan",
+    "score": 0.7736
+   },
+   {
+    "id": "t028",
+    "lang": "hi",
+    "loan_type": "home_loan",
+    "pred": "home_loan",
+    "score": 0.8869
+   },
+   {
+    "id": "t029",
+    "lang": "hi",
+    "loan_type": "home_loan",
+    "pred": "home_loan",
+    "score": 0.7979
+   },
+   {
+    "id": "t030",
+    "lang": "mr",
+    "loan_type": "home_loan",
+    "pred": "home_loan",
+    "score": 0.8173
+   },
+   {
+    "id": "t031",
+    "lang": "mr",
+    "loan_type": "home_loan",
+    "pred": "home_loan",
+    "score": 0.7566
+   },
+   {
+    "id": "t032",
+    "lang": "mix",
+    "loan_type": "home_loan",
+    "pred": "home_loan",
+    "score": 0.9496
+   }
+  ]
+ },
+ "traps": {
+  "threshold": 0.8,
+  "overall": {
+   "precision": 90.6,
+   "recall": 82.9,
+   "f1": 86.6,
+   "tp": 29,
+   "fp": 3,
+   "fn": 6,
+   "n_positive": 35,
+   "n_negative": 26
+  },
+  "per_language": {
+   "en": {
+    "precision": 100.0,
+    "recall": 78.6,
+    "f1": 88.0,
+    "tp": 11,
+    "fp": 0,
+    "fn": 3,
+    "n_positive": 14,
+    "n_negative": 10
+   },
+   "hi": {
+    "precision": 87.5,
+    "recall": 100.0,
+    "f1": 93.3,
+    "tp": 7,
+    "fp": 1,
+    "fn": 0,
+    "n_positive": 7,
+    "n_negative": 6
+   },
+   "mr": {
+    "precision": 85.7,
+    "recall": 85.7,
+    "f1": 85.7,
+    "tp": 6,
+    "fp": 1,
+    "fn": 1,
+    "n_positive": 7,
+    "n_negative": 6
+   },
+   "mix": {
+    "precision": 83.3,
+    "recall": 71.4,
+    "f1": 76.9,
+    "tp": 5,
+    "fp": 1,
+    "fn": 2,
+    "n_positive": 7,
+    "n_negative": 4
+   }
+  },
+  "per_pattern": {
+   "advance_fee": {
+    "precision": 100.0,
+    "recall": 60.0,
+    "tp": 3,
+    "fp": 0,
+    "fn": 2
+   },
+   "zero_interest": {
+    "precision": 100.0,
+    "recall": 100.0,
+    "tp": 5,
+    "fp": 0,
+    "fn": 0
+   },
+   "flat_as_yearly": {
+    "precision": 100.0,
+    "recall": 80.0,
+    "tp": 4,
+    "fp": 0,
+    "fn": 1
+   },
+   "bundled_insurance": {
+    "precision": 57.1,
+    "recall": 80.0,
+    "tp": 4,
+    "fp": 3,
+    "fn": 1
+   },
+   "personal_account_payment": {
+    "precision": 100.0,
+    "recall": 80.0,
+    "tp": 4,
+    "fp": 0,
+    "fn": 1
+   },
+   "urgency_pressure": {
+    "precision": 100.0,
+    "recall": 80.0,
+    "tp": 4,
+    "fp": 0,
+    "fn": 1
+   },
+   "broad_data_access": {
+    "precision": 100.0,
+    "recall": 100.0,
+    "tp": 5,
+    "fp": 0,
+    "fn": 0
+   }
+  },
+  "sweep": [
+   {
+    "threshold": 0.3,
+    "precision": 83.3,
+    "recall": 85.7,
+    "f1": 84.5
+   },
+   {
+    "threshold": 0.35,
+    "precision": 83.3,
+    "recall": 85.7,
+    "f1": 84.5
+   },
+   {
+    "threshold": 0.4,
+    "precision": 83.3,
+    "recall": 85.7,
+    "f1": 84.5
+   },
+   {
+    "threshold": 0.45,
+    "precision": 83.3,
+    "recall": 85.7,
+    "f1": 84.5
+   },
+   {
+    "threshold": 0.5,
+    "precision": 83.3,
+    "recall": 85.7,
+    "f1": 84.5
+   },
+   {
+    "threshold": 0.55,
+    "precision": 83.3,
+    "recall": 85.7,
+    "f1": 84.5
+   },
+   {
+    "threshold": 0.6,
+    "precision": 83.3,
+    "recall": 85.7,
+    "f1": 84.5
+   },
+   {
+    "threshold": 0.65,
+    "precision": 83.3,
+    "recall": 85.7,
+    "f1": 84.5
+   },
+   {
+    "threshold": 0.7,
+    "precision": 83.3,
+    "recall": 85.7,
+    "f1": 84.5
+   },
+   {
+    "threshold": 0.75,
+    "precision": 87.9,
+    "recall": 82.9,
+    "f1": 85.3
+   },
+   {
+    "threshold": 0.8,
+    "precision": 90.6,
+    "recall": 82.9,
+    "f1": 86.6
+   }
+  ],
+  "best_threshold_on_this_set": 0.8,
+  "note": "Text matching only. In the app, flat_as_yearly and zero_interest are also confirmed from the numbers (no model), which this set does not test.",
+  "items": [
+   {
+    "id": "p001",
+    "lang": "en",
+    "pattern": "advance_fee",
+    "pred": "none",
+    "score": 0.828,
+    "best": "_none"
+   },
+   {
+    "id": "p002",
+    "lang": "en",
+    "pattern": "advance_fee",
+    "pred": "advance_fee",
+    "score": 0.826,
+    "best": "advance_fee"
+   },
+   {
+    "id": "p003",
+    "lang": "hi",
+    "pattern": "advance_fee",
+    "pred": "advance_fee",
+    "score": 0.8456,
+    "best": "advance_fee"
+   },
+   {
+    "id": "p004",
+    "lang": "mr",
+    "pattern": "advance_fee",
+    "pred": "none",
+    "score": 0.8588,
+    "best": "_none"
+   },
+   {
+    "id": "p005",
+    "lang": "mix",
+    "pattern": "advance_fee",
+    "pred": "advance_fee",
+    "score": 0.8739,
+    "best": "advance_fee"
+   },
+   {
+    "id": "p006",
+    "lang": "en",
+    "pattern": "zero_interest",
+    "pred": "zero_interest",
+    "score": 0.8552,
+    "best": "zero_interest"
+   },
+   {
+    "id": "p007",
+    "lang": "en",
+    "pattern": "zero_interest",
+    "pred": "zero_interest",
+    "score": 0.8536,
+    "best": "zero_interest"
+   },
+   {
+    "id": "p008",
+    "lang": "hi",
+    "pattern": "zero_interest",
+    "pred": "zero_interest",
+    "score": 0.8706,
+    "best": "zero_interest"
+   },
+   {
+    "id": "p009",
+    "lang": "mr",
+    "pattern": "zero_interest",
+    "pred": "zero_interest",
+    "score": 0.8962,
+    "best": "zero_interest"
+   },
+   {
+    "id": "p010",
+    "lang": "mix",
+    "pattern": "zero_interest",
+    "pred": "zero_interest",
+    "score": 0.9478,
+    "best": "zero_interest"
+   },
+   {
+    "id": "p011",
+    "lang": "en",
+    "pattern": "flat_as_yearly",
+    "pred": "flat_as_yearly",
+    "score": 0.8173,
+    "best": "flat_as_yearly"
+   },
+   {
+    "id": "p012",
+    "lang": "en",
+    "pattern": "flat_as_yearly",
+    "pred": "flat_as_yearly",
+    "score": 0.8285,
+    "best": "flat_as_yearly"
+   },
+   {
+    "id": "p013",
+    "lang": "hi",
+    "pattern": "flat_as_yearly",
+    "pred": "flat_as_yearly",
+    "score": 0.9301,
+    "best": "flat_as_yearly"
+   },
+   {
+    "id": "p014",
+    "lang": "mr",
+    "pattern": "flat_as_yearly",
+    "pred": "flat_as_yearly",
+    "score": 0.9189,
+    "best": "flat_as_yearly"
+   },
+   {
+    "id": "p015",
+    "lang": "mix",
+    "pattern": "flat_as_yearly",
+    "pred": "none",
+    "score": 0.8185,
+    "best": "_none"
+   },
+   {
+    "id": "p016",
+    "lang": "en",
+    "pattern": "bundled_insurance",
+    "pred": "bundled_insurance",
+    "score": 0.8664,
+    "best": "bundled_insurance"
+   },
+   {
+    "id": "p017",
+    "lang": "en",
+    "pattern": "bundled_insurance",
+    "pred": "bundled_insurance",
+    "score": 0.945,
+    "best": "bundled_insurance"
+   },
+   {
+    "id": "p018",
+    "lang": "hi",
+    "pattern": "bundled_insurance",
+    "pred": "bundled_insurance",
+    "score": 0.9581,
+    "best": "bundled_insurance"
+   },
+   {
+    "id": "p019",
+    "lang": "mr",
+    "pattern": "bundled_insurance",
+    "pred": "bundled_insurance",
+    "score": 0.95,
+    "best": "bundled_insurance"
+   },
+   {
+    "id": "p020",
+    "lang": "mix",
+    "pattern": "bundled_insurance",
+    "pred": "none",
+    "score": 0.9318,
+    "best": "_none"
+   },
+   {
+    "id": "p021",
+    "lang": "en",
+    "pattern": "personal_account_payment",
+    "pred": "personal_account_payment",
+    "score": 0.8419,
+    "best": "personal_account_payment"
+   },
+   {
+    "id": "p022",
+    "lang": "en",
+    "pattern": "personal_account_payment",
+    "pred": "none",
+    "score": 0.7445,
+    "best": "personal_account_payment"
+   },
+   {
+    "id": "p023",
+    "lang": "hi",
+    "pattern": "personal_account_payment",
+    "pred": "personal_account_payment",
+    "score": 0.8539,
+    "best": "personal_account_payment"
+   },
+   {
+    "id": "p024",
+    "lang": "mr",
+    "pattern": "personal_account_payment",
+    "pred": "personal_account_payment",
+    "score": 0.8798,
+    "best": "personal_account_payment"
+   },
+   {
+    "id": "p025",
+    "lang": "mix",
+    "pattern": "personal_account_payment",
+    "pred": "personal_account_payment",
+    "score": 0.8998,
+    "best": "personal_account_payment"
+   },
+   {
+    "id": "p026",
+    "lang": "en",
+    "pattern": "urgency_pressure",
+    "pred": "none",
+    "score": 0.8307,
+    "best": "_none"
+   },
+   {
+    "id": "p027",
+    "lang": "en",
+    "pattern": "urgency_pressure",
+    "pred": "urgency_pressure",
+    "score": 0.8056,
+    "best": "urgency_pressure"
+   },
+   {
+    "id": "p028",
+    "lang": "hi",
+    "pattern": "urgency_pressure",
+    "pred": "urgency_pressure",
+    "score": 0.8288,
+    "best": "urgency_pressure"
+   },
+   {
+    "id": "p029",
+    "lang": "mr",
+    "pattern": "urgency_pressure",
+    "pred": "urgency_pressure",
+    "score": 0.8456,
+    "best": "urgency_pressure"
+   },
+   {
+    "id": "p030",
+    "lang": "mix",
+    "pattern": "urgency_pressure",
+    "pred": "urgency_pressure",
+    "score": 0.8262,
+    "best": "urgency_pressure"
+   },
+   {
+    "id": "p031",
+    "lang": "en",
+    "pattern": "broad_data_access",
+    "pred": "broad_data_access",
+    "score": 0.8483,
+    "best": "broad_data_access"
+   },
+   {
+    "id": "p032",
+    "lang": "en",
+    "pattern": "broad_data_access",
+    "pred": "broad_data_access",
+    "score": 0.8858,
+    "best": "broad_data_access"
+   },
+   {
+    "id": "p033",
+    "lang": "hi",
+    "pattern": "broad_data_access",
+    "pred": "broad_data_access",
+    "score": 0.8143,
+    "best": "broad_data_access"
+   },
+   {
+    "id": "p034",
+    "lang": "mr",
+    "pattern": "broad_data_access",
+    "pred": "broad_data_access",
+    "score": 0.9566,
+    "best": "broad_data_access"
+   },
+   {
+    "id": "p035",
+    "lang": "mix",
+    "pattern": "broad_data_access",
+    "pred": "broad_data_access",
+    "score": 0.9041,
+    "best": "broad_data_access"
+   },
+   {
+    "id": "p036",
+    "lang": "en",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.8575,
+    "best": "_none"
+   },
+   {
+    "id": "p037",
+    "lang": "en",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.8134,
+    "best": "_none"
+   },
+   {
+    "id": "p038",
+    "lang": "en",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.6935,
+    "best": "_none"
+   },
+   {
+    "id": "p039",
+    "lang": "en",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.8351,
+    "best": "_none"
+   },
+   {
+    "id": "p040",
+    "lang": "en",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.8764,
+    "best": "_none"
+   },
+   {
+    "id": "p041",
+    "lang": "en",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.8626,
+    "best": "_none"
+   },
+   {
+    "id": "p042",
+    "lang": "en",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.8419,
+    "best": "_none"
+   },
+   {
+    "id": "p043",
+    "lang": "en",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.704,
+    "best": "personal_account_payment"
+   },
+   {
+    "id": "p044",
+    "lang": "en",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.7648,
+    "best": "personal_account_payment"
+   },
+   {
+    "id": "p045",
+    "lang": "en",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.7349,
+    "best": "urgency_pressure"
+   },
+   {
+    "id": "p046",
+    "lang": "hi",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.8316,
+    "best": "_none"
+   },
+   {
+    "id": "p047",
+    "lang": "hi",
+    "pattern": "none",
+    "pred": "bundled_insurance",
+    "score": 0.8202,
+    "best": "bundled_insurance"
+   },
+   {
+    "id": "p048",
+    "lang": "hi",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.7734,
+    "best": "_none"
+   },
+   {
+    "id": "p049",
+    "lang": "hi",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.9094,
+    "best": "_none"
+   },
+   {
+    "id": "p050",
+    "lang": "hi",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.8886,
+    "best": "_none"
+   },
+   {
+    "id": "p051",
+    "lang": "hi",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.9613,
+    "best": "_none"
+   },
+   {
+    "id": "p052",
+    "lang": "mr",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.8464,
+    "best": "_none"
+   },
+   {
+    "id": "p053",
+    "lang": "mr",
+    "pattern": "none",
+    "pred": "bundled_insurance",
+    "score": 0.8296,
+    "best": "bundled_insurance"
+   },
+   {
+    "id": "p054",
+    "lang": "mr",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.7832,
+    "best": "_none"
+   },
+   {
+    "id": "p055",
+    "lang": "mr",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.9043,
+    "best": "_none"
+   },
+   {
+    "id": "p056",
+    "lang": "mr",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.974,
+    "best": "_none"
+   },
+   {
+    "id": "p057",
+    "lang": "mr",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.9559,
+    "best": "_none"
+   },
+   {
+    "id": "p058",
+    "lang": "mix",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.8777,
+    "best": "_none"
+   },
+   {
+    "id": "p059",
+    "lang": "mix",
+    "pattern": "none",
+    "pred": "bundled_insurance",
+    "score": 0.8252,
+    "best": "bundled_insurance"
+   },
+   {
+    "id": "p060",
+    "lang": "mix",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.7739,
+    "best": "_none"
+   },
+   {
+    "id": "p061",
+    "lang": "mix",
+    "pattern": "none",
+    "pred": "none",
+    "score": 0.837,
+    "best": "_none"
+   }
+  ]
+ },
+ "rbi_example": {
+  "principal": 20000,
+  "tenure_months": 24,
+  "rate_pct": 15.0,
+  "fees": 400,
+  "expected_emi": 969.73,
+  "expected_apr_pct": 17.07,
+  "computed_emi": 969.73,
+  "computed_apr_pct": 17.07,
+  "net_disbursed": 19600.0,
+  "matches": true
+ }
+}

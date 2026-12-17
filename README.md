@@ -1,258 +1,332 @@
-# ASLIRATE — the real cost of a loan offer
+<p align="center">
+  <img src="extra/logo.svg" width="96" alt="AsliRate logo">
+</p>
 
-**BharatGen Embeddathon 2026.** Paste a loan offer in English, Hindi or Marathi (or
-Hinglish), enter the amount, tenure and EMI or the quoted rate, and ASLIRATE shows:
+<h1 align="center">AsliRate</h1>
 
-- the **real yearly cost (APR)** next to the rate the lender quoted, worked out the way
-  RBI's Key Facts Statement (KFS) rules describe;
-- every **fee** found in the text, with GST;
-- the **KFS items not found** in the text provided, and what to ask the lender;
-- **warning flags** (for example a flat or monthly rate shown as if it were yearly, or fees
-  outside the rate);
-- the **loan type** (app/personal loan, shopping "No Cost EMI", gold loan, home loan), with
-  checks for that type;
-- whether a named app or lender is **in RBI's directory of digital lending apps**;
-- a **repayment schedule**, a side-by-side **comparison of two offers** (possibly in
-  different languages), and a **Chrome extension** that does the same on a web page after
-  you click.
+<p align="center">
+  <b>Know what your loan really costs.</b><br>
+  Paste any loan or EMI offer in English, हिन्दी or मराठी and see the real yearly cost,<br>
+  every fee, what the offer leaves out, and what to ask the lender.
+</p>
 
-Everything on screen is **pre-written text plus numbers**. The app never generates
-text. Its wording is "resembles", "not found in the text provided" and "based only on
-this text". It does not give legal or financial advice.
+<p align="center">
+  <img alt="Model" src="https://img.shields.io/badge/AI%20model-BharatGen%20Param%202%20Embedding%20only-E5321B">
+  <img alt="Languages" src="https://img.shields.io/badge/languages-English%20%C2%B7%20Hindi%20%C2%B7%20Marathi%20%C2%B7%20Hinglish-FF8A24">
+  <img alt="Python" src="https://img.shields.io/badge/python-3.11-1d1d1f">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-326%20passing-2e7d32">
+</p>
 
-The only AI model is **BharatGen Param 2 Embedding**. It is used for one job:
-recognising what each sentence of the offer is about, in any of the three languages.
-Everything else is arithmetic and fixed rules.
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#where-param-2-is-used-every-model-call">Every model call</a> ·
+  <a href="#results">Results</a> ·
+  <a href="#chrome-extension">Chrome extension</a> ·
+  <a href="evaluation/EVALUATION.md">Evaluation</a>
+</p>
 
-## Pipeline
+<p align="center">
+  <img src="extra/screenshots/checker.jpg" width="900" alt="AsliRate checker: an 18% flat offer is really 45.04% a year">
+</p>
 
+---
+
+**BharatGen Embeddathon 2026 entry.** The only AI model in the product is
+**BharatGen Param 2 Embedding**. Everything else is arithmetic and fixed rules.
+
+## The problem
+
+Indian borrowers see loan and EMI offers written to look cheap:
+
+> *"QuickCash instant personal loan. ₹50,000. Interest rate: only 1.5% per month flat.
+> Processing fee 3%, deducted upfront. Loan protection insurance ₹1,499."*
+
+"1.5% per month flat" sounds like 18% a year. Counting the flat rate, the fee taken
+before you get the money, and the insurance, the real yearly cost is **45.04%**.
+RBI's Key Facts Statement (KFS) rules say lenders must show this figure, the **APR**,
+but offers on apps, SMS, WhatsApp and shopping sites rarely do.
+
+**Who it is for:** first-time borrowers, people taking an instant app loan, shoppers
+choosing a "No Cost EMI" on a phone, families pledging gold, and anyone helping them:
+friends, NGOs, bank correspondents and financial literacy volunteers. It works in the
+languages the offers are actually written in.
+
+## What it does
+
+| | |
+|---|---|
+| **Real yearly cost (APR)** | Worked out the way RBI's KFS circular describes (IRR on the net amount you receive, all lender charges in), next to the rate the lender quoted. |
+| **Every fee, with GST** | Processing, documentation and insurance fees found in the text, and whether the quoted rate leaves them out. |
+| **What the offer leaves out** | The KFS items *not found in the text provided*, each with a question to ask the lender. |
+| **Warning flags** | For example: a flat or monthly rate shown as if it were yearly, fees outside the rate, an EMI that doesn't match the rate, a "No Cost EMI" that costs more than the cash price. |
+| **Known patterns** | Sentences that *resemble* patterns from RBI advisories (fees asked before the loan is paid out, access to contacts or photos). |
+| **Loan type** | Personal/app loan, shopping EMI, gold loan or home loan, with checks for that type. |
+| **Repayment chart** | Where each instalment goes: principal against interest, month by month. |
+| **Other lenders' published rates** | Lower published rates from banks and NBFCs for the same amount and tenure, worked out the same way. No referral links. |
+| **Compare two offers** | Side by side, even when one is in Hindi and the other in English. |
+| **Chrome extension** | Checks the loan or EMI offer on the page you are reading (shopping and lender sites) after you click. |
+
+Everything on screen is **pre-written text plus numbers**: the app never generates
+text. It says "resembles", "not found in the text provided" and "based only on this
+text". It does not give legal or financial advice.
+
+<p align="center">
+  <img src="extra/screenshots/home.jpg" width="900" alt="AsliRate home page">
+</p>
+
+## Quick start
+
+You need the Param 2 Embedding API key that BharatGen emailed to your team.
+
+```bash
+git clone https://github.com/AdoptedCode/ASLIRATE.git
+cd ASLIRATE
+cp .env.example .env          # Windows: copy .env.example .env
+# open .env and set TRUERATE_API_KEY=<your key>   (never commit .env)
 ```
-offer text ──► normalise (Unicode NFC, Devanagari digits, ₹) ──► split into clauses
-                                                                    │
-           ┌──────────────── Param 2 Embedding (POST /v1/embeddings) ┤
-           ▼                                                        │
-  nearest example phrase per clause            regex: amounts, %, tenure, rate type, GST
-  (cosine; max per category; threshold         (deterministic)
-   else "unclear")                                                  │
-           │   loan-type descriptions (same vectors, max cosine)    │
-           │   known-pattern phrases  (same vectors, max cosine)    │
-           ▼                                                        ▼
-  categories ─────────────► checks.py: fees, KFS checklist, flags, type rules ◄── calc.py:
-                                    │                                              EMI, IRR → APR,
-                                    ▼                                              schedule
-              language-neutral report ──► messages.py: pre-written en / hi / mr text
+
+### Option A: Docker Compose (recommended)
+
+```bash
+docker compose up --build
 ```
 
-The lender check (`lender.py`) is string similarity (rapidfuzz) against RBI's CSV.
-It does not use the model.
+Open **http://127.0.0.1:5000**. The first start embeds the example phrases with
+Param 2. The vectors are kept in a Docker volume (`aslirate-cache`), so later starts
+make no repeat calls. Stop it with `docker compose down`.
 
-## EVERY MODEL CALL
+The container runs the app with gunicorn as a non-root user and has a health check
+(`GET /api/health`). It **refuses to start without a key**.
 
-There is exactly one function that calls a model: `Embedder._post()` in
-`truerate/embedder.py`. It sends `POST {TRUERATE_API_BASE}/v1/embeddings` with
-`{"model": TRUERATE_MODEL, "input": <string or list of strings>}` and reads
-`data[i].embedding`.
+### Option B: Python
 
-The code never calls rerank, score, chat or completion endpoints, or any other model.
-Text is normalised to NFC first. Every vector is cached on disk under
-`cache/embeddings/`, keyed by `sha256(model + text)`, so the same text is never sent twice.
+Python 3.11 or newer.
 
-| # | Where | What is embedded | When |
-|---|---|---|---|
-| 1 | `classify.ClauseClassifier.index` | the 361 example phrases in `truerate/phrases.py` (15 categories × en/hi/mr/mix) | once at start-up (`app.py` warm-up), then from the cache |
-| 2 | `classify.ClauseClassifier.classify` | each clause of the user's offer (at most 200) | every check |
-| 3 | `loan_types.LoanTypeDetector.index` | the 48 loan-type descriptions | once at start-up |
-| 4 | `loan_types.LoanTypeDetector.detect` | the first 2,000 characters of the offer, plus each clause (clauses come from the cache after #2) | every check |
-| 5 | `traps.TrapDetector.index` | the 140 known-pattern phrases, plus the phrases of #1 (from the cache) | once at start-up |
-| 6 | `traps.TrapDetector.match` | each clause (from the cache after #2) | every check |
-| 7 | `compare.compare` (`/api/compare`) | #2, #4 and #6 for each of the two offers | every comparison |
-| 8 | `check_api.py` | 4 fixed test sentences: one request as a string, one as a list, then the cached path | when you run it |
-| 9 | `eval/run_eval.py` | #1, #3 and #5, plus every text in `eval/*.csv` and the string "dimension check" | when you run it |
+```bash
+python -m venv .venv
+source .venv/bin/activate     # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python src/check_api.py       # optional: checks the key, input format and vector size
+python src/app.py             # http://127.0.0.1:5000
+```
 
-**No model calls:**
-- the browser extension, which only sends the visible text you chose to your own server's `/api/check`;
-- the lender check;
-- all arithmetic;
-- all wording.
+- `/` is the home page and `/app` is the checker.
+- `/app?example=app_loan_en` opens a worked example.
 
-If the API cannot be reached, the app shows a clear error (HTTP 503 with a message in all
-three languages). It never falls back to another model. `app.py` refuses to start
-without a key.
+### Chrome extension
+
+The extension has no key and no model. It sends the text you choose to **your own**
+AsliRate server, so start the server first (Option A or B).
+
+1. Open `chrome://extensions` and turn on **Developer mode** (top right).
+2. Click **Load unpacked** and choose the `src/extension/` folder.
+3. Pin AsliRate from the puzzle-piece menu.
+4. Open a product or loan page, for example a phone on a shopping site.
+5. Click the AsliRate icon, then **Check this page**. The result opens on the page.
+
+**Other ways to check:**
+- Click **Check** on the small prompt that appears when a page shows EMI wording.
+- Select any text, right-click and choose **Check with AsliRate**.
+
+**If it says the server is not running:** start it (`docker compose up` or
+`python src/app.py`) and click again. The extension looks for `http://127.0.0.1:5000`.
+To use another address, open the extension's **Settings**.
+
+After you update the extension, click **Reload** on its card in `chrome://extensions`.
+Tabs that were already open work too.
+
+More detail: [src/extension/README.md](src/extension/README.md).
+
+## Where Param 2 is used (every model call)
+
+Param 2 Embedding turns text into vectors that capture meaning across languages. A
+Hindi sentence about a processing fee lands next to an English one. AsliRate uses
+that for the one thing fixed rules can't do well: **recognising what each sentence of
+an offer is about, in whatever language or mix it is written**.
+
+**There is exactly one function that calls a model:** `Embedder._post()` in
+[`src/truerate/embedder.py`](src/truerate/embedder.py).
+
+- **Request:** `POST {TRUERATE_API_BASE}/v1/embeddings` with
+  `{"model": TRUERATE_MODEL, "input": <string or list of strings>}`.
+- **Response:** it reads `data[i].embedding`.
+- **Never called:** rerank, score, chat or completion endpoints, or any other model.
+- **Caching:** text is normalised to NFC first. Every vector is cached on disk, keyed by
+  `sha256(model + text)`, so the same text is never sent twice.
+
+| # | Where (`src/truerate/…`) | What is embedded | Why Param 2 | When |
+|---|---|---|---|---|
+| 1 | `classify.ClauseClassifier.index` | the 361 example phrases in `phrases.py` (15 topics × en/hi/mr/Hinglish) | the reference points each offer sentence is compared against | once at start-up, then from the cache |
+| 2 | `classify.ClauseClassifier.classify` | each sentence of the offer (at most 200) | finds the nearest example phrase, so "प्रक्रिया शुल्क ₹999" and "processing fee ₹999" both land on *processing fee* | every check |
+| 3 | `loan_types.LoanTypeDetector.index` | 48 loan-type descriptions | reference points for loan types | once at start-up |
+| 4 | `loan_types.LoanTypeDetector.detect` | the first 2,000 characters of the offer, plus each sentence (cached after #2) | ranks app loan, shopping EMI, gold loan and home loan by meaning | every check |
+| 5 | `traps.TrapDetector.index` | 140 known-pattern phrases from RBI advisories, plus #1 (cached) | reference points for known patterns | once at start-up |
+| 6 | `traps.TrapDetector.match` | each sentence (cached after #2) | finds sentences that *resemble* a known pattern | every check |
+| 7 | `compare.compare` (`/api/compare`) | #2, #4 and #6 for each of the two offers | lines up matching sentences across two offers, even in different languages | every comparison |
+| 8 | `page.rank_sections` (`/api/page`, the extension) | the sentences of up to 20 visible text blocks from the page you chose to check | picks the block that reads like a loan offer (see below); that block then goes through #2, #4 and #6 | every page check |
+| 9 | `src/check_api.py` | 4 fixed test sentences | checks the key, input format and vector size | when you run it |
+| 10 | `evaluation/run_eval.py` | #1, #3 and #5, every text in `evaluation/*.csv`, and the string "dimension check" | produces the results below | when you run it |
+
+**How #8 picks a block.** Each block scores:
+- one point for each loan topic Param 2 finds in it (sentences scoring 0.70 or more);
+- one point for each offer fact that fixed rules find (an EMI amount, a tenure, a rate,
+  a fee).
+
+Param 2's mean similarity breaks ties. On shopping pages, the product price under the
+title is put in front of the chosen block when the block states none.
+
+**No model calls in:**
+- the browser extension;
+- the lender check (string similarity);
+- the arithmetic;
+- the wording.
+
+**If the API can't be reached,** the app shows a clear error in all three languages
+(HTTP 503) and never falls back to another model.
 
 ## What is deterministic (no model)
 
-- **APR** (`calc.py`): the IRR of the cash flows on the **net disbursed amount** (principal
-  minus upfront fees including GST). The monthly IRR × 12 is found by bisection. The KFS
-  circular's Annex B illustration is reproduced: ₹20,000, 24 months, 15% reducing, ₹400
-  fees → EMI ₹969.73, APR 17.07%. Annex C's schedule is also reproduced.
-- **Flat and monthly rates** are converted to a reducing-balance figure; a monthly rate is × 12.
-- **Gold loans without an EMI** use a single bullet repayment.
-- **Extraction** (`extract.py`):
-  - amounts in ₹ / Rs / रु, lakh / crore / हजार;
-  - percentages with per-month or per-year;
-  - tenure in months, years, days or instalments;
-  - flat or reducing, and whether GST is included;
-  - Devanagari digits.
-- **Checks** (`checks.py`, `loan_types.py`):
-  - the KFS checklist;
-  - flags: flat rate, monthly rate, fees outside the rate, APR or EMI mismatch, GST assumed, insurance add-on, missing amounts;
-  - per-type rules: No Cost EMI costing more than the cash price, discount withdrawn for EMI buyers, gold part-payment and default terms, home-loan reset terms.
-- **Quoted rate fallback**: if no clause was filed as a rate, a percentage next to an interest
-  word (interest / ROI / ब्याज / व्याज / byaaj) in a clause without fee or penalty words is used.
-- **Loan-type gate**: gold, home and shopping types need their anchor words in the text
-  (gold/सोना/तारण…, home loan/घर/गृह…, price/No Cost EMI/credit card/कीमत…); the model then
-  ranks the eligible types. Personal/app loan is always eligible.
-- **Known patterns** "flat rate shown as yearly" and "0% interest with fees" are also
-  confirmed from the numbers.
-- **Lender check**: rapidfuzz `ratio` / `token_sort_ratio` on names with and without generic
-  words ("loan", "app", "finance", "limited"…). Thresholds: 90 for "found", 60 for a near name.
-- **Comparison**: aligns clauses by category; the cheaper offer is the lower APR (all fees
-  included). Charges mentioned in only one offer are listed.
-- **Wording**: every sentence on screen is a fixed string in `messages.py` (en/hi/mr).
+- **APR** ([`calc.py`](src/truerate/calc.py)).
+  - It is the IRR of the cash flows on the **net disbursed amount** (principal minus
+    upfront fees with GST). The monthly IRR × 12 is found by bisection.
+  - Flat and monthly rates are converted; gold loans without an EMI use one bullet
+    repayment.
+  - It reproduces the RBI KFS Annex B illustration: ₹20,000 for 24 months at 15%
+    reducing with ₹400 fees gives an EMI of ₹969.73 and an APR of 17.07%.
+- **Extraction** ([`extract.py`](src/truerate/extract.py)).
+  - Amounts in ₹ / Rs / रु, lakh / crore / हजार, and Devanagari digits.
+  - Percentages per month or per year, and flat or reducing.
+  - Tenure, GST included or not, and shop shorthand ("₹20,535/m", "x 3m").
+- **Checks** ([`checks.py`](src/truerate/checks.py), [`loan_types.py`](src/truerate/loan_types.py)).
+  - The KFS checklist, the warning flags, and the per-type rules.
+  - Guards found while testing with the real API. For example, a price line is never
+    read as the EMI, and a fee that is half the loan or more is a total, not a fee.
+- **Loan-type gate.** Gold, home and shopping types need their anchor words in the
+  text (gold/सोना/तारण…, home loan/घर/गृह…, price/No Cost EMI/कीमत…). Param 2 then
+  ranks the eligible types.
+- **Lender check.** RapidFuzz similarity against RBI's directory of digital lending
+  apps (put the CSV at `src/data/rbi_dla_directory.csv`).
+- **Other lenders' rates.** These come from
+  [`src/data/market_offers.json`](src/data/market_offers.json): published starting rates
+  researched by the team, each with its source link and the date checked.
+- **Wording.** Every sentence on screen is a fixed string in
+  [`messages.py`](src/truerate/messages.py) (en/hi/mr).
 
 ## Results
 
-See [EVALUATION.md](EVALUATION.md). It is written only by `python eval/run_eval.py`
-against the real API, and the script refuses to run with the test stub. The labelled
-sets in `eval/` were written by the team and are small (150 clauses with 45 each in
-English, Hindi and Marathi plus 15 Hinglish; 32 loan-type texts; 61 pattern/ordinary
-clauses). No figure has been edited by hand.
+All figures come from [`evaluation/EVALUATION.md`](evaluation/EVALUATION.md). That file is
+written only by `python evaluation/run_eval.py`, against the real Param 2 API, and the
+script refuses to run with the test stand-in. No figure was edited by hand.
+
+| What | Data (written by the team) | Result |
+|---|---|---|
+| Sentence topic (15 topics) | 150 sentences: 45 en, 45 hi, 45 mr, 15 Hinglish | **85.3%** with Param 2 (en 86.7, hi 84.4, mr 82.2, Hinglish 93.3); keyword baseline 90.7%* |
+| Loan type | 32 offers in 4 languages | **100%** (with the anchor-word gate) |
+| Known patterns | 61 sentences (patterns plus ordinary ones) | precision **90.6%**, recall **82.9%**, F1 86.6% |
+| RBI APR illustration | KFS Annex B example | **17.07%**, the same as RBI's figure |
+
+\* The keyword rules were written by the same author after the labelled set, so this set
+favours them. Param 2's edge is that it never answers "unclear" (keywords: 6.7%) and that
+it handles wording the keyword lists never saw. The sets are small and indicative;
+EVALUATION.md has the threshold sweeps, confusions and per-pattern figures.
+
+**Tested by hand with the real API:**
+- the 8 worked examples;
+- the text of a live Flipkart product page: a ₹59,900 phone at ₹20,535 × 3 months
+  comes out at a real yearly cost of **17.00%**, with "you pay ₹1,705 more than the cash
+  price".
+
+## Languages tested
+
+**English, Hindi, Marathi, and Hinglish** (Hindi and English in Latin script). These are
+the languages of the evaluation sets, the example phrases, the worked examples and all
+on-screen text. Param 2 also embeds the other Indian languages, but AsliRate's phrases
+and screen text are not written for them yet. The Hindi and Marathi text still needs a
+native-speaker review.
+
+## Privacy and safety
+
+- **The key stays on the server.** It is read from the environment and never written to
+  the repo, the logs, the page or the extension.
+- **Nothing is stored.** No accounts and no database. Offer text is not logged.
+- **The extension reads only after you click.**
+  - It skips form fields, hidden text, and login, account and payment pages.
+  - It masks account and phone numbers, e-mail and UPI IDs before sending.
+  - It sends only to your own server.
+- **Optional per-IP rate limit** (`TRUERATE_RATE_LIMIT`) for a public server.
 
 ## Limits
 
-- It reads **only the text given**. "Not found in the text provided" does not mean the item is
-  missing from the loan papers.
-- Results are based only on the text provided. The app does not decide whether an offer is
-  acceptable, legal, or a good price.
-- The classifier is nearest-example matching on a **small, hand-written phrase bank**. Unusual
-  wording can be called "unclear" or mis-filed. Thresholds are tuned on a small set.
-- Hindi and Marathi phrases and screen text still need **native-speaker review**.
-- Numbers come from regex. Unusual formats (for example "fifty thousand" in words) are missed;
-  the form fields override the text.
-- The APR assumes equal monthly instalments, or a single bullet payment for gold loans, with
-  upfront fees. Variable rates, moratoria, step-up EMIs, and daily-interest products are not
-  modelled.
-- The lender check depends on the date of RBI's file. A match on name similarity does not prove
-  the app you are using is genuine.
-- **Extension**: it cannot read text in images, canvas, iframes from other sites, or PDFs. It
-  does nothing on login, account or payment pages. See [extension/README.md](extension/README.md).
-- It is not legal or financial advice.
+- It reads **only the text given**. "Not found in the text provided" does not prove an
+  item is missing from the loan papers.
+- Nearest-example matching on a small, hand-written phrase bank. Unusual wording can be
+  mis-filed; the form fields always override the text.
+- The APR assumes equal monthly instalments (or one bullet payment for gold loans).
+  Step-up EMIs, moratoria and floating-rate resets are not modelled.
+- The extension cannot read text in images, canvas, cross-site iframes or PDFs.
+- Not legal or financial advice. It does not decide whether an offer is acceptable or legal.
 
-## RBI references
+## Deploying publicly
 
-Confirmed against rbi.org.in (searched December 2026). **Paragraph numbers marked "confirm"
-still need checking against the PDF before quoting.**
-
-- **Key Facts Statement for Loans & Advances**: RBI/2024-25/18,
-  DOR.STR.REC.13/13.03.00/2024-25, 15 April 2024 —
-  [PDF](https://rbidocs.rbi.org.in/rdocs/notification/PDFs/CIRCULARKFS1504242AE2500BAF494C2A82442B0B642705C1.PDF).
-  - The KFS must include an APR computation sheet and the amortisation schedule.
-  - APR includes all charges levied by the lender. It is computed on the net disbursed amount
-    using the IRR approach and the reducing-balance method.
-  - Annex B gives the illustration of APR computation for retail and MSME loans; Annex C the
-    repayment schedule. (Paragraph numbers: confirm.)
-  - These provisions were later carried into RBI's consolidated Master Directions, for example
-    the NBFC directions. Check the version in force.
-- **Reserve Bank of India (Digital Lending) Directions, 2025**, 8 May 2025 —
-  [page](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848).
-  - **Cooling-off period:** the borrower can exit by paying the principal and the proportionate
-    APR without penalty. The period is set by the lender's Board and is **not less than one day**
-    (para 10 of the original notification: confirm).
-  - These Directions replaced the 2 September 2022 Guidelines on Digital Lending
-    (RBI/2022-23/111), which set 3 days for loans of 7 days or more.
-  - The app's checklist asks whether a cooling-off clause is present. It does not test the
-    number of days.
-- **Directory of digital lending apps**: RBI's public list of apps linked to regulated
-  entities. RBI notes that it only helps verify such a link and does not endorse the apps; the
-  app shows this note with every lender result. (Exact paragraph in the 2025 Directions: confirm.)
-- **Advisories behind the known patterns**, listed in `truerate/traps.py`:
-  - RBI press release of 23 December 2020 on unauthorised digital lending apps;
-  - RBI "BE(A)WARE" booklet;
-  - the penal-charges circular of 18 August 2023.
-
-  Each still needs exact references confirmed.
-
-## Shareable verdict card
-
-After a check, two buttons sit under the verdict:
-- **Copy verdict** copies a short text: verdict, headline, loan type, flags, patterns, the
-  number of missing items and the disclaimer.
-- **Save as image** downloads a PNG drawn in the browser on a canvas, from the same
-  pre-written text, in the language shown.
-
-When the server uses the test stub, the image carries a red "TEST MODE — NOT REAL RESULTS" bar.
-
-## Scalability
-
-- **Search is brute force today.** The phrase bank is small (361 + 140 + 48 vectors), so a
-  matrix product (`NearestPhraseIndex.similarities`) takes well under a millisecond and needs
-  no index.
-- **FAISS for a large phrase bank.** If the bank grows to tens of thousands of examples (more
-  languages, user-contributed clauses), swap that one method for a FAISS index:
-  - `IndexFlatIP` on L2-normalised vectors gives exact cosine;
-  - `IndexHNSWFlat` or `IndexIVFFlat` give sub-linear search.
-
-  The rest of the code does not change. This is described, **not implemented**.
-- **The API is the bottleneck.** The real cost is embedding calls. They are batched (list
-  input, or parallel single requests), retried with backoff, and cached on disk by content
-  hash, so repeated phrases and offers cost nothing. The cache can move to a shared store
-  (for example Redis or object storage) for several servers.
-- **The app is stateless.** It keeps no user data, so it can run behind any WSGI server
-  (for example `gunicorn -w 4 "app:create_app(...)"`) and scale horizontally.
-
-## Run it
-
-Requires Python 3.11+.
-
-```
-pip install -r requirements.txt
-copy .env.example .env        # then put your key in .env (never commit it)
-python check_api.py           # checks the key, input format, vector size, cross-language similarity
-python eval/run_eval.py       # writes EVALUATION.md and eval/results.json from real API calls
-python app.py                 # http://127.0.0.1:5000
-```
-
-**Thresholds** (in `.env`, tuned from the sweeps in EVALUATION.md):
-- `TRUERATE_CLASSIFY_THRESHOLD` (clauses, default 0.50);
-- `TRUERATE_TYPE_THRESHOLD` (loan type, default 0.45);
-- `TRUERATE_TRAP_THRESHOLD` (known patterns, default 0.80, the best F1 in the first real run).
-
-Raise a threshold to get fewer wrong matches and more "unclear"; lower it for the opposite.
-Re-run `eval/run_eval.py` after changing one. The clause and type defaults are starting guesses; the trap default comes from the sweep.
-
-**Lender check**: put RBI's directory at `data/rbi_dla_directory.csv`. You can optionally add
-`data/rbi_dla_directory.meta.json`:
-
-```
-{"as_of": "YYYY-MM-DD", "source_url": "..."}
-```
-
-**Extension**: see [extension/README.md](extension/README.md).
-
-**Tests**: `pytest` runs offline with a hash-based **test stub** embedder (`tests/`). Stub
-results are marked TEST MODE everywhere and are never reported as results. Use
-`python tests/run_dev_server.py` to preview the UI without a key.
+1. Run the container on any host with Docker (Render, Railway, Fly.io, or a small VM in
+   an Indian region), with the key as a **secret environment variable**.
+2. Publish port 5000 behind HTTPS. Set `TRUERATE_RATE_LIMIT` (for example 30) and
+   `TRUERATE_BEHIND_PROXY=1`.
+3. In the extension, set the server address to your HTTPS domain under **Settings**.
+   Chrome asks for permission to reach it.
 
 ## Project layout
 
 ```
-app.py               Flask app: /api/check, /api/compare, /api/lender, /api/ui
-check_api.py         API connectivity and format check
-truerate/            embedder, extract, phrases, classify, calc, checks, loan_types,
-                     traps, lender, compare, messages
-static/              web page (plain HTML/CSS/JS)
-extension/           Chrome MV3 extension
-data/                examples; RBI directory CSV goes here
-eval/                labelled sets, keyword baseline, run_eval.py
-tests/               pytest suite, test stub embedder, dev server, extension test pages
+README.md            this file
+.env.example         variable names only (copy to .env; .env is git-ignored)
+requirements.txt     Python dependencies
+Dockerfile           production image (gunicorn)
+docker-compose.yml   one-command local run
+src/
+  app.py             Flask app: pages and /api/check, /api/page, /api/compare, /api/lender, /api/health
+  wsgi.py            entry point for gunicorn
+  check_api.py       API connectivity check
+  truerate/          embedder (the only model call), extract, phrases, classify, calc,
+                     checks, loan_types, traps, page, compare, lender, partners, messages
+  static/            home page and checker (plain HTML, CSS, JS)
+  extension/         Chrome extension (Manifest V3)
+  data/              worked examples, other lenders' published rates
+evaluation/          labelled sets, keyword baseline, run_eval.py, EVALUATION.md, results.json
+extra/               logo and screenshots
+tests/               pytest suite (offline test stand-in, never used by the app)
 ```
+
+`pytest` runs the suite offline. It uses a hash-based stand-in embedder in `tests/`,
+which `src/app.py` never imports. Results from it are always labelled as test data.
+
+## RBI references
+
+- **Key Facts Statement for Loans & Advances.**
+  - Circular RBI/2024-25/18, DOR.STR.REC.13/13.03.00/2024-25, 15 April 2024
+    ([PDF](https://rbidocs.rbi.org.in/rdocs/notification/PDFs/CIRCULARKFS1504242AE2500BAF494C2A82442B0B642705C1.PDF)).
+  - APR on the net disbursed amount, IRR method. Annex B: the APR illustration.
+    Annex C: the repayment schedule.
+- **Reserve Bank of India (Digital Lending) Directions, 2025**, 8 May 2025
+  ([page](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12848)).
+  - The cooling-off period.
+  - The directory of digital lending apps. RBI notes that the directory only helps
+    verify a link to a regulated entity and is not an endorsement.
+- **Advisories behind the known patterns:**
+  - the RBI press release on unauthorised digital lending apps (23 December 2020);
+  - RBI's "BE(A)WARE" booklet;
+  - the penal-charges circular (18 August 2023).
+- **To confirm:** paragraph numbers and exact advisory references against the PDFs
+  before quoting them.
 
 ## Credits
 
-- **BharatGen** — Param 2 Embedding, the only model used.
-- **Reserve Bank of India** — KFS circular and its APR illustration; the Digital Lending
-  Directions; the directory of digital lending apps.
-- Open-source libraries: Flask, NumPy, Requests, RapidFuzz, pytest.
-- Phrase banks, labelled sets and pre-written text: written by the team for this project
-  (drafted with an AI coding assistant during development; not part of the product).
-  Native-speaker review pending.
+- **BharatGen**: Param 2 Embedding, the only model used.
+- **Reserve Bank of India**: the KFS circular and its APR illustration, the Digital
+  Lending Directions, and the directory of digital lending apps.
+- **Open-source libraries:** Flask, NumPy, Requests, RapidFuzz, gunicorn, pytest.
+- **Written by the team for this project:** the phrase banks, labelled sets, worked
+  examples and screen text. They were drafted with an AI coding assistant during
+  development, which is not part of the product. Native-speaker review is pending.
+- **Lenders' published rates:** each one cites its lender page or comparison site, with
+  the date it was checked.

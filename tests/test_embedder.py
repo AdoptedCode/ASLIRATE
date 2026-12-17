@@ -300,8 +300,8 @@ def test_stub_is_deterministic_and_marked():
 
 
 def test_product_code_never_imports_stub():
-    product = list((ROOT / "truerate").glob("*.py"))
-    product += [p for p in [ROOT / "app.py", ROOT / "check_api.py"] if p.exists()]
+    product = list((ROOT / "src" / "truerate").glob("*.py"))
+    product += [p for p in [ROOT / "src" / "app.py", ROOT / "src" / "check_api.py"] if p.exists()]
     for path in product:
         assert "stub_embedder" not in path.read_text(encoding="utf-8"), path
 

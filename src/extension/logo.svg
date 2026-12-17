@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="AsliRate">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF8A24"/><stop offset="1" stop-color="#E5321B"/>
+    </linearGradient>
+    <radialGradient id="h" cx=".25" cy=".15" r=".8">
+      <stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="120" height="120" rx="30" fill="url(#g)"/>
+  <rect width="120" height="120" rx="30" fill="url(#h)"/>
+  <path d="M27 87 L51 41 Q55 33 63 33 L68 33 Q76 33 80 41 L86 53 L70 53 Q63 53 59 60 L48 81 Q45 87 38 87 Z" fill="#fff"/>
+  <path d="M66 66 Q68 63 72 63 L84 63 Q88 63 90 67 L95 79 Q98 87 90 87 L63 87 Q57 87 59 81 Z" fill="#fff"/>
+</svg>
