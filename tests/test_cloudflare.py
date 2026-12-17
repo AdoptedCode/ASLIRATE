@@ -37,17 +37,10 @@ def test_render_blueprint_keeps_the_key_out():
     assert "sync: false" in key_block and "value:" not in key_block
 
 
-def test_vercel_entry_and_config():
-    cfg = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
-    assert cfg["functions"]["api/index.py"]["maxDuration"] <= 60
-    assert cfg["rewrites"][0]["destination"] == "/api/index"
-    entry = (ROOT / "api" / "index.py").read_text(encoding="utf-8")
-    wsgi = (ROOT / "src" / "wsgi.py").read_text(encoding="utf-8")
-    assert "from wsgi import app" in entry and "build_from_env" in wsgi
-    for text in (entry, wsgi):
-        assert not re.search(r"TRUERATE_API_KEY[\"']?\s*[,=]", text)   # never given a value here
+def test_hosting_ignore_file_keeps_secrets_out():
     ignore = (ROOT / ".vercelignore").read_text(encoding="utf-8").split()
     assert ".env" in ignore and "cache/" in ignore
+    assert not (ROOT / "vercel.json").exists()    # no rewrites: the app must see the real path
 
 
 def test_vector_seed_is_used_before_the_api(tmp_path):
