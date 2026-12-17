@@ -1,0 +1,10 @@
+.env
+.env.*
+cache/
+tests/
+evaluation/
+extra/
+.claude/
+node_modules/
+src/worker/
+**/__pycache__/

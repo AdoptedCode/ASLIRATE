@@ -35,3 +35,34 @@ def test_render_blueprint_keeps_the_key_out():
     assert "runtime: docker" in text and "plan: free" in text and "healthCheckPath: /api/health" in text
     key_block = text.split("key: TRUERATE_API_KEY", 1)[1].split("- key:", 1)[0]
     assert "sync: false" in key_block and "value:" not in key_block
+
+
+def test_vercel_entry_and_config():
+    cfg = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    assert cfg["functions"]["api/index.py"]["maxDuration"] <= 60
+    assert cfg["rewrites"][0]["destination"] == "/api/index"
+    entry = (ROOT / "api" / "index.py").read_text(encoding="utf-8")
+    assert "build_from_env" in entry and "TRUERATE_API_KEY" not in entry.split('"""', 2)[2]
+    ignore = (ROOT / ".vercelignore").read_text(encoding="utf-8").split()
+    assert ".env" in ignore and "cache/" in ignore
+
+
+def test_vector_seed_is_used_before_the_api(tmp_path):
+    import numpy as np
+    from truerate.embedder import Embedder, EmbedderConfig, cache_key
+
+    seed = tmp_path / "seed.npz"
+    np.savez_compressed(seed, **{cache_key("m", "hello"): np.ones(4, dtype=np.float32)})
+    cfg = EmbedderConfig.from_env(env={"TRUERATE_API_KEY": "x", "TRUERATE_MODEL": "m",
+                                       "TRUERATE_CACHE_DIR": str(tmp_path / "c"),
+                                       "TRUERATE_VECTOR_SEED": str(seed)}, read_dotenv=False)
+    e = Embedder(cfg)
+    assert e.embed(["hello"]).tolist() == [[1.0, 1.0, 1.0, 1.0]]
+    assert e.calls == 0
+
+
+def test_shipped_seed_matches_the_model():
+    import numpy as np
+    with np.load(ROOT / "src" / "data" / "phrase_vectors.npz") as npz:
+        assert len(npz.files) >= 500
+        assert npz[npz.files[0]].shape == (2048,)

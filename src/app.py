@@ -317,6 +317,8 @@ def build_from_env() -> Flask:
     embedder = Embedder.from_env()
     app = create_app(embedder)
     add_rate_limit(app, int(os.environ.get("TRUERATE_RATE_LIMIT", "0") or 0))
+    if os.environ.get("TRUERATE_WARMUP", "1") == "0":   # serverless: embed on the first check instead
+        return app
     print("Embedding the example phrases with Param 2 (cached after the first run)...", flush=True)
     try:
         for key in ("CLASSIFIER", "TYPE_DETECTOR", "TRAP_DETECTOR"):

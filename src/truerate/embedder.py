@@ -90,6 +90,9 @@ class EmbedderConfig:
     backoff_base: float = 1.0
     backoff_max: float = 30.0
     cache_dir: Optional[str] = "cache"
+    # Optional read-only file of Param 2 vectors made earlier (src/build_vector_seed.py),
+    # for serverless hosts that start with an empty cache.
+    seed_file: Optional[str] = None
 
     def __repr__(self) -> str:  # never show the key
         return (f"EmbedderConfig(api_base={self.api_base!r}, model={self.model!r}, "
@@ -112,6 +115,9 @@ class EmbedderConfig:
         mode = get("TRUERATE_INPUT_MODE", "auto").strip().lower() or "auto"
         if mode not in INPUT_MODES:
             raise ValueError(f"TRUERATE_INPUT_MODE must be one of {INPUT_MODES}")
+        seed_file = get("TRUERATE_VECTOR_SEED", "").strip() or None
+        if seed_file and not os.path.isabs(seed_file):
+            seed_file = str(REPO_ROOT / seed_file)
         cache_dir = get("TRUERATE_CACHE_DIR", "cache")
         if cache_dir and not os.path.isabs(cache_dir):
             cache_dir = str(REPO_ROOT / cache_dir)
@@ -128,6 +134,7 @@ class EmbedderConfig:
             timeout=float(get("TRUERATE_TIMEOUT", 60)),
             max_retries=max(0, int(get("TRUERATE_MAX_RETRIES", 5))),
             cache_dir=cache_dir or None,
+            seed_file=seed_file,
         )
 
 
@@ -165,6 +172,7 @@ class Embedder:
         self._mode_lock = threading.Lock()
         self.calls = 0  # number of HTTP requests sent (for tests and diagnostics)
         self._cache_dir = Path(config.cache_dir) / "embeddings" if config.cache_dir else None
+        self._seed = None        # loaded on first use
 
     @classmethod
     def from_env(cls, **kwargs) -> "Embedder":
@@ -322,12 +330,25 @@ class Embedder:
 
     def _cache_get(self, text: str) -> Optional[np.ndarray]:
         path = self._cache_path(text)
-        if path is None or not path.is_file():
+        if path is not None and path.is_file():
+            try:
+                return np.load(path, allow_pickle=False)
+            except (OSError, ValueError):
+                pass
+        return self._seed_get(text)
+
+    def _seed_get(self, text: str) -> Optional[np.ndarray]:
+        """Vectors shipped with the app (made by Param 2 earlier), keyed like the cache."""
+        seed_file = getattr(self.config, "seed_file", None)
+        if not seed_file:
             return None
-        try:
-            return np.load(path, allow_pickle=False)
-        except (OSError, ValueError):
-            return None
+        if self._seed is None:
+            try:
+                with np.load(seed_file, allow_pickle=False) as npz:
+                    self._seed = {k: npz[k] for k in npz.files}
+            except (OSError, ValueError):
+                self._seed = {}
+        return self._seed.get(cache_key(self.model, text))
 
     def _cache_put(self, text: str, vec: np.ndarray) -> None:
         path = self._cache_path(text)

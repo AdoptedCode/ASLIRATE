@@ -77,7 +77,7 @@ text". It does not give legal or financial advice.
 
 ## Quick start
 
-The public version runs on Render (free): see [Deploying publicly](#deploying-publicly-free-on-render).
+The public version runs on Vercel (free): see [Deploying publicly](#deploying-publicly-free-on-vercel).
 To run your own copy, you need the Param 2 Embedding API key that BharatGen emailed to
 your team.
 
@@ -168,6 +168,7 @@ an offer is about, in whatever language or mix it is written**.
 | 6 | `traps.TrapDetector.match` | each sentence (cached after #2) | finds sentences that *resemble* a known pattern | every check |
 | 7 | `compare.compare` (`/api/compare`) | #2, #4 and #6 for each of the two offers | lines up matching sentences across two offers, even in different languages | every comparison |
 | 8 | `page.rank_sections` (`/api/page` from the extension, `/api/url` from "Check a link") | the sentences of up to 20 text blocks from the page you chose to check (shown and collapsed parts) | picks the block that reads like a loan offer (see below); that block then goes through #2, #4 and #6 | every page check |
+| 8b | `src/build_vector_seed.py` | nothing new: it saves the vectors of #1, #3 and #5 (from the cache, or from the API if missing) to `src/data/phrase_vectors.npz`, so serverless hosts start without re-embedding them | when you run it |
 | 9 | `src/check_api.py` | 4 fixed test sentences | checks the key, input format and vector size | when you run it |
 | 10 | `evaluation/run_eval.py` | #1, #3 and #5, every text in `evaluation/*.csv`, and the string "dimension check" | produces the results below | when you run it |
 
@@ -285,34 +286,36 @@ native-speaker review.
 - The extension cannot read text in images, canvas, cross-site iframes or PDFs.
 - Not legal or financial advice. It does not decide whether an offer is acceptable or legal.
 
-## Deploying publicly (free, on Render)
+## Deploying publicly (free, on Vercel)
 
-AsliRate runs on **[Render](https://render.com)'s free plan**. It builds the `Dockerfile`
-from this GitHub repository, and `render.yaml` holds the settings. Everything runs in the
-cloud; nothing runs on a personal computer.
+AsliRate runs on **[Vercel](https://vercel.com)'s free Hobby plan** as a Python serverless
+function, built from this GitHub repository. Everything runs in the cloud.
 
-1. Sign in to Render with GitHub. Click **New → Blueprint** and pick `AdoptedCode/ASLIRATE`.
-2. Render reads `render.yaml` and asks for **`TRUERATE_API_KEY`**. Paste your Param 2 key;
-   it stays a secret setting on Render and never goes in the repo. Click **Apply**.
-3. The first build takes about 5 minutes. The app is then at
-   `https://aslirate.onrender.com`, or a similar address that Render shows.
+1. Sign in to Vercel with GitHub. Click **Add New → Project** and import
+   `AdoptedCode/ASLIRATE`. Keep the defaults: Framework Preset **Other**, Root Directory `./`.
+2. Under **Environment Variables**, add **`TRUERATE_API_KEY`** with your Param 2 key. It
+   stays a secret setting on Vercel and never goes in the repo.
+3. Click **Deploy**. The app is then at `https://<project>.vercel.app`.
 
 **After that**, every push to `main` redeploys automatically.
 
-**What the free plan means:**
-- The app sleeps after 15 minutes without visitors. The first visit after that takes
-  about a minute: the container starts and embeds the example phrases with Param 2.
-- It runs one server process with four threads, sized for the small free instance.
-
-**How it is set up:**
+**How it is set up** (`vercel.json`, `api/index.py`):
+- Every path goes to one Python function (Flask), with up to 60 seconds per request.
+- **The example phrases' vectors ship with the app.** `src/data/phrase_vectors.npz`
+  holds the vectors of the fixed example phrases, made earlier by Param 2 with
+  `src/build_vector_seed.py`. A cold start therefore needs no API calls for them: the first
+  check takes about 6 seconds instead of about 100.
+- **Offer text is always embedded live** by Param 2.
+- The vector cache lives in `/tmp` while an instance stays warm.
 - At most 30 checks a minute per visitor.
-- It runs as a non-root user with gunicorn, and it refuses to start without a key.
 
-To point the Chrome extension at it, enter the Render address in the extension's
+To point the Chrome extension at it, enter the Vercel address in the extension's
 **Settings**; Chrome asks for permission to reach it.
 
-**Also ready, on a paid plan:** `wrangler.jsonc` and `src/worker/` deploy the same image to
-Cloudflare Containers. That needs the Workers Paid plan.
+**Other ready-made options:**
+- `render.yaml`: Render's free plan, as a Docker container.
+- `wrangler.jsonc`: Cloudflare Containers, on the paid plan.
+- `docker compose up`: any server with Docker.
 
 ## Project layout
 
@@ -322,7 +325,8 @@ README.md            this file
 requirements.txt     Python dependencies
 Dockerfile           production image (gunicorn), used by Render, Cloudflare and docker compose
 docker-compose.yml   optional local run
-render.yaml          free deployment on Render (Docker build from GitHub)
+vercel.json          free deployment on Vercel (api/index.py, the Python function entry)
+render.yaml          optional deployment on Render (Docker build from GitHub)
 wrangler.jsonc       optional Cloudflare Containers deployment (paid plan)
 package.json         only for the Cloudflare deploy tool (wrangler); the app is Python
 src/
@@ -330,6 +334,7 @@ src/
   wsgi.py            entry point for gunicorn
   worker/            Cloudflare Worker that starts the container and forwards requests
   check_api.py       API connectivity check
+  build_vector_seed.py  writes data/phrase_vectors.npz (Param 2 vectors of the fixed phrases)
   truerate/          embedder (the only model call), extract, phrases, classify, calc,
                      checks, loan_types, traps, page, compare, lender, partners, messages
   static/            home page and checker (plain HTML, CSS, JS)
