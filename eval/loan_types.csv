@@ -1,0 +1,33 @@
+id,lang,loan_type,text
+t001,en,personal_app,"Get an instant personal loan of up to ₹50,000 in our app. Money in your bank in 10 minutes, no paperwork."
+t002,en,personal_app,"Pre-approved loan of ₹25,000 for you! Tenure 3 to 12 months, interest from 1.5% per month."
+t003,en,personal_app,"Need cash for a medical emergency? Borrow ₹10,000 now and repay in 6 EMIs."
+t004,hi,personal_app,"हमारे ऐप से ₹30,000 तक का तुरंत पर्सनल लोन पाएं, बिना कागज़ात, 10 मिनट में खाते में।"
+t005,hi,personal_app,"आपके लिए ₹20,000 का प्री-अप्रूव्ड लोन तैयार है, 6 से 12 महीने की अवधि।"
+t006,mr,personal_app,"आमच्या ॲपवरून ₹40,000 पर्यंत त्वरित वैयक्तिक कर्ज मिळवा, कागदपत्रांशिवाय."
+t007,mr,personal_app,"तुमच्यासाठी ₹15,000 चे पूर्व-मंजूर कर्ज, 3 ते 9 महिन्यांच्या मुदतीसाठी."
+t008,mix,personal_app,"Turant ₹15,000 ka personal loan lo, app se apply karo, paisa seedha account mein."
+t009,en,shopping_emi,"Buy this 55-inch TV on No Cost EMI: ₹7,500 a month for 6 months on select credit cards."
+t010,en,shopping_emi,"Laptop price ₹62,990. Pay in 9 easy instalments with your EMI card."
+t011,en,shopping_emi,"Get the new phone today and pay ₹2,083/month for 12 months. Zero down payment."
+t012,hi,shopping_emi,"यह फ्रिज नो कॉस्ट ईएमआई पर खरीदें: 6 महीने तक ₹4,000 प्रति माह।"
+t013,hi,shopping_emi,"मोबाइल की कीमत ₹18,999; क्रेडिट कार्ड पर 9 महीने की ईएमआई उपलब्ध।"
+t014,mr,shopping_emi,"हे वॉशिंग मशीन नो कॉस्ट ईएमआयवर घ्या: 6 महिने दरमहा ₹3,500."
+t015,mr,shopping_emi,"लॅपटॉपची किंमत ₹55,000; क्रेडिट कार्डवर 12 महिन्यांचा ईएमआय पर्याय."
+t016,mix,shopping_emi,"Phone abhi lo, 6 mahine ki no cost EMI, sirf ₹3,333 per month."
+t017,en,gold_loan,Pledge your gold jewellery and get up to 75% of its value as a loan at 0.99% per month.
+t018,en,gold_loan,"Gold loan of ₹1,00,000 against 30 grams of 22-carat ornaments; pay interest monthly and principal at the end."
+t019,en,gold_loan,Release your pledged gold any time by paying the principal and interest due.
+t020,hi,gold_loan,अपने सोने के गहने गिरवी रखकर उनकी कीमत का 75% तक लोन पाएं।
+t021,hi,gold_loan,"22 कैरेट सोने पर ₹80,000 का गोल्ड लोन, 12 महीने की अवधि।"
+t022,mr,gold_loan,तुमचे सोन्याचे दागिने तारण ठेवून त्यांच्या किमतीच्या 75% पर्यंत कर्ज मिळवा.
+t023,mr,gold_loan,"22 कॅरेट सोन्यावर ₹60,000 चे सोने तारण कर्ज, 6 महिन्यांच्या मुदतीसाठी."
+t024,mix,gold_loan,Sona girvi rakho aur 30 minute mein gold loan lo.
+t025,en,home_loan,"Home loan for your new flat: up to ₹75 lakh for 25 years, rate linked to the repo rate."
+t026,en,home_loan,Transfer your housing loan balance to us and save; floating rate starting at 8.4% p.a.
+t027,en,home_loan,"Finance for buying a residential plot and building on it, tenure up to 30 years."
+t028,hi,home_loan,"अपने नए घर के लिए ₹50 लाख तक का होम लोन, 20 साल तक की अवधि, रेपो से जुड़ी ब्याज दर।"
+t029,hi,home_loan,"अपना होम लोन बैलेंस हमारे पास ट्रांसफर करें, फ्लोटिंग दर 8.5% से शुरू।"
+t030,mr,home_loan,"तुमच्या नवीन घरासाठी ₹40 लाखांपर्यंत गृहकर्ज, 25 वर्षांपर्यंत मुदत."
+t031,mr,home_loan,"तुमचे गृहकर्ज आमच्याकडे हस्तांतरित करा, फ्लोटिंग व्याजदर 8.45% पासून."
+t032,mix,home_loan,"Naye ghar ke liye home loan, 20 saal tak, floating rate repo se linked."

@@ -1,0 +1,62 @@
+id,lang,pattern,text
+p001,en,advance_fee,"Deposit ₹2,500 as a file verification charge before we release your loan."
+p002,en,advance_fee,"Your loan is approved! Pay the GST and insurance amount of ₹3,100 first to receive the money."
+p003,hi,advance_fee,"लोन जारी करने से पहले ₹1,500 सत्यापन शुल्क जमा करें।"
+p004,mr,advance_fee,"कर्ज मिळण्यापूर्वी ₹2,000 नोंदणी शुल्क भरा."
+p005,mix,advance_fee,"Loan pass ho gaya hai, pehle ₹999 security deposit bhejo phir paisa milega."
+p006,en,zero_interest,"Interest-free loan! Only a one-time service fee of ₹1,800."
+p007,en,zero_interest,"0% interest for 3 months, just pay the convenience charge."
+p008,hi,zero_interest,"बिल्कुल ब्याज मुक्त लोन, बस ₹1,200 सर्विस चार्ज दें।"
+p009,mr,zero_interest,"शून्य व्याज कर्ज! फक्त ₹1,000 सेवा शुल्क भरा."
+p010,mix,zero_interest,"Zero interest loan, sirf thoda sa processing charge."
+p011,en,flat_as_yearly,"Our rate is only 2% a month, the cheapest in town."
+p012,en,flat_as_yearly,Just ₹2 interest per ₹100 per month!
+p013,hi,flat_as_yearly,"ब्याज सिर्फ 2% महीना, सबसे सस्ता।"
+p014,mr,flat_as_yearly,"व्याज फक्त दरमहा 2%, सर्वात स्वस्त."
+p015,mix,flat_as_yearly,"Sirf 3 percent mahina byaaj, bilkul sasta."
+p016,en,bundled_insurance,A life cover is compulsory and its premium is already included in your EMI.
+p017,en,bundled_insurance,You cannot take this loan without our insurance plan.
+p018,hi,bundled_insurance,"इस लोन के साथ बीमा लेना अनिवार्य है, प्रीमियम अपने आप जोड़ दिया गया है।"
+p019,mr,bundled_insurance,"या कर्जासोबत विमा घेणे बंधनकारक आहे, प्रीमियम आपोआप जोडला आहे."
+p020,mix,bundled_insurance,"Insurance lena zaroori hai, warna loan nahi milega."
+p021,en,personal_account_payment,Pay the EMI by UPI to our manager's personal ID suresh.k@okexample.
+p022,en,personal_account_payment,Transfer the instalment to this savings account in the name of Ramesh Gupta.
+p023,hi,personal_account_payment,अपनी ईएमआई हमारे एजेंट की निजी यूपीआई आईडी पर भेजें।
+p024,mr,personal_account_payment,हप्ता आमच्या प्रतिनिधीच्या वैयक्तिक बँक खात्यात जमा करा.
+p025,mix,personal_account_payment,EMI is UPI ID par bhejo: vikas.loan@okexample.
+p026,en,urgency_pressure,Hurry! This approval expires in 15 minutes.
+p027,en,urgency_pressure,Last chance: accept within the hour or lose this offer forever.
+p028,hi,urgency_pressure,जल्दी करें! यह ऑफ़र सिर्फ अगले 10 मिनट तक है।
+p029,mr,urgency_pressure,घाई करा! ही ऑफर फक्त पुढील 20 मिनिटांसाठी आहे.
+p030,mix,urgency_pressure,"Jaldi karo, offer 1 ghante mein khatam!"
+p031,en,broad_data_access,Grant permission to read your contacts and call logs to continue.
+p032,en,broad_data_access,We need access to your photo gallery and SMS to approve the loan.
+p033,hi,broad_data_access,आगे बढ़ने के लिए ऐप को आपकी कॉन्टैक्ट लिस्ट और गैलरी देखने दें।
+p034,mr,broad_data_access,कर्जासाठी तुमचे संपर्क आणि फोटो गॅलरी वापरण्याची परवानगी द्या.
+p035,mix,broad_data_access,"Contacts aur gallery ka access do, tabhi loan milega."
+p036,en,none,Processing fee of 1% plus GST will be deducted from the disbursed amount.
+p037,en,none,Loan protection insurance is optional; you may decline it.
+p038,en,none,EMIs are collected by NACH auto-debit to the lender's account.
+p039,en,none,"ROI 13.5% yearly, worked out on the declining principal."
+p040,en,none,The loan runs for two years.
+p041,en,none,"Your monthly EMI is ₹4,780."
+p042,en,none,Foreclosure is allowed after 6 EMIs at 2% of the outstanding principal.
+p043,en,none,The camera is used only to take your KYC photo.
+p044,en,none,"Please repay only to the bank account shown in your loan agreement, in the lender's name."
+p045,en,none,You can apply any time; this offer has no deadline.
+p046,hi,none,वितरित राशि से 1% प्रोसेसिंग शुल्क और जीएसटी काटा जाएगा।
+p047,hi,none,"ऋण सुरक्षा बीमा वैकल्पिक है, आप इसे मना कर सकते हैं।"
+p048,hi,none,ईएमआई ऋणदाता के खाते में ऑटो-डेबिट से ली जाएगी।
+p049,hi,none,"ब्याज दर 13.5% वार्षिक, घटते शेष पर।"
+p050,hi,none,यह ऋण दो साल के लिए है।
+p051,hi,none,शिकायत के लिए शिकायत निवारण अधिकारी से संपर्क करें।
+p052,mr,none,वितरित रकमेतून 1% प्रक्रिया शुल्क व जीएसटी कापले जाईल.
+p053,mr,none,"कर्ज संरक्षण विमा ऐच्छिक आहे, तुम्ही तो नाकारू शकता."
+p054,mr,none,ईएमआय कर्जदात्याच्या खात्यात ऑटो-डेबिटने घेतला जाईल.
+p055,mr,none,"व्याजदर वार्षिक 13.5%, घटत्या शिल्लक रकमेवर."
+p056,mr,none,कर्जाची मुदत 24 महिने आहे.
+p057,mr,none,तक्रारीसाठी तक्रार निवारण अधिकाऱ्याशी संपर्क साधा.
+p058,mix,none,"Processing fee 1% + GST, disbursal amount se katega."
+p059,mix,none,"Insurance optional hai, chahein to mana kar sakte hain."
+p060,mix,none,EMI auto-debit se lender ke account mein jayegi.
+p061,mix,none,Byaaj 13% saalana reducing balance par.

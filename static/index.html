@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASLIRATE — the real cost of a loan offer</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="stub-banner" class="stub-banner" hidden data-i18n="stub_banner"></div>
+
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">₹</span>
+    <div>
+      <h1 data-i18n="title">ASLIRATE</h1>
+      <p class="tagline" data-i18n="tagline"></p>
+    </div>
+  </div>
+  <nav class="lang" aria-label="Language">
+    <button type="button" data-lang="en">EN</button>
+    <button type="button" data-lang="hi">हिन्दी</button>
+    <button type="button" data-lang="mr">मराठी</button>
+  </nav>
+</header>
+
+<main>
+  <nav class="modes" aria-label="Mode">
+    <button type="button" data-mode="check" data-i18n="mode_check"></button>
+    <button type="button" data-mode="compare" data-i18n="mode_compare"></button>
+  </nav>
+
+  <div id="check-mode">
+  <section class="card form-card">
+    <div class="examples">
+      <span data-i18n="examples_label"></span>
+      <div id="example-buttons" class="chips"></div>
+    </div>
+
+    <form id="offer-form" novalidate>
+      <label class="field">
+        <span data-i18n="offer_label"></span>
+        <textarea id="text" rows="7" data-i18n-placeholder="offer_placeholder"></textarea>
+      </label>
+      <label class="field lender-field"><span data-i18n="lender_label"></span>
+        <input id="lender_name" autocomplete="off" maxlength="120"></label>
+
+      <div class="grid">
+        <label class="field"><span data-i18n="loan_type_label"></span>
+          <select id="loan_type">
+            <option value="" data-i18n="loan_type_auto"></option>
+            <option value="personal_app" data-i18n="loan_type_personal_app"></option>
+            <option value="shopping_emi" data-i18n="loan_type_shopping_emi"></option>
+            <option value="gold_loan" data-i18n="loan_type_gold_loan"></option>
+            <option value="home_loan" data-i18n="loan_type_home_loan"></option>
+          </select></label>
+        <label class="field"><span data-i18n="amount_label"></span>
+          <input id="principal" inputmode="decimal" autocomplete="off"></label>
+        <label class="field"><span data-i18n="tenure_label"></span>
+          <input id="tenure_months" inputmode="numeric" autocomplete="off"></label>
+        <label class="field"><span data-i18n="emi_label"></span>
+          <input id="emi" inputmode="decimal" autocomplete="off"></label>
+        <label class="field"><span data-i18n="rate_label"></span>
+          <input id="quoted_rate_pct" inputmode="decimal" autocomplete="off"></label>
+        <label class="field"><span data-i18n="rate_type_label"></span>
+          <select id="rate_type">
+            <option value="" data-i18n="rate_type_unknown"></option>
+            <option value="flat" data-i18n="rate_type_flat"></option>
+            <option value="reducing" data-i18n="rate_type_reducing"></option>
+          </select></label>
+        <label class="field"><span data-i18n="gst_label"></span>
+          <input id="gst_pct" inputmode="decimal" value="18" autocomplete="off"></label>
+        <label class="field" id="cash-price-field"><span data-i18n="cash_price_label"></span>
+          <input id="cash_price" inputmode="decimal" autocomplete="off"></label>
+      </div>
+      <p class="hint" data-i18n="inputs_hint"></p>
+      <button type="submit" id="check-btn" class="primary" data-i18n="check_button"></button>
+    </form>
+    <p class="scope" data-i18n="scope_note"></p>
+  </section>
+
+  <div id="error" class="error" hidden role="alert"></div>
+
+  <section id="result" hidden aria-live="polite">
+    <div id="verdict" class="card verdict">
+      <div class="verdict-top">
+        <span id="verdict-label" class="pill"></span>
+        <span class="based" data-i18n="based_on_text"></span>
+      </div>
+      <h2 id="headline"></h2>
+      <p id="loan-type-line" class="type-line"></p>
+      <p id="cost-error" class="cost-error" hidden></p>
+      <dl id="cost-grid" class="cost-grid"></dl>
+      <div class="card-actions">
+        <button type="button" id="copy-btn" class="ghost" data-i18n="copy_card"></button>
+        <button type="button" id="image-btn" class="ghost" data-i18n="save_image"></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="flags_title"></h3>
+      <ul id="flags" class="flags"></ul>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="traps_title"></h3>
+      <ul id="traps" class="flags"></ul>
+    </div>
+
+    <div class="card" id="lender-card" hidden>
+      <h3 data-i18n="lender_title"></h3>
+      <p id="lender-line" class="lender-line"></p>
+      <p id="lender-closest-label" class="muted"></p>
+      <ul id="lender-closest" class="plain"></ul>
+      <p id="lender-note" class="muted"></p>
+      <div class="ask"><b data-i18n="ask_label"></b>: <span id="lender-ask"></span></div>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="fees_title"></h3>
+      <div class="table-wrap"><table id="fees-table">
+        <thead><tr>
+          <th data-i18n="fee_col_name"></th><th data-i18n="fee_col_amount"></th>
+          <th data-i18n="fee_col_gst"></th><th data-i18n="fee_col_total"></th>
+          <th data-i18n="fee_col_quoted"></th><th data-i18n="fee_col_apr"></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p id="no-fees" class="muted" data-i18n="no_fees" hidden></p>
+      <div id="contingent-wrap" hidden>
+        <h4 data-i18n="contingent_title"></h4>
+        <ul id="contingent" class="plain"></ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="missing_title"></h3>
+      <p id="checklist-title" class="type-line"></p>
+      <p class="muted" data-i18n="missing_note"></p>
+      <ul id="missing" class="missing"></ul>
+      <details>
+        <summary data-i18n="found_title"></summary>
+        <ul id="found" class="plain"></ul>
+      </details>
+    </div>
+
+    <details class="card">
+      <summary data-i18n="clauses_title"></summary>
+      <div class="table-wrap"><table id="clauses-table">
+        <thead><tr>
+          <th data-i18n="clause_col_text"></th><th data-i18n="clause_col_cat"></th>
+          <th data-i18n="clause_col_score"></th><th data-i18n="clause_col_nearest"></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </details>
+
+    <details class="card" id="schedule-card">
+      <summary data-i18n="schedule_title"></summary>
+      <div class="table-wrap"><table id="schedule-table" class="num">
+        <thead><tr>
+          <th data-i18n="sch_no"></th><th data-i18n="sch_outstanding"></th>
+          <th data-i18n="sch_principal"></th><th data-i18n="sch_interest"></th>
+          <th data-i18n="sch_instalment"></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </details>
+  </section>
+
+  </div>
+
+  <div id="compare-mode" hidden>
+    <section class="card form-card">
+      <div class="examples">
+        <span data-i18n="examples_label"></span>
+        <div id="compare-example-buttons" class="chips"></div>
+      </div>
+      <form id="compare-form" novalidate>
+        <div class="two-col">
+          <fieldset data-side="a">
+            <legend data-i18n="offer_a"></legend>
+          </fieldset>
+          <fieldset data-side="b">
+            <legend data-i18n="offer_b"></legend>
+          </fieldset>
+        </div>
+        <button type="submit" id="compare-btn" class="primary" data-i18n="compare_button"></button>
+      </form>
+    </section>
+
+    <section id="compare-result" hidden aria-live="polite">
+      <div class="card verdict" id="cmp-verdict">
+        <div class="verdict-top"><span class="based" data-i18n="based_on_text"></span></div>
+        <h2 id="cmp-summary"></h2>
+        <p id="cmp-terms" class="muted"></p>
+        <div class="table-wrap"><table id="cmp-table">
+          <thead><tr><th></th><th id="cmp-h-a"></th><th id="cmp-h-b"></th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+      <div class="card two-col">
+        <div><h4 id="cmp-only-a-label"></h4><ul id="cmp-only-a" class="plain"></ul></div>
+        <div><h4 id="cmp-only-b-label"></h4><ul id="cmp-only-b" class="plain"></ul></div>
+      </div>
+      <div class="card two-col">
+        <div><h4 data-i18n="offer_a"></h4><ul id="cmp-flags-a" class="flags"></ul></div>
+        <div><h4 data-i18n="offer_b"></h4><ul id="cmp-flags-b" class="flags"></ul></div>
+      </div>
+      <details class="card">
+        <summary data-i18n="cmp_aligned_title"></summary>
+        <div class="table-wrap"><table id="cmp-aligned">
+          <thead><tr><th data-i18n="cmp_topic"></th><th data-i18n="offer_a"></th><th data-i18n="offer_b"></th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </details>
+    </section>
+  </div>
+
+  <footer>
+    <p data-i18n="disclaimer"></p>
+    <p class="muted" data-i18n="model_note"></p>
+  </footer>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
