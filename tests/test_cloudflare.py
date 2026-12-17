@@ -42,8 +42,10 @@ def test_vercel_entry_and_config():
     assert cfg["functions"]["api/index.py"]["maxDuration"] <= 60
     assert cfg["rewrites"][0]["destination"] == "/api/index"
     entry = (ROOT / "api" / "index.py").read_text(encoding="utf-8")
-    assert "build_from_env" in entry
-    assert not re.search(r"TRUERATE_API_KEY[\"']?\s*[,=]", entry)      # never given a value here
+    wsgi = (ROOT / "src" / "wsgi.py").read_text(encoding="utf-8")
+    assert "from wsgi import app" in entry and "build_from_env" in wsgi
+    for text in (entry, wsgi):
+        assert not re.search(r"TRUERATE_API_KEY[\"']?\s*[,=]", text)   # never given a value here
     ignore = (ROOT / ".vercelignore").read_text(encoding="utf-8").split()
     assert ".env" in ignore and "cache/" in ignore
 
@@ -67,3 +69,19 @@ def test_shipped_seed_matches_the_model():
     with np.load(ROOT / "src" / "data" / "phrase_vectors.npz") as npz:
         assert len(npz.files) >= 500
         assert npz[npz.files[0]].shape == (2048,)
+
+
+def test_wsgi_loads_by_path_like_vercel(tmp_path):
+    """Vercel imports src/wsgi.py by file path, without src/ on sys.path (the first
+    deploy failed with "No module named 'app'")."""
+    import os
+    import subprocess
+    import sys
+    code = ("import importlib.util; s = importlib.util.spec_from_file_location('w', r'%s'); "
+            "m = importlib.util.module_from_spec(s); s.loader.exec_module(m); "
+            "print('OK', callable(m.app))") % (ROOT / "src" / "wsgi.py")
+    env = dict(os.environ, VERCEL="1", TRUERATE_CACHE_DIR=str(tmp_path / "c"), PYTHONIOENCODING="utf-8")
+    out = subprocess.run([sys.executable, "-c", code], cwd=tmp_path, env=env, capture_output=True,
+                         text=True, timeout=120)
+    assert "OK True" in out.stdout, out.stderr[-500:]
+    assert "ModuleNotFoundError" not in out.stderr
