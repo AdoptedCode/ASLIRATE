@@ -84,7 +84,7 @@ def test_main_refuses_if_embedder_is_stub(tmp_path, monkeypatch):
 def test_run_eval_does_not_import_stub():
     src = (ROOT / "evaluation" / "run_eval.py").read_text(encoding="utf-8")
     assert "stub_embedder" not in src and "StubEmbedder" not in src
-    for bad in ("/rerank", "/score", "openai", "anthropic", "sentence_transformers"):
+    for bad in ("/rerank", "/score", "openai", "/v1/chat", "/v1/messages", "/completions", "sentence_transformers"):
         assert bad not in src
 
 

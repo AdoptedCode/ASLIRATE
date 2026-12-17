@@ -386,7 +386,7 @@ td.win { color: var(--green); font-weight: 700; }
 
 /* ------------------------------------------------------------ compare */
 .compare-form { margin-bottom: 20px; }
-.form-panel.compare-form,
+.form-panel.compare-form { position: static; }
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0 18px; }
 fieldset { border: 1px solid var(--line); border-radius: 22px; padding: 16px; margin: 0; background: var(--panel-2); }
 fieldset textarea, fieldset input, fieldset select { background: var(--panel); }
@@ -607,3 +607,4 @@ footer { margin-top: 36px; padding: 0 6px; font-size: 13px; color: var(--ink-2);
 .url-field input { flex: 1; min-width: 0; }
 .url-field .btn-ghost { white-space: nowrap; }
 .url-note { margin: 0; }
+#compare-result, #result { scroll-margin-top: 90px; }   /* clear of the sticky top bar */
