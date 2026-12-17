@@ -274,17 +274,6 @@ native-speaker review.
   - It sends only to your own server.
 - **Optional per-IP rate limit** (`TRUERATE_RATE_LIMIT`) for a public server.
 
-## Limits
-
-- It reads **only the text given**. "Not found in the text provided" does not prove an
-  item is missing from the loan papers.
-- Nearest-example matching on a small, hand-written phrase bank. Unusual wording can be
-  mis-filed; the form fields always override the text.
-- The APR assumes equal monthly instalments (or one bullet payment for gold loans).
-  Step-up EMIs, moratoria and floating-rate resets are not modelled.
-- The extension cannot read text in images, canvas, cross-site iframes or PDFs.
-- Not legal or financial advice. It does not decide whether an offer is acceptable or legal.
-
 ## Project layout
 
 ```
