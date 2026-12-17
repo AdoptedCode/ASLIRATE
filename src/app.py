@@ -127,8 +127,18 @@ def create_app(embedder, threshold: float | None = None, type_threshold: float |
 
     @app.get("/api/health")
     def health():
-        """For the browser extension: is the server up? Makes no model call."""
-        return jsonify({"ok": True, "embedder": embedder_info(embedder)})
+        """For the browser extension: is the server up? Makes no model call, unless
+        ?probe=1: then one fixed sentence is embedded with Param 2 and the outcome is
+        reported (the error text never contains the key)."""
+        out = {"ok": True, "embedder": embedder_info(embedder)}
+        if request.args.get("probe") == "1":
+            try:
+                embedder.embed(["AsliRate health check"])
+                out["probe"] = "ok"
+            except Exception as exc:  # noqa: BLE001 - report, never crash
+                out["probe"] = "failed"
+                out["probe_error"] = f"{type(exc).__name__}: {str(exc)[:300]}"
+        return jsonify(out)
 
     @app.get("/api/ui")
     def ui():
