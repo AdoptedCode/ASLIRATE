@@ -14,6 +14,7 @@ import logging
 import os
 import sys
 from pathlib import Path
+from urllib.parse import urlparse
 
 from flask import Flask, jsonify, request, send_from_directory
 
@@ -25,6 +26,7 @@ from truerate.compare import compare
 from truerate.lender import DEFAULT_CSV, LenderChecker
 from truerate import partners as partner_offers
 from truerate import page as page_reader
+from truerate import webpage
 from truerate.loan_types import TYPES as LOAN_TYPES, LoanTypeDetector
 from truerate.traps import TrapDetector
 from truerate.embedder import Embedder, EmbeddingError, MissingKeyError, load_dotenv_file
@@ -96,8 +98,10 @@ def _load_json(path: Path):
 def create_app(embedder, threshold: float | None = None, type_threshold: float | None = None,
                trap_threshold: float | None = None, lender_csv: Path = DEFAULT_CSV,
                partners_file: Path = partner_offers.DEFAULT_FILE,
-               page_threshold: float | None = None) -> Flask:
+               page_threshold: float | None = None, fetch_html=None, url_guard=None) -> Flask:
     app = Flask(__name__, static_folder=str(STATIC), static_url_path="/static")
+    fetch_html = fetch_html or webpage.fetch_html  # tests pass a fake; no network in tests
+    url_guard = url_guard or webpage.check_url
     app.json.ensure_ascii = False
     classifier = ClauseClassifier(embedder, threshold)
     type_detector = LoanTypeDetector(embedder, type_threshold)
@@ -156,8 +160,10 @@ def create_app(embedder, threshold: float | None = None, type_threshold: float |
             log.error("Embedding API error: %s", exc)  # never logs the offer text
             return api_error("embedding_unavailable", 503, "error_api")
 
-    def full_check(offer, lender) -> dict:
+    def full_check(offer, lender, type_source=None) -> dict:
         report = analyse(offer, classifier, type_detector, trap_detector)
+        if type_source:
+            report["loan_type"]["source"] = type_source
         report["lender"] = lender
         report["partners"] = partner_offers.find_lower_cost(offers, report, offer.gst_pct)
         text = messages.render_all(report)
@@ -166,34 +172,76 @@ def create_app(embedder, threshold: float | None = None, type_threshold: float |
             text[lang]["partners"] = messages.render_partners(report["partners"], lang)
         return {"report": report, "text": text, "embedder": embedder_info(embedder)}
 
-    @app.post("/api/page")
-    def check_page():
-        """Browser extension: candidate text blocks from the page the user chose to check.
-        Param 2 picks the block that reads most like a loan offer; that block is analysed."""
-        data = request.get_json(silent=True)
-        sections = data.get("sections") if isinstance(data, dict) else None
-        if (not isinstance(sections, list) or not sections
-                or not all(isinstance(x, str) for x in sections)):
-            return api_error("bad_input", 400, "error_input")
+    def check_sections(sections: list, price, source: dict):
+        """Shared by the extension (/api/page) and "Check a link" (/api/url): Param 2
+        picks the block that reads most like a loan offer; that block is analysed."""
         sections = [x for x in sections[:page_reader.MAX_SECTIONS] if x.strip()]
         if not sections:
-            return api_error("empty", 400, "error_empty")
+            return api_error("no_offer", 422, "error_no_offer")
         try:
             ranked = page_reader.rank_sections(classifier, sections, page_threshold)
             best = ranked[0]
             if not page_reader.looks_like_offer(best):
                 return api_error("no_offer", 422, "error_no_offer")
             text = sections[best["index"]][:page_reader.MAX_SECTION_CHARS]
-            price_line = page_reader.price_line(data.get("price"), text)
+            price_line = page_reader.price_line(price, text)
             if price_line:
                 text = price_line + "\n" + text
-            offer = OfferInput(text=text)
-            result = full_check(offer, None)
+            result = full_check(OfferInput(text=text), None)
+            rep = result["report"]
+            # A product price came from the page, yet the type read was not shopping EMI
+            # and no cost could be worked out: try once as shopping EMI, if the text's
+            # anchor words allow it (same vectors, from the cache).
+            if (price_line and rep.get("cost") is None
+                    and rep["loan_type"]["used"] != "shopping_emi"
+                    and "shopping_emi" in (rep["loan_type"].get("detection") or {}).get("eligible", [])):
+                retry = full_check(OfferInput(text=text, loan_type="shopping_emi"), None, "page_price")
+                if retry["report"].get("cost") is not None:
+                    result = retry
         except EmbeddingError as exc:
             log.error("Embedding API error: %s", exc)
             return api_error("embedding_unavailable", 503, "error_api")
-        result["page"] = {"picked": best["index"], "ranked": ranked, "price_line": price_line}
+        rep = result["report"]
+        hint = None
+        if rep.get("cost") is None:
+            hint = "open_emi_plans"   # e.g. only "EMI starts at ₹7,317": the months are not on the page
+        result["page"] = dict(source, picked=best["index"], ranked=ranked, price_line=price_line,
+                              checked_text=text, blocks=len(sections), hint=hint)
+        for lang in messages.LANGS:
+            result["text"][lang]["page_hint"] = messages.UI[lang]["page_hint_open_plans"] if hint else None
         return jsonify(result)
+
+    @app.post("/api/page")
+    def check_page():
+        """Browser extension: candidate text blocks from the page the user chose to check."""
+        data = request.get_json(silent=True)
+        sections = data.get("sections") if isinstance(data, dict) else None
+        if (not isinstance(sections, list) or not sections
+                or not all(isinstance(x, str) for x in sections)):
+            return api_error("bad_input", 400, "error_input")
+        if not any(x.strip() for x in sections):
+            return api_error("empty", 400, "error_empty")
+        return check_sections(sections, data.get("price"), {"source": "extension"})
+
+    @app.post("/api/url")
+    def check_url():
+        """"Check a link": the server reads the page at a link the user pasted
+        (truerate/webpage.py, no model), then the blocks go through check_sections."""
+        data = request.get_json(silent=True)
+        url = data.get("url") if isinstance(data, dict) else None
+        if not isinstance(url, str) or not url.strip() or len(url) > 2000:
+            return api_error("bad_url", 400, "error_bad_url")
+        url = url.strip()
+        if not url.lower().startswith(("http://", "https://")):
+            url = "https://" + url
+        try:
+            url_guard(url)                  # public http(s) addresses only, before any request
+            sections, price = webpage.page_blocks(fetch_html(url))
+        except webpage.FetchError as exc:
+            if exc.code in ("bad_url", "blocked_address"):
+                return api_error(exc.code, 400, "error_bad_url")
+            return api_error(exc.code, 502, "error_fetch")
+        return check_sections(sections, price, {"source": "link", "host": urlparse(url).hostname})
 
     @app.get("/api/lender")
     def lender_only():

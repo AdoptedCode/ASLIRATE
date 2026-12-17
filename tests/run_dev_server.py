@@ -25,12 +25,34 @@ STUB_TRAP_THRESHOLD = 0.55
 STUB_PAGE_THRESHOLD = 0.30
 
 
-def build():
+def build(fetch_html=None):
     app = create_app(StubEmbedder(), threshold=STUB_THRESHOLD,
                      type_threshold=STUB_TYPE_THRESHOLD, trap_threshold=STUB_TRAP_THRESHOLD,
-                     page_threshold=STUB_PAGE_THRESHOLD)
+                     page_threshold=STUB_PAGE_THRESHOLD, fetch_html=fetch_html or _test_pages,
+                     url_guard=_test_guard)
     _add_extension_test_routes(app)
     return app
+
+
+def _test_guard(url):
+    """Real address check, except fictional *.test hosts (no DNS in tests)."""
+    from urllib.parse import urlparse
+    from truerate import webpage
+    p = urlparse(url)
+    if p.scheme in ("http", "https") and (p.hostname or "").endswith(".test") and p.port is None:
+        return url
+    return webpage.check_url(url)
+
+
+def _test_pages(url):
+    """Stand-in for webpage.fetch_html: the dev server and tests never go online.
+    Serves tests/extension/*.html for links like https://shop.test/<name>."""
+    from truerate import webpage
+    name = url.rstrip("/").rsplit("/", 1)[-1]
+    path = ROOT / "tests" / "extension" / name
+    if not name.endswith(".html") or not path.is_file():
+        raise webpage.FetchError("fetch_failed")
+    return path.read_text(encoding="utf-8")
 
 
 def _add_extension_test_routes(app):

@@ -66,6 +66,8 @@
     ul { margin: 0; padding-left: 18px; } li { margin: 4px 0; }
     .ask { color: #0f5c4d; font-size: 12px; }
     .err { color: #b42318; font-weight: 600; }
+    details { margin: 10px 0; } summary { cursor: pointer; font-size: 12px; }
+    pre.read { white-space: pre-wrap; font: 12px/1.4 system-ui, sans-serif; background: #f4f6f8; border-radius: 8px; padding: 8px; max-height: 180px; overflow: auto; }
     select { font: inherit; border-radius: 6px; border: 1px solid #d8dde3; padding: 2px 4px; }
   `;
 
@@ -145,9 +147,13 @@
   // Blocks go to the server, where Param 2 (plus fixed rules) picks the one that reads
   // like an offer. The product price under the page title goes too, because shopping
   // sites show the price and the EMI plans in different places.
-  async function runPageCheck(getBlocks) {
-    const sections = getBlocks()
+  async function runPageCheck(getBlocks, withHidden) {
+    let sections = getBlocks()
       .map((s) => D.extractVisibleText(s)).filter((x) => x.trim().length > 20);
+    if (withHidden) {   // "Check this page": collapsed EMI plans count too
+      const room = Math.max(4, 20 - sections.length);
+      sections = sections.slice(0, 20 - Math.min(room, 6)).concat(D.findHiddenOfferSections(document.body, Math.min(room, 6)));
+    }
     if (!sections.length) {
       showMessage(t("nothing"));
       return;
@@ -194,6 +200,7 @@
     box.append(el("div", null, el("span", "pill " + r.verdict, r.verdict_label), " ", el("span", "muted", r.based_on_text)));
     box.append(el("h2", null, r.headline));
     if (r.cost_error) box.append(el("p", "err", r.cost_error));
+    if (r.page_hint) box.append(el("p", "ask", r.page_hint));
     if (data.page && data.page.price_line) box.append(el("p", "muted", t("price_used") + " " + data.page.price_line.replace(/^[^:]*:\s*/, "")));
     if (r.loan_type) box.append(el("p", "muted", r.loan_type.line));
 
@@ -228,6 +235,10 @@
         pl.append(el("li", null, a, el("div", "muted", o.apr_line)));
       }
       box.append(pl, el("p", "muted", r.partners.disclosure));
+    }
+    if (data.page && data.page.checked_text) {
+      const det = el("details", null, el("summary", "muted", t("read_text")), el("pre", "read", data.page.checked_text));
+      box.append(det);
     }
     box.append(el("p", "muted", r.disclaimer));
     box.append(el("p", "muted", t("limits")));
@@ -267,7 +278,7 @@
     if (D.looksSensitive(document, location)) { sendResponse({ blocked: true }); return; }
     dismissed = true;
     stop();
-    runPageCheck(() => D.findCandidateSections(document.body, 20));
+    runPageCheck(() => D.findCandidateSections(document.body, 20), true);
     sendResponse({ started: true });
   });
 

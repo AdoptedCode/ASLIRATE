@@ -628,6 +628,7 @@ UI["en"].update({
     "cash_price_label": "Cash price if paid in full (₹, shopping EMI)",
     "type_detected": "Loan type read from the text: {type}",
     "type_user": "Loan type chosen by you: {type}",
+    "type_page_price": "Loan type: {type} (the page shows a product price)",
     "type_default": "Loan type: {type}",
     "type_unclear": "The loan type is unclear from this text, so the personal loan checklist is used. Choose the type above to see its own checklist.",
     "checklist_for": "Checklist for: {type}",
@@ -641,6 +642,7 @@ UI["hi"].update({
     "loan_type_auto": "टेक्स्ट से पहचानें",
     "cash_price_label": "पूरा भुगतान करने पर नकद कीमत (₹, शॉपिंग ईएमआई)",
     "type_detected": "टेक्स्ट से पहचाना गया लोन प्रकार: {type}",
+    "type_page_price": "लोन प्रकार: {type} (पेज पर प्रोडक्ट की कीमत दिखती है)",
     "type_user": "आपके द्वारा चुना गया लोन प्रकार: {type}",
     "type_default": "लोन का प्रकार: {type}",
     "type_unclear": "इस टेक्स्ट से लोन का प्रकार साफ़ नहीं है, इसलिए पर्सनल लोन की सूची इस्तेमाल हुई है। उसकी अपनी सूची देखने के लिए ऊपर प्रकार चुनें।",
@@ -655,6 +657,7 @@ UI["mr"].update({
     "loan_type_auto": "मजकुरातून ओळखा",
     "cash_price_label": "पूर्ण रक्कम भरल्यास रोख किंमत (₹, खरेदी ईएमआय)",
     "type_detected": "मजकुरातून ओळखलेला कर्ज प्रकार: {type}",
+    "type_page_price": "कर्ज प्रकार: {type} (पेजवर उत्पादनाची किंमत दिसते)",
     "type_user": "तुम्ही निवडलेला कर्ज प्रकार: {type}",
     "type_default": "कर्जाचा प्रकार: {type}",
     "type_unclear": "या मजकुरातून कर्जाचा प्रकार स्पष्ट नाही, म्हणून वैयक्तिक कर्जाची यादी वापरली आहे. त्याची स्वतःची यादी पाहण्यासाठी वर प्रकार निवडा.",
@@ -1034,6 +1037,36 @@ def render_compare(result: dict, lang: str) -> dict:
 UI["en"]["error_rate_limited"] = "Too many checks from this address in the last minute. Please wait a minute and try again."
 UI["hi"]["error_rate_limited"] = "इस पते से पिछले एक मिनट में बहुत ज़्यादा जाँचें हुईं। कृपया एक मिनट रुककर फिर कोशिश करें।"
 UI["mr"]["error_rate_limited"] = "या पत्त्यावरून मागील एका मिनिटात खूप तपासण्या झाल्या. कृपया एक मिनिट थांबून पुन्हा प्रयत्न करा."
+UI["en"].update({
+    "error_bad_url": "Please paste a full web address, for example https://www.flipkart.com/…",
+    "error_fetch": "That page could not be read from here. Some shops (for example Amazon) do not allow automatic reading. Open the page in Chrome and use the AsliRate extension, or copy the EMI details and paste them above.",
+    "url_label": "Or paste a link to a product or loan page",
+    "url_button": "Check link",
+    "page_hint_open_plans": "The page does not show the number of months for this EMI. Open the EMI plans on the page (for example \"EMI options\" or the arrow next to the EMI), then check again.",
+    "url_placeholder": "https://www.flipkart.com/…",
+    "url_loading": "Reading the page…",
+    "url_read_from": "Read from {host}. The text that was checked is in the box above; you can edit it and check again.",
+})
+UI["hi"].update({
+    "error_bad_url": "कृपया पूरा वेब पता चिपकाएँ, जैसे https://www.flipkart.com/…",
+    "error_fetch": "यह पेज यहाँ से पढ़ा नहीं जा सका। कुछ दुकानें (जैसे Amazon) अपने आप पढ़ने की अनुमति नहीं देतीं। पेज को Chrome में खोलकर AsliRate एक्सटेंशन इस्तेमाल करें, या EMI की जानकारी कॉपी करके ऊपर चिपकाएँ।",
+    "url_label": "या किसी प्रोडक्ट या लोन पेज का लिंक चिपकाएँ",
+    "url_button": "लिंक जाँचें",
+    "page_hint_open_plans": "पेज पर इस EMI के महीनों की संख्या नहीं दिखती। पेज पर EMI प्लान खोलें (जैसे \"EMI options\" या EMI के पास वाला तीर), फिर दोबारा जाँचें।",
+    "url_placeholder": "https://www.flipkart.com/…",
+    "url_loading": "पेज पढ़ा जा रहा है…",
+    "url_read_from": "{host} से पढ़ा गया। जाँचा गया टेक्स्ट ऊपर के बॉक्स में है; आप उसे बदलकर फिर से जाँच सकते हैं।",
+})
+UI["mr"].update({
+    "error_bad_url": "कृपया पूर्ण वेब पत्ता चिकटवा, उदा. https://www.flipkart.com/…",
+    "error_fetch": "हे पेज इथून वाचता आले नाही. काही दुकाने (उदा. Amazon) आपोआप वाचू देत नाहीत. पेज Chrome मध्ये उघडून AsliRate एक्स्टेंशन वापरा, किंवा EMI ची माहिती कॉपी करून वर चिकटवा.",
+    "url_label": "किंवा उत्पादन किंवा कर्जाच्या पेजची लिंक चिकटवा",
+    "url_button": "लिंक तपासा",
+    "page_hint_open_plans": "पेजवर या EMI चे महिने दिसत नाहीत. पेजवरील EMI प्लॅन उघडा (उदा. \"EMI options\" किंवा EMI शेजारील बाण), मग पुन्हा तपासा.",
+    "url_placeholder": "https://www.flipkart.com/…",
+    "url_loading": "पेज वाचत आहे…",
+    "url_read_from": "{host} वरून वाचले. तपासलेला मजकूर वरच्या बॉक्समध्ये आहे; तो बदलून पुन्हा तपासू शकता.",
+})
 UI["en"]["test_pill"] = "Test data, not Param 2"
 UI["hi"]["test_pill"] = "टेस्ट डेटा, Param 2 नहीं"
 UI["mr"]["test_pill"] = "चाचणी डेटा, Param 2 नाही"

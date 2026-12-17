@@ -600,3 +600,10 @@ footer { margin-top: 36px; padding: 0 6px; font-size: 13px; color: var(--ink-2);
   body.app-page.glance #partners-sub { margin: 0 0 4px; }
   body.app-page.glance .disclosure { margin-top: 8px; font-size: 12px; }
 }
+
+/* ------------------------------------------------------------ check a link */
+.url-row { display: grid; gap: 6px; margin-bottom: 10px; }
+.url-field { display: flex; gap: 8px; }
+.url-field input { flex: 1; min-width: 0; }
+.url-field .btn-ghost { white-space: nowrap; }
+.url-note { margin: 0; }

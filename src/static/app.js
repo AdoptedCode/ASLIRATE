@@ -341,6 +341,45 @@
     }
   }
 
+  // "Check a link": the server reads the page; the text it checked fills the box above.
+  async function checkLink() {
+    const url = $("#url-input").value.trim();
+    const btn = $("#url-btn"), note = $("#url-note");
+    if (!url) { $("#url-input").focus(); return; }
+    btn.disabled = true;
+    btn.textContent = t("url_loading");
+    note.hidden = true;
+    $("#error").hidden = true;
+    showSkeleton(true);
+    try {
+      const res = await fetch("/api/url", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }),
+      });
+      const data = await res.json();
+      setStub(data.embedder);
+      showSkeleton(false);
+      if (!res.ok) {
+        showError(data.message); $("#result").hidden = true; $("#empty-state").hidden = false;
+        state.last = null; return;
+      }
+      $("#text").value = data.page.checked_text || "";
+      FIELDS.forEach((f) => { if (f !== "gst_pct") $("#" + f).value = ""; });
+      const hint = data.text[state.lang] && data.text[state.lang].page_hint;
+      note.textContent = t("url_read_from").replace("{host}", data.page.host || "") + (hint ? " " + hint : "");
+      note.hidden = false;
+      state.last = data;
+      renderResult(data, true);
+      if (window.innerWidth <= 1080) $("#result").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" });
+    } catch (e) {
+      showSkeleton(false);
+      $("#empty-state").hidden = !!state.last;
+      showError(null);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = t("url_button");
+    }
+  }
+
   function setStub(info) {
     if (!info) return;
     state.embedder = info;
@@ -612,6 +651,8 @@
       applyLabels();
     }));
     $("#offer-form").addEventListener("submit", submit);
+    $("#url-btn").addEventListener("click", checkLink);
+    $("#url-input").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); checkLink(); } });
     $("#compare-form").addEventListener("submit", submitCompare);
     document.querySelectorAll(".modes button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
     setMode("check");
