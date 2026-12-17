@@ -1,0 +1,151 @@
+id,lang,category,text
+c001,en,processing_fee,An upfront processing charge of 1.5% (minimum ₹750) is deducted before payout.
+c002,en,processing_fee,"Loan origination fee: ₹1,250, non-refundable."
+c003,en,processing_fee,We charge a one-time handling fee of 3% on the sanctioned amount.
+c004,hi,processing_fee,भुगतान से पहले 1.5% प्रोसेसिंग चार्ज (कम से कम ₹750) काट लिया जाएगा।
+c005,hi,processing_fee,"लोन प्रोसेसिंग फीस: ₹1,250, वापस नहीं होगी।"
+c006,hi,processing_fee,स्वीकृत राशि पर 3% एकमुश्त प्रोसेसिंग शुल्क लगेगा।
+c007,mr,processing_fee,रक्कम देण्यापूर्वी 1.5% प्रक्रिया शुल्क (किमान ₹750) कापले जाईल.
+c008,mr,processing_fee,"कर्ज प्रक्रिया फी: ₹1,250, परत मिळणार नाही."
+c009,mr,processing_fee,मंजूर रकमेवर 3% एकरकमी प्रक्रिया शुल्क लागेल.
+c010,mix,processing_fee,"Processing fee 2.5% lagegi, disbursal se pehle kat jayegi."
+c011,en,insurance_addon,Your loan includes a group credit shield cover; the ₹850 premium is financed with the loan.
+c012,en,insurance_addon,A personal accident policy worth ₹600 is attached to this loan.
+c013,en,insurance_addon,"A health cover premium of ₹1,100 will be recovered from your first instalment."
+c014,hi,insurance_addon,आपके ऋण के साथ ग्रुप क्रेडिट शील्ड बीमा जुड़ा है; ₹850 का प्रीमियम ऋण में शामिल है।
+c015,hi,insurance_addon,इस लोन के साथ ₹600 की दुर्घटना बीमा पॉलिसी जोड़ी गई है।
+c016,hi,insurance_addon,"₹1,100 का बीमा प्रीमियम पहली किस्त से वसूला जाएगा।"
+c017,mr,insurance_addon,तुमच्या कर्जासोबत ग्रुप क्रेडिट शील्ड विमा जोडलेला आहे; ₹850 चा विमा प्रीमियम कर्जात समाविष्ट आहे.
+c018,mr,insurance_addon,या कर्जासोबत ₹600 ची अपघात विमा पॉलिसी जोडली आहे.
+c019,mr,insurance_addon,"₹1,100 चा विमा प्रीमियम पहिल्या हप्त्यातून वसूल केला जाईल."
+c020,mix,insurance_addon,Loan ke saath insurance ka ₹700 premium add hoga.
+c021,en,documentation_charge,"Legal and documentation fees: ₹2,000 at the time of agreement."
+c022,en,documentation_charge,E-stamping and e-sign charges of ₹250 apply.
+c023,en,documentation_charge,A file charge of ₹300 is collected for paperwork.
+c024,hi,documentation_charge,"कानूनी और दस्तावेज़ीकरण शुल्क: अनुबंध के समय ₹2,000।"
+c025,hi,documentation_charge,ई-स्टांपिंग और ई-साइन शुल्क ₹250 लगेगा।
+c026,hi,documentation_charge,कागज़ी कार्रवाई के लिए ₹300 फ़ाइल चार्ज लिया जाएगा।
+c027,mr,documentation_charge,"कायदेशीर व कागदपत्र शुल्क: करारावेळी ₹2,000."
+c028,mr,documentation_charge,ई-स्टॅम्पिंग आणि ई-सही शुल्क ₹250 लागेल.
+c029,mr,documentation_charge,कागदपत्रांच्या कामासाठी ₹300 फाइल शुल्क घेतले जाईल.
+c030,mix,documentation_charge,Documentation charge ₹400 dena hoga.
+c031,en,gst,Goods and Services Tax will be added on top of every fee mentioned above.
+c032,en,gst,All fees are inclusive of applicable taxes (GST @18%).
+c033,en,gst,Taxes as per government rules will be extra.
+c034,hi,gst,ऊपर बताए गए हर शुल्क पर अलग से माल और सेवा कर लगेगा।
+c035,hi,gst,सभी शुल्कों में लागू कर (18% जीएसटी) शामिल है।
+c036,hi,gst,सरकारी नियमों के अनुसार टैक्स अतिरिक्त होगा।
+c037,mr,gst,वर दिलेल्या प्रत्येक शुल्कावर वस्तू व सेवा कर वेगळा लागेल.
+c038,mr,gst,सर्व शुल्कांमध्ये लागू कर (18% जीएसटी) समाविष्ट आहे.
+c039,mr,gst,सरकारी नियमांनुसार कर अतिरिक्त असेल.
+c040,mix,gst,Sabhi charges par GST alag se lagega.
+c041,en,late_payment_penal,"If an instalment bounces, a NACH return charge of ₹590 applies."
+c042,en,late_payment_penal,Overdue EMIs attract penal charges at 24% per annum on the unpaid amount.
+c043,en,late_payment_penal,Delay in repayment will lead to a late fee of ₹50 per day.
+c044,hi,late_payment_penal,किस्त बाउंस होने पर ₹590 का एनएसीएच रिटर्न शुल्क लगेगा।
+c045,hi,late_payment_penal,बकाया ईएमआई पर अदा न की गई राशि पर 24% सालाना दंडात्मक शुल्क लगेगा।
+c046,hi,late_payment_penal,भुगतान में देरी पर प्रति दिन ₹50 विलंब शुल्क लगेगा।
+c047,mr,late_payment_penal,हप्ता बाउन्स झाल्यास ₹590 एनएसीएच परतावा शुल्क लागेल.
+c048,mr,late_payment_penal,थकीत ईएमआयवर न भरलेल्या रकमेवर वार्षिक 24% दंडात्मक शुल्क लागेल.
+c049,mr,late_payment_penal,परतफेडीस उशीर झाल्यास दररोज ₹50 विलंब शुल्क लागेल.
+c050,mix,late_payment_penal,EMI late hone par ₹600 penalty lagegi.
+c051,en,prepayment_foreclosure,You can close the loan early by paying 5% of the remaining principal.
+c052,en,prepayment_foreclosure,"Pre-closure is allowed only after 12 months, with a fee of 3%."
+c053,en,prepayment_foreclosure,"Part payments above ₹10,000 carry a 2% charge."
+c054,hi,prepayment_foreclosure,बचे हुए मूलधन का 5% देकर आप ऋण जल्दी बंद कर सकते हैं।
+c055,hi,prepayment_foreclosure,"ऋण 12 महीने के बाद ही समय से पहले बंद हो सकता है, 3% शुल्क के साथ।"
+c056,hi,prepayment_foreclosure,"₹10,000 से अधिक के आंशिक भुगतान पर 2% शुल्क लगेगा।"
+c057,mr,prepayment_foreclosure,उरलेल्या मुद्दलाच्या 5% भरून तुम्ही कर्ज लवकर बंद करू शकता.
+c058,mr,prepayment_foreclosure,"12 महिन्यांनंतरच कर्ज मुदतपूर्व बंद करता येईल, 3% शुल्कासह."
+c059,mr,prepayment_foreclosure,"₹10,000 पेक्षा जास्त अंशतः परतफेडीवर 2% शुल्क लागेल."
+c060,mix,prepayment_foreclosure,Loan jaldi band karne par 4% foreclosure charge lagega.
+c061,en,flat_rate_quote,Interest: 2% monthly on the original loan amount.
+c062,en,flat_rate_quote,"We charge 12% yearly interest, calculated on the full principal for the entire term."
+c063,en,flat_rate_quote,Flat interest of 1.25% a month.
+c064,hi,flat_rate_quote,ब्याज: मूल ऋण राशि पर हर महीने 2%।
+c065,hi,flat_rate_quote,पूरी अवधि के लिए पूरे मूलधन पर 12% सालाना ब्याज लिया जाएगा।
+c066,hi,flat_rate_quote,फ्लैट ब्याज 1.25% प्रति माह।
+c067,mr,flat_rate_quote,व्याज: मूळ कर्ज रकमेवर दरमहा 2%.
+c068,mr,flat_rate_quote,संपूर्ण कालावधीसाठी पूर्ण मुद्दलावर वार्षिक 12% व्याज आकारले जाईल.
+c069,mr,flat_rate_quote,फ्लॅट व्याज दरमहा 1.25%.
+c070,mix,flat_rate_quote,"Interest sirf 1.5% mahina, flat."
+c071,en,reducing_rate_quote,"Interest is computed every month on the principal still outstanding, at 13% a year."
+c072,en,reducing_rate_quote,ROI: 10.99% p.a. on diminishing balance.
+c073,en,reducing_rate_quote,"Annual interest rate 16%, charged only on the unpaid principal."
+c074,hi,reducing_rate_quote,ब्याज हर महीने बचे हुए मूलधन पर 13% सालाना की दर से लगेगा।
+c075,hi,reducing_rate_quote,"ब्याज दर: 10.99% वार्षिक, घटती शेष राशि पर।"
+c076,hi,reducing_rate_quote,"सालाना ब्याज दर 16%, केवल बकाया मूलधन पर।"
+c077,mr,reducing_rate_quote,व्याज दर महिन्याला उरलेल्या मुद्दलावर वार्षिक 13% दराने लागेल.
+c078,mr,reducing_rate_quote,"व्याजदर: वार्षिक 10.99%, घटत्या शिल्लक रकमेवर."
+c079,mr,reducing_rate_quote,"वार्षिक व्याजदर 16%, फक्त थकीत मुद्दलावर."
+c080,mix,reducing_rate_quote,"Byaaj 14% saalana, reducing balance par."
+c081,en,apr_stated,All-in annual cost of this loan (APR) works out to 28.3%.
+c082,en,apr_stated,Effective annual rate including fees: 21.4%.
+c083,en,apr_stated,APR: 33.9% per year.
+c084,hi,apr_stated,इस ऋण की कुल वार्षिक लागत (APR) 28.3% बैठती है।
+c085,hi,apr_stated,शुल्क सहित प्रभावी वार्षिक दर: 21.4%।
+c086,hi,apr_stated,वार्षिक प्रतिशत दर 33.9% है।
+c087,mr,apr_stated,या कर्जाचा एकूण वार्षिक खर्च (APR) 28.3% येतो.
+c088,mr,apr_stated,शुल्कांसह प्रभावी वार्षिक दर: 21.4%.
+c089,mr,apr_stated,वार्षिक टक्केवारी दर 33.9% आहे.
+c090,mix,apr_stated,Is loan ka APR 26% hai.
+c091,en,tenure,You will repay this loan over 18 months.
+c092,en,tenure,Repayment period: 36 monthly instalments.
+c093,en,tenure,Loan term is 90 days.
+c094,hi,tenure,आप यह ऋण 18 महीनों में चुकाएंगे।
+c095,hi,tenure,चुकौती अवधि: 36 मासिक किस्तें।
+c096,hi,tenure,ऋण की अवधि 90 दिन है।
+c097,mr,tenure,तुम्ही हे कर्ज 18 महिन्यांत फेडाल.
+c098,mr,tenure,परतफेड कालावधी: 36 मासिक हप्ते.
+c099,mr,tenure,कर्जाची मुदत 90 दिवस आहे.
+c100,mix,tenure,Loan ki avadhi 24 mahine hai.
+c101,en,emi_amount,"Monthly repayment: ₹3,210 for each of the 12 months."
+c102,en,emi_amount,"You pay ₹1,875 every month."
+c103,en,emi_amount,"Instalment amount payable monthly is Rs. 6,450."
+c104,hi,emi_amount,"हर महीने की चुकौती: 12 महीनों तक ₹3,210।"
+c105,hi,emi_amount,"आपको हर महीने ₹1,875 चुकाने होंगे।"
+c106,hi,emi_amount,"मासिक किस्त की राशि ₹6,450 है।"
+c107,mr,emi_amount,"दरमहा परतफेड: 12 महिन्यांसाठी ₹3,210."
+c108,mr,emi_amount,"तुम्हाला दर महिन्याला ₹1,875 भरावे लागतील."
+c109,mr,emi_amount,"मासिक हप्त्याची रक्कम ₹6,450 आहे."
+c110,mix,emi_amount,"Har mahine ₹2,999 ki EMI bharni hogi."
+c111,en,grievance_officer,"Not happy with our service? Write to our Nodal Grievance Officer, Ms. P. Rao, at nodal@lender.example."
+c112,en,grievance_officer,Complaints may be escalated to the Grievance Redressal Officer within 30 days.
+c113,en,grievance_officer,"Grievance contact: Mr. K. Iyer, 1800-111-222, Mon-Fri 10am-6pm."
+c114,hi,grievance_officer,हमारी सेवा से असंतुष्ट हैं? हमारी नोडल शिकायत अधिकारी सुश्री पी. राव को लिखें।
+c115,hi,grievance_officer,शिकायत 30 दिनों के भीतर शिकायत निवारण अधिकारी तक भेजी जा सकती है।
+c116,hi,grievance_officer,"शिकायत संपर्क: श्री के. अय्यर, 1800-111-222, सोम-शुक्र सुबह 10 से शाम 6।"
+c117,mr,grievance_officer,आमच्या सेवेबद्दल समाधानी नाही? आमच्या नोडल तक्रार अधिकारी श्रीमती पी. राव यांना लिहा.
+c118,mr,grievance_officer,तक्रार 30 दिवसांच्या आत तक्रार निवारण अधिकाऱ्याकडे पाठवता येईल.
+c119,mr,grievance_officer,"तक्रार संपर्क: श्री. के. अय्यर, 1800-111-222, सोम-शुक्र सकाळी 10 ते सायं. 6."
+c120,mix,grievance_officer,Shikayat ke liye grievance officer se 1800-222-333 par baat karein.
+c121,en,recovery_agent,"Should you stop paying, a collections executive working for us may get in touch."
+c122,en,recovery_agent,Dues may be collected by third-party collection agencies appointed by us.
+c123,en,recovery_agent,Details of our recovery agencies are published on our website.
+c124,hi,recovery_agent,भुगतान न करने पर हमारे कलेक्शन पार्टनर आपसे संपर्क कर सकते हैं।
+c125,hi,recovery_agent,बकाया राशि हमारे द्वारा नियुक्त बाहरी वसूली एजेंसियां वसूल सकती हैं।
+c126,hi,recovery_agent,हमारी वसूली एजेंसियों का विवरण हमारी वेबसाइट पर उपलब्ध है।
+c127,mr,recovery_agent,परतफेड न केल्यास आमचे वसुली भागीदार तुमच्याशी संपर्क साधू शकतात.
+c128,mr,recovery_agent,थकबाकी आम्ही नेमलेल्या बाहेरील वसुली संस्था वसूल करू शकतात.
+c129,mr,recovery_agent,आमच्या वसुली संस्थांची माहिती आमच्या संकेतस्थळावर उपलब्ध आहे.
+c130,mix,recovery_agent,Payment nahi karne par recovery agent contact karega.
+c131,en,cooling_off,"Changed your mind? Cancel within 3 days of disbursement by returning the principal and interest for those days, with no penalty."
+c132,en,cooling_off,A look-up period of 3 days is available after the loan is credited.
+c133,en,cooling_off,You have a 3-day free-look window to exit this loan.
+c134,hi,cooling_off,मन बदल गया? वितरण के 3 दिन के भीतर मूलधन और उन दिनों का ब्याज लौटाकर बिना दंड के ऋण रद्द करें।
+c135,hi,cooling_off,ऋण राशि जमा होने के बाद 3 दिन की लुक-अप अवधि मिलती है।
+c136,hi,cooling_off,इस ऋण से बाहर निकलने के लिए आपके पास 3 दिन की फ्री-लुक अवधि है।
+c137,mr,cooling_off,विचार बदलला? वितरणानंतर 3 दिवसांत मुद्दल आणि त्या दिवसांचे व्याज परत करून दंडाशिवाय कर्ज रद्द करा.
+c138,mr,cooling_off,कर्ज जमा झाल्यानंतर 3 दिवसांचा लुक-अप कालावधी मिळतो.
+c139,mr,cooling_off,या कर्जातून बाहेर पडण्यासाठी तुमच्याकडे 3 दिवसांचा फ्री-लुक कालावधी आहे.
+c140,mix,cooling_off,"Paisa milne ke ek din tak loan wapas kar do, koi penalty nahi lagegi."
+c141,en,other,Rated 4.8 stars by over a million users!
+c142,en,other,Our customer care is available 24x7 on chat.
+c143,en,other,"Minimum monthly income required: ₹15,000."
+c144,hi,other,दस लाख से अधिक ग्राहकों ने 4.8 स्टार रेटिंग दी!
+c145,hi,other,हमारी ग्राहक सेवा चैट पर 24x7 उपलब्ध है।
+c146,hi,other,"न्यूनतम मासिक आय ₹15,000 होनी चाहिए।"
+c147,mr,other,दहा लाखांहून अधिक ग्राहकांनी 4.8 स्टार रेटिंग दिले!
+c148,mr,other,आमची ग्राहक सेवा चॅटवर 24x7 उपलब्ध आहे.
+c149,mr,other,"किमान मासिक उत्पन्न ₹15,000 असावे."
+c150,mix,other,Hamare app par 50 lakh se zyada users hain.

@@ -191,3 +191,26 @@ def test_render_every_flag_every_language(lang):
     for f in out["flags"]:
         assert f["title"] and f["detail"] and f["ask"] and "{" not in f["title"] + f["detail"]
     assert out["share_text"]
+
+
+# ------------------------------------------------------------------ rate fallback (no model)
+class MisfileAll:
+    """Files every clause as a late-payment charge, like a bad real-model match."""
+    threshold = 0.5
+
+    def classify(self, clauses):
+        return [Match(text=c, category="late_payment_penal", score=0.84, best_category="late_payment_penal",
+                      nearest="-", nearest_lang="en", runner_up=None, runner_up_score=None) for c in clauses]
+
+
+def test_rate_found_even_if_clause_misfiled():
+    rep = analyse(OfferInput(text="Loan ₹20,000 for 6 months. Interest sirf 2% per month.",
+                             principal=20000, tenure_months=6), MisfileAll())
+    assert rep["inputs"]["quoted_rate_pct"] == 24
+    assert rep["cost"] is not None and rep["cost_error"] is None
+
+
+def test_penal_percent_is_not_taken_as_rate():
+    rep = analyse(OfferInput(text="Late payment interest of 2% per month on overdue EMIs.",
+                             principal=20000, tenure_months=6), MisfileAll())
+    assert rep["inputs"]["quoted_rate_pct"] is None
