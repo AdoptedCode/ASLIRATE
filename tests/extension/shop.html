@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Example Shop — Phone X (TEST PAGE)</title>
+<style>.sr-hidden{display:none}</style></head>
+<body>
+  <!-- TEST PAGE: fictional shop. The EMI box loads late, like many real product pages. -->
+  <nav>Home · Phones · Read our EMI FAQs</nav>
+  <h1>Phone X 128 GB</h1>
+  <p>Great camera, long battery life, and a bright screen. Ships in two days.</p>
+  <form>
+    <label>Pincode <input id="pin" value="EMI ₹9,999 per month SECRET-INPUT"></label>
+    <textarea id="note">EMI processing fee SECRET-TEXTAREA ₹1</textarea>
+  </form>
+  <div id="slot"></div>
+  <footer>Seller: Example Retail. Customer care 1800 000 0000.</footer>
+  <script src="/_exttest/harness.js"></script>
+  <script src="/_ext/i18n.js"></script>
+  <script src="/_ext/detect.js"></script>
+  <script src="/_ext/content.js"></script>
+  <script>
+    setTimeout(() => {
+      document.getElementById("slot").innerHTML =
+        '<section id="emi-box"><h3>EMI options</h3>' +
+        '<p>Price ₹24,999. No Cost EMI: pay ₹4,375 per month for 6 months.</p>' +
+        '<p>Processing fee ₹199 plus GST charged by the bank.</p>' +
+        '<p>Linked account 123456789012 · help@example.invalid</p>' +
+        '<span class="sr-hidden">HIDDEN-TEXT EMI ₹1</span></section>';
+    }, 1500);
+  </script>
+</body>
+</html>
