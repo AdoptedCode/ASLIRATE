@@ -1,0 +1,141 @@
+"""ASLIRATE web app.
+
+    python app.py            (needs TRUERATE_API_KEY in .env or the environment)
+
+The only model used is BharatGen Param 2 Embedding via POST /v1/embeddings
+(truerate/embedder.py). If that API is unreachable the app returns a clear error;
+it never falls back to another model. Without a key the app refuses to start.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+import sys
+from pathlib import Path
+
+from flask import Flask, jsonify, request, send_from_directory
+
+from truerate import messages
+from truerate.calc import GST_DEFAULT_PCT
+from truerate.checks import OfferInput, analyse
+from truerate.classify import ClauseClassifier
+from truerate.embedder import Embedder, EmbeddingError, MissingKeyError, load_dotenv_file
+
+ROOT = Path(__file__).resolve().parent
+STATIC = ROOT / "static"
+EXAMPLES = ROOT / "data" / "examples.json"
+
+log = logging.getLogger("aslirate")
+
+
+class BadInput(ValueError):
+    pass
+
+
+def _num(value, kind=float, lo=None, hi=None):
+    if value is None:
+        return None
+    if isinstance(value, str):
+        value = value.replace(",", "").replace("₹", "").strip()
+        if value == "":
+            return None
+    try:
+        out = kind(float(value))
+    except (TypeError, ValueError):
+        raise BadInput(str(value)) from None
+    if (lo is not None and out < lo) or (hi is not None and out > hi):
+        raise BadInput(str(value))
+    return out
+
+
+def parse_offer(data: dict) -> OfferInput:
+    rate_type = data.get("rate_type") or None
+    if rate_type not in (None, "flat", "reducing"):
+        raise BadInput("rate_type")
+    gst = _num(data.get("gst_pct"), float, 0, 100)
+    text = data.get("text") or ""
+    if not isinstance(text, str):
+        raise BadInput("text")
+    return OfferInput(
+        text=text,
+        principal=_num(data.get("principal"), float, 1, 1e10),
+        tenure_months=_num(data.get("tenure_months"), int, 1, 600),
+        emi=_num(data.get("emi"), float, 1, 1e10),
+        quoted_rate_pct=_num(data.get("quoted_rate_pct"), float, 0, 1000),
+        rate_type=rate_type,
+        gst_pct=GST_DEFAULT_PCT if gst is None else gst,
+    )
+
+
+def embedder_info(embedder) -> dict:
+    return {"model": getattr(embedder, "model", "?"), "is_stub": bool(getattr(embedder, "is_stub", False))}
+
+
+def create_app(embedder, threshold: float | None = None) -> Flask:
+    app = Flask(__name__, static_folder=str(STATIC), static_url_path="/static")
+    app.json.ensure_ascii = False
+    classifier = ClauseClassifier(embedder, threshold)
+    app.config["EMBEDDER"] = embedder
+    app.config["CLASSIFIER"] = classifier
+
+    def api_error(code: str, status: int, ui_key: str):
+        return jsonify({"error": code, "message": {l: messages.UI[l][ui_key] for l in messages.LANGS},
+                        "embedder": embedder_info(embedder)}), status
+
+    @app.get("/")
+    def index():
+        return send_from_directory(STATIC, "index.html")
+
+    @app.get("/api/ui")
+    def ui():
+        examples = json.loads(EXAMPLES.read_text(encoding="utf-8")) if EXAMPLES.exists() else []
+        return jsonify({"ui": messages.UI, "examples": examples, "embedder": embedder_info(embedder)})
+
+    @app.post("/api/check")
+    def check():
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return api_error("bad_input", 400, "error_input")
+        try:
+            offer = parse_offer(data)
+        except BadInput:
+            return api_error("bad_input", 400, "error_input")
+        if not offer.text.strip() and not (offer.principal and offer.tenure_months):
+            return api_error("empty", 400, "error_empty")
+        try:
+            report = analyse(offer, classifier)
+        except EmbeddingError as exc:
+            log.error("Embedding API error: %s", exc)  # never logs the offer text
+            return api_error("embedding_unavailable", 503, "error_api")
+        return jsonify({"report": report, "text": messages.render_all(report),
+                        "embedder": embedder_info(embedder)})
+
+    return app
+
+
+def main() -> int:
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    load_dotenv_file(ROOT / ".env")
+    try:
+        embedder = Embedder.from_env()
+    except MissingKeyError as exc:
+        print(f"ERROR: {exc}\nThe app will not start without the Param 2 Embedding API key.", file=sys.stderr)
+        return 1
+    app = create_app(embedder)
+    print("Embedding the example phrases with Param 2 (cached after the first run)...")
+    try:
+        app.config["CLASSIFIER"].index
+        print("Phrase vectors ready.")
+    except EmbeddingError as exc:
+        print(f"WARNING: could not reach the embedding API yet ({exc}). "
+              "Requests will show an error until it is reachable.", file=sys.stderr)
+    host = os.environ.get("TRUERATE_HOST", "127.0.0.1")
+    port = int(os.environ.get("TRUERATE_PORT", "5000"))
+    app.run(host=host, port=port, debug=False)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

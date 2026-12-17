@@ -1,0 +1,26 @@
+[
+  {
+    "id": "app_loan_en",
+    "title": {"en": "App loan (English)", "hi": "ऐप लोन (अंग्रेज़ी)", "mr": "ॲप कर्ज (इंग्रजी)"},
+    "text": "QuickCash instant personal loan. Loan amount: ₹50,000. Interest rate: only 1.5% per month flat. Tenure: 12 months. Your monthly EMI will be ₹4,917. A processing fee of 3% of the loan amount will be deducted upfront. Loan protection insurance of ₹1,200 will be added to your loan. Late payment charges will apply. Get approval in just 5 minutes!",
+    "principal": 50000, "tenure_months": 12, "emi": 4917, "quoted_rate_pct": 18, "rate_type": "flat"
+  },
+  {
+    "id": "bank_loan_hi",
+    "title": {"en": "Personal loan (Hindi)", "hi": "पर्सनल लोन (हिन्दी)", "mr": "वैयक्तिक कर्ज (हिंदी)"},
+    "text": "ऋण राशि ₹1,00,000। ब्याज दर 14% वार्षिक, घटते शेष आधार पर। ऋण अवधि: 24 महीने। आपकी मासिक ईएमआई ₹4,801 होगी। प्रोसेसिंग शुल्क ₹2,000 और जीएसटी। दस्तावेज़ शुल्क ₹500 देना होगा। हर चूकी हुई ईएमआई पर ₹500 दंड शुल्क लगेगा। बकाया मूलधन पर 4% फोरक्लोज़र शुल्क लगेगा। शिकायतों के लिए हमारे शिकायत निवारण अधिकारी श्री ए. वर्मा से 1800-000-000 पर संपर्क करें।",
+    "principal": 100000, "tenure_months": 24, "emi": 4801, "quoted_rate_pct": 14, "rate_type": "reducing"
+  },
+  {
+    "id": "app_loan_mr",
+    "title": {"en": "Short loan (Marathi)", "hi": "छोटा लोन (मराठी)", "mr": "लहान कर्ज (मराठी)"},
+    "text": "कर्ज रक्कम ₹30,000. व्याजदर: दरमहा 2% फ्लॅट. कर्ज कालावधी: 6 महिने. तुमचा मासिक ईएमआय ₹5,600 असेल. प्रक्रिया शुल्क ₹1,500 जीएसटीसह वितरित रकमेतून कापले जाईल. उशिरा भरणा केल्यास दंडात्मक शुल्क लागेल. वसुली आमच्या अधिकृत वसुली प्रतिनिधींमार्फत केली जाऊ शकते.",
+    "principal": 30000, "tenure_months": 6, "emi": 5600, "quoted_rate_pct": 24, "rate_type": "flat"
+  },
+  {
+    "id": "nbfc_loan_mix",
+    "title": {"en": "NBFC loan (Hinglish)", "hi": "NBFC लोन (हिंग्लिश)", "mr": "NBFC कर्ज (हिंग्लिश)"},
+    "text": "Personal loan ₹2,00,000 sanctioned. ROI 11.5% p.a. reducing balance pe. Tenure 36 months. Monthly EMI sirf ₹6,595. Processing fee 1% + GST. APR 12.4% hai sab fees milake. Prepayment pe koi charge nahi. Complaint ke liye Grievance Officer Ms. R. Iyer se contact karein. Cooling-off period 3 days hai.",
+    "principal": 200000, "tenure_months": 36, "emi": 6595, "quoted_rate_pct": 11.5, "rate_type": "reducing"
+  }
+]
