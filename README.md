@@ -77,7 +77,6 @@ text". It does not give legal or financial advice.
 
 ## Quick start
 
-The public version runs on Vercel (free): see [Deploying publicly](#deploying-publicly-free-on-vercel).
 To run your own copy, you need the Param 2 Embedding API key that BharatGen emailed to
 your team.
 
@@ -168,7 +167,7 @@ an offer is about, in whatever language or mix it is written**.
 | 6 | `traps.TrapDetector.match` | each sentence (cached after #2) | finds sentences that *resemble* a known pattern | every check |
 | 7 | `compare.compare` (`/api/compare`) | #2, #4 and #6 for each of the two offers | lines up matching sentences across two offers, even in different languages | every comparison |
 | 8 | `page.rank_sections` (`/api/page` from the extension, `/api/url` from "Check a link") | the sentences of up to 20 text blocks from the page you chose to check (shown and collapsed parts) | picks the block that reads like a loan offer (see below); that block then goes through #2, #4 and #6 | every page check |
-| 8b | `src/build_vector_seed.py` | nothing new: it saves the vectors of #1, #3 and #5 (from the cache, or from the API if missing) to `src/data/phrase_vectors.npz`, so serverless hosts start without re-embedding them | when you run it |
+| 8b | `src/build_vector_seed.py` | nothing new: it saves the vectors of #1, #3 and #5 (from the cache, or from the API if missing) to `src/data/phrase_vectors.npz`, so a fresh server starts without re-embedding them | when you run it |
 | 9 | `src/check_api.py` | 4 fixed test sentences | checks the key, input format and vector size | when you run it |
 | 10 | `evaluation/run_eval.py` | #1, #3 and #5, every text in `evaluation/*.csv`, and the string "dimension check" | produces the results below | when you run it |
 
@@ -286,48 +285,16 @@ native-speaker review.
 - The extension cannot read text in images, canvas, cross-site iframes or PDFs.
 - Not legal or financial advice. It does not decide whether an offer is acceptable or legal.
 
-## Deploying publicly (free, on Vercel)
-
-AsliRate runs on **[Vercel](https://vercel.com)'s free Hobby plan** as a Python serverless
-function, built from this GitHub repository. Everything runs in the cloud.
-
-1. Sign in to Vercel with GitHub. Click **Add New → Project** and import
-   `AdoptedCode/ASLIRATE`. Keep the defaults: Framework Preset **Other**, Root Directory `./`.
-2. Under **Environment Variables**, add **`TRUERATE_API_KEY`** with your Param 2 key. It
-   stays a secret setting on Vercel and never goes in the repo.
-3. Click **Deploy**. The app is then at `https://<project>.vercel.app`.
-
-**After that**, every push to `main` redeploys automatically.
-
-**How it is set up** (`vercel.json`, `api/index.py`):
-- Every path goes to one Python function (Flask), with up to 60 seconds per request.
-- **The example phrases' vectors ship with the app.** `src/data/phrase_vectors.npz`
-  holds the vectors of the fixed example phrases, made earlier by Param 2 with
-  `src/build_vector_seed.py`. A cold start therefore needs no API calls for them: the first
-  check takes about 6 seconds instead of about 100.
-- **Offer text is always embedded live** by Param 2.
-- The vector cache lives in `/tmp` while an instance stays warm.
-- At most 30 checks a minute per visitor.
-
-To point the Chrome extension at it, enter the Vercel address in the extension's
-**Settings**; Chrome asks for permission to reach it.
-
-**Other ready-made options:**
-- `render.yaml`: Render's free plan, as a Docker container.
-- `wrangler.jsonc`: Cloudflare Containers, on the paid plan.
-- `docker compose up`: any server with Docker.
-
 ## Project layout
 
 ```
 README.md            this file
 .env.example         variable names only (copy to .env; .env is git-ignored)
 requirements.txt     Python dependencies
-Dockerfile           production image (gunicorn), used by Render, Cloudflare and docker compose
+Dockerfile           production image (gunicorn)
 docker-compose.yml   optional local run
-vercel.json          free deployment on Vercel (api/index.py, the Python function entry)
-render.yaml          optional deployment on Render (Docker build from GitHub)
-wrangler.jsonc       optional Cloudflare Containers deployment (paid plan)
+render.yaml          deployment settings for Render (Docker build from GitHub)
+wrangler.jsonc       deployment settings for Cloudflare Containers
 package.json         only for the Cloudflare deploy tool (wrangler); the app is Python
 src/
   app.py             Flask app: pages and /api/check, /api/page, /api/compare, /api/lender, /api/health
