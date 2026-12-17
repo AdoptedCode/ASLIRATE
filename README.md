@@ -64,7 +64,8 @@ languages the offers are actually written in.
 | **Repayment chart** | Where each instalment goes: principal against interest, month by month. |
 | **Other lenders' published rates** | Lower published rates from banks and NBFCs for the same amount and tenure, worked out the same way. No referral links. |
 | **Compare two offers** | Side by side, even when one is in Hindi and the other in English. |
-| **Chrome extension** | Checks the loan or EMI offer on the page you are reading (shopping and lender sites) after you click. |
+| **Check a link** | Paste a product or loan page link in the checker. The server reads the page (including collapsed EMI tables) and checks the offer on it. |
+| **Chrome extension** | Checks the loan or EMI offer on the page you are reading (shopping and lender sites) after you click, including EMI plans hidden behind a dropdown. |
 
 Everything on screen is **pre-written text plus numbers**: the app never generates
 text. It says "resembles", "not found in the text provided" and "based only on this
@@ -110,7 +111,8 @@ python src/check_api.py       # optional: checks the key, input format and vecto
 python src/app.py             # http://127.0.0.1:5000
 ```
 
-- `/` is the home page and `/app` is the checker.
+- `/` is the home page and `/app` is the checker. Paste offer text, or paste a page link
+  in **Or paste a link…** and click **Check link**.
 - `/app?example=app_loan_en` opens a worked example.
 
 ### Chrome extension
@@ -163,7 +165,7 @@ an offer is about, in whatever language or mix it is written**.
 | 5 | `traps.TrapDetector.index` | 140 known-pattern phrases from RBI advisories, plus #1 (cached) | reference points for known patterns | once at start-up |
 | 6 | `traps.TrapDetector.match` | each sentence (cached after #2) | finds sentences that *resemble* a known pattern | every check |
 | 7 | `compare.compare` (`/api/compare`) | #2, #4 and #6 for each of the two offers | lines up matching sentences across two offers, even in different languages | every comparison |
-| 8 | `page.rank_sections` (`/api/page`, the extension) | the sentences of up to 20 visible text blocks from the page you chose to check | picks the block that reads like a loan offer (see below); that block then goes through #2, #4 and #6 | every page check |
+| 8 | `page.rank_sections` (`/api/page` from the extension, `/api/url` from "Check a link") | the sentences of up to 20 text blocks from the page you chose to check (shown and collapsed parts) | picks the block that reads like a loan offer (see below); that block then goes through #2, #4 and #6 | every page check |
 | 9 | `src/check_api.py` | 4 fixed test sentences | checks the key, input format and vector size | when you run it |
 | 10 | `evaluation/run_eval.py` | #1, #3 and #5, every text in `evaluation/*.csv`, and the string "dimension check" | produces the results below | when you run it |
 
@@ -172,8 +174,20 @@ an offer is about, in whatever language or mix it is written**.
 - one point for each offer fact that fixed rules find (an EMI amount, a tenure, a rate,
   a fee).
 
-Param 2's mean similarity breaks ties. On shopping pages, the product price under the
-title is put in front of the chosen block when the block states none.
+Param 2's mean similarity breaks ties. On shopping pages, the product price (under the
+title, or the page's structured product data) is put in front of the chosen block when
+the block states none. If no cost can be worked out and the block allows it, the block
+is checked once more as a shopping EMI (same vectors, from the cache). When the page
+gives no number of months ("EMI starts at ₹7,317"), the result asks you to open the EMI
+plans on the page and check again.
+
+**Reading a link** (`truerate/webpage.py`, no model):
+- It only fetches public `http`/`https` addresses on ports 80 and 443, never localhost
+  or private networks. The address is checked again after every redirect.
+- Limits: 6 MB and 20 seconds. The request names itself as AsliRate.
+- Some shops (for example Amazon) refuse automatic reading. The app then says so and
+  points to the extension or to pasting the text. It does not try to get around the
+  refusal.
 
 **No model calls in:**
 - the browser extension;
@@ -249,8 +263,10 @@ native-speaker review.
 - **The key stays on the server.** It is read from the environment and never written to
   the repo, the logs, the page or the extension.
 - **Nothing is stored.** No accounts and no database. Offer text is not logged.
+- **"Check a link" stores nothing.** The page is fetched once, read in memory and
+  dropped.
 - **The extension reads only after you click.**
-  - It skips form fields, hidden text, and login, account and payment pages.
+  - It skips form fields and login, account and payment pages. Hidden parts of a page are read only on "Check this page", and only when they hold EMI wording and an amount.
   - It masks account and phone numbers, e-mail and UPI IDs before sending.
   - It sends only to your own server.
 - **Optional per-IP rate limit** (`TRUERATE_RATE_LIMIT`) for a public server.

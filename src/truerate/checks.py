@@ -339,7 +339,8 @@ def analyse(offer: OfferInput, classifier, type_detector=None, trap_detector=Non
         if not item["counted"]:
             flags.append(_flag("fee_no_amount", "medium", fee=item["key"], percent=item["percent"]))
     for c in contingent:
-        if c["key"] == "late_payment_penal" and not c["amounts"] and not c["percents"]:
+        if (c["key"] == "late_payment_penal" and not c["amounts"] and not c["percents"]
+                and PENAL_WORDS.search(c["clause"])):  # "Not available at this Pincode" is no penalty
             flags.append(_flag("penal_no_amount", "medium"))
             break
 

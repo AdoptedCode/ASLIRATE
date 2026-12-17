@@ -3,7 +3,8 @@
 // Privacy rules enforced here:
 // - looksSensitive(): login, sign-up, account, OTP, banking or payment pages -> do nothing.
 // - extractVisibleText(): only visible text nodes; never input/textarea/select/option
-//   values, contenteditable areas, buttons, scripts or hidden text.
+//   values, contenteditable areas, buttons, scripts or hidden text (except findHiddenOfferSections,
+//   used only by "Check this page": collapsed parts with EMI wording and an amount).
 // - maskIdentifiers(): long digit runs (account, card, phone numbers), e-mail
 //   addresses and UPI-style IDs are replaced before anything leaves the page.
 // Nothing here stores or logs page text.
@@ -206,7 +207,48 @@
     return out;
   }
 
+  // For "Check this page": parts of the page that are in the document but not shown
+  // (collapsed EMI tables, "View all plans" sheets that loaded hidden). Only the
+  // topmost hidden element of each part, with EMI wording and an amount. Form fields,
+  // scripts and editable areas are still skipped. Line breaks at block tags.
+  const BLOCK_TAGS = new Set(["P", "DIV", "LI", "TR", "TD", "TH", "TABLE", "SECTION", "ARTICLE", "UL", "OL",
+    "H1", "H2", "H3", "H4", "H5", "H6", "BR", "DT", "DD", "HEADER", "FOOTER"]);
+  function hiddenText(el) {
+    const out = [];
+    (function walk(n) {
+      for (let c = n.firstChild; c; c = c.nextSibling) {
+        if (c.nodeType === 3) { out.push(c.nodeValue); continue; }
+        if (c.nodeType !== 1 || SKIP_TAGS.has(c.tagName) || c.isContentEditable) continue;
+        const block = BLOCK_TAGS.has(c.tagName);
+        if (block) out.push("\n");
+        walk(c);
+        if (block) out.push("\n");
+      }
+    })(el);
+    const text = out.join("").replace(/[ \t\u00a0]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{2,}/g, "\n").trim();
+    return maskIdentifiers(dropCounters(text)).slice(0, MAX_SEND);
+  }
+  function findHiddenOfferSections(rootEl, limit) {
+    rootEl = rootEl || document.body;
+    limit = limit || 6;
+    const out = [];
+    for (const el of rootEl.querySelectorAll("div, section, table, ul, ol, aside, span")) {
+      if (out.length >= limit) break;
+      const raw = el.textContent || "";
+      if (raw.length < MIN_SECTION || raw.length > MAX_SECTION * 2) continue;
+      if (!STRONG.test(raw) || !MONEY.test(raw)) continue;
+      if (isSkipped(el) && !(el.hidden || el.getAttribute("aria-hidden") === "true")) continue;
+      if (el.closest("input, textarea, select, [contenteditable]")) continue;
+      if (isVisible(el)) continue;
+      const parent = el.parentElement;
+      if (parent && !isVisible(parent) && parent !== rootEl) continue;   // not the topmost hidden one
+      if (out.some((f) => f.contains(el))) continue;
+      out.push(el);
+    }
+    return out.map(hiddenText).filter((t) => t.length >= MIN_SECTION);
+  }
+
   root.ASLIRATE_DETECT = { looksSensitive, findOfferSections, findCandidateSections, extractVisibleText, maskIdentifiers,
-    findPagePrice, dropCounters,
+    findPagePrice, dropCounters, findHiddenOfferSections, hiddenText,
     STRONG, MONEY, MAX_SEND };
 })(typeof window !== "undefined" ? window : globalThis);

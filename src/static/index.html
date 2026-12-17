@@ -64,6 +64,14 @@
       <form id="offer-form" novalidate>
         <label class="example-pick"><span class="muted" data-i18n="examples_label"></span>
           <select id="example-select"><option value="">—</option></select></label>
+        <div class="url-row">
+          <label for="url-input" class="muted small" data-i18n="url_label"></label>
+          <div class="url-field">
+            <input id="url-input" type="url" inputmode="url" autocomplete="off" spellcheck="false" data-i18n-placeholder="url_placeholder">
+            <button type="button" id="url-btn" class="btn-ghost" data-i18n="url_button"></button>
+          </div>
+          <p id="url-note" class="muted small url-note" hidden></p>
+        </div>
         <textarea id="text" rows="4" aria-labelledby="form-title" data-i18n-placeholder="offer_placeholder"></textarea>
 
         <div class="grid">

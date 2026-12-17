@@ -122,3 +122,12 @@ def test_emi_times_wins_even_when_filed_as_tenure():
     rep = analyse(OfferInput(text=text, loan_type="shopping_emi"), Real())
     assert rep["inputs"]["emi"] == 30880 and rep["inputs"]["principal"] == 89100
     assert rep["cost"] is not None
+
+
+def test_penalty_flag_needs_a_penalty_word():
+    rep = analyse(OfferInput(text="Exchange offer\nNot available at this Pincode", principal=50000, tenure_months=6,
+                             emi=9000), FileAs("late_payment_penal"))
+    assert "penal_no_amount" not in [f["code"] for f in rep["flags"]]
+    rep = analyse(OfferInput(text="Late payment charges apply.", principal=50000, tenure_months=6, emi=9000),
+                  FileAs("late_payment_penal"))
+    assert "penal_no_amount" in [f["code"] for f in rep["flags"]]

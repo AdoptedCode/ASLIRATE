@@ -21,6 +21,11 @@ Shows the real yearly cost of a loan or EMI offer on a web page, **after you ask
    matches each block's sentences to the loan phrase bank, fixed rules look for an EMI
    amount, a tenure, a rate and a fee, and the block with the most of both is analysed.
    On shopping sites you can also open the EMI details first ("View EMI offers").
+   Parts of the page that are in the document but collapsed (EMI plan tables behind a
+   dropdown arrow) are read too, when they contain EMI wording and an amount; form
+   fields are still never read. The result panel has **Text that was checked**, so you
+   can see exactly what was sent. If the page shows no number of months, the panel asks
+   you to open the EMI plans and check again.
    The prompt's **Check** button uses the same route with its one block.
 5. Fallback: select any text, right-click, **Check with AsliRate**.
 
@@ -31,7 +36,9 @@ The extension never calls a model and never has the API key.
 
 - Nothing is read or sent before you click.
 - Never reads form fields: `input`, `textarea`, `select`/`option`, buttons, editable areas,
-  hidden text, scripts.
+  scripts. Hidden text is skipped, except on **Check this page**, which also reads
+  collapsed parts of the page that contain EMI wording and an amount (EMI plan tables
+  behind a dropdown).
 - Does nothing on pages that look like login, sign-up, account, OTP, banking, KYC or
   payment screens, or on any page with a password, one-time-code or card field.
   If such a field appears later, the prompt closes and scanning stops.
