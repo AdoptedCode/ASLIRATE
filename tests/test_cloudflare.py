@@ -78,3 +78,11 @@ def test_wsgi_loads_by_path_like_vercel(tmp_path):
                          text=True, timeout=120)
     assert "OK True" in out.stdout, out.stderr[-500:]
     assert "ModuleNotFoundError" not in out.stderr
+
+
+def test_wsgi_defines_app_at_top_level():
+    """Hosting build checks (Vercel's Flask detector) need a top-level `app = ...` line."""
+    import ast
+    tree = ast.parse((ROOT / "src" / "wsgi.py").read_text(encoding="utf-8"))
+    assert any(isinstance(n, ast.Assign) and any(getattr(t, "id", None) == "app" for t in n.targets)
+               for n in tree.body)

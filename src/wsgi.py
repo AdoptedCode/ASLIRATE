@@ -42,17 +42,21 @@ def _startup_error_app(reason: str):
     return app
 
 
-try:
-    from app import build_from_env
-    app = build_from_env()
-except Exception as exc:  # noqa: BLE001
-    if not SERVERLESS:
-        raise                     # Docker / gunicorn: refuse to start, as before
-    traceback.print_exc()
-    if type(exc).__name__ == "MissingKeyError":
-        reason = ("The TRUERATE_API_KEY environment variable is not set. In Vercel, open the "
-                  "project -> Settings -> Environment Variables, add TRUERATE_API_KEY with the "
-                  "Param 2 key (for Production), then redeploy.")
-    else:
-        reason = f"Start-up error: {type(exc).__name__}: {str(exc)[:300]}"
-    app = _startup_error_app(reason)
+def _make_app():
+    try:
+        from app import build_from_env
+        return build_from_env()
+    except Exception as exc:  # noqa: BLE001
+        if not SERVERLESS:
+            raise                 # Docker / gunicorn: refuse to start, as before
+        traceback.print_exc()
+        if type(exc).__name__ == "MissingKeyError":
+            reason = ("The TRUERATE_API_KEY environment variable is not set. In the hosting "
+                      "dashboard, add TRUERATE_API_KEY with the Param 2 key, then redeploy.")
+        else:
+            reason = f"Start-up error: {type(exc).__name__}: {str(exc)[:300]}"
+        return _startup_error_app(reason)
+
+
+# Top-level WSGI application, as hosts and gunicorn expect (wsgi:app).
+app = _make_app()
