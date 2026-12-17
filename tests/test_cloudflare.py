@@ -28,3 +28,10 @@ def test_worker_calls_no_model():
     for bad in ("/v1/embeddings", "/v1/chat", "/completions", "/rerank", "/score", "openai", "env.AI"):
         assert bad not in WORKER, bad
     assert "enableInternet: true" in WORKER
+
+
+def test_render_blueprint_keeps_the_key_out():
+    text = (ROOT / "render.yaml").read_text(encoding="utf-8")
+    assert "runtime: docker" in text and "plan: free" in text and "healthCheckPath: /api/health" in text
+    key_block = text.split("key: TRUERATE_API_KEY", 1)[1].split("- key:", 1)[0]
+    assert "sync: false" in key_block and "value:" not in key_block

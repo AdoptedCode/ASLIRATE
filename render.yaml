@@ -1,0 +1,29 @@
+# AsliRate on Render's free plan: builds the Dockerfile from GitHub, nothing runs on a
+# personal computer. The only secret, TRUERATE_API_KEY, is entered in the Render dashboard.
+services:
+  - type: web
+    name: aslirate
+    runtime: docker
+    plan: free
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /api/health
+    envVars:
+      - key: TRUERATE_API_KEY
+        sync: false            # Render asks for the value; it is never stored in the repo
+      - key: TRUERATE_API_BASE
+        value: https://api-3cf4b59f.bharatgen.com
+      - key: TRUERATE_MODEL
+        value: param2-embedding
+      - key: TRUERATE_AUTH_HEADER
+        value: Authorization
+      - key: TRUERATE_AUTH_SCHEME
+        value: Bearer
+      - key: TRUERATE_INPUT_MODE
+        value: list
+      - key: TRUERATE_RATE_LIMIT
+        value: "30"
+      - key: TRUERATE_BEHIND_PROXY
+        value: "1"
+      - key: GUNICORN_WORKERS     # the free instance is small: one process, four threads
+        value: "1"
