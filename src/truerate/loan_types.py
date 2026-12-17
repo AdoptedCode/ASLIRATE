@@ -29,7 +29,7 @@ from .classify import NearestPhraseIndex
 
 TYPES = ["personal_app", "shopping_emi", "gold_loan", "home_loan"]
 UNCLEAR = "unclear"
-DEFAULT_TYPE_THRESHOLD = 0.45  # starting guess; tune with eval/run_eval.py
+DEFAULT_TYPE_THRESHOLD = 0.45  # starting guess; tune with evaluation/run_eval.py
 DOC_CHARS = 2000
 
 ANCHORS: dict[str, re.Pattern] = {

@@ -34,7 +34,7 @@ log = logging.getLogger(__name__)
 DEFAULT_API_BASE = "https://api-3cf4b59f.bharatgen.com"
 DEFAULT_MODEL = "param2-embedding"
 EMBEDDINGS_PATH = "/v1/embeddings"
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent  # src/truerate/ -> repo root
 
 INPUT_MODES = ("auto", "list", "single")
 

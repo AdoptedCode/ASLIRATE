@@ -1031,6 +1031,9 @@ def render_compare(result: dict, lang: str) -> dict:
 
 
 # ---------------------------------------------------------------- Phase 5: image card
+UI["en"]["error_rate_limited"] = "Too many checks from this address in the last minute. Please wait a minute and try again."
+UI["hi"]["error_rate_limited"] = "इस पते से पिछले एक मिनट में बहुत ज़्यादा जाँचें हुईं। कृपया एक मिनट रुककर फिर कोशिश करें।"
+UI["mr"]["error_rate_limited"] = "या पत्त्यावरून मागील एका मिनिटात खूप तपासण्या झाल्या. कृपया एक मिनिट थांबून पुन्हा प्रयत्न करा."
 UI["en"]["test_pill"] = "Test data, not Param 2"
 UI["hi"]["test_pill"] = "टेस्ट डेटा, Param 2 नहीं"
 UI["mr"]["test_pill"] = "चाचणी डेटा, Param 2 नाही"

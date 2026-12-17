@@ -190,7 +190,7 @@
   // amount or a rate, so the server (Param 2) can pick the one that reads like an offer.
   function findCandidateSections(rootEl, limit) {
     rootEl = rootEl || document.body;
-    limit = limit || 8;
+    limit = limit || 20;
     const out = findOfferSections(rootEl, limit);
     if (out.length >= limit) return out;
     for (const node of textNodes(rootEl)) {

@@ -14,7 +14,7 @@ Shows the real yearly cost of a loan or EMI offer on a web page, **after you ask
    to **your own** ASLIRATE server (`POST /api/check`). The result panel then opens on the page.
 4. **Check this page** (toolbar button): click the AsliRate icon, then **Check this page**.
    The popup first asks the server whether it is running (`GET /api/health`, no page
-   text). The page then sends up to 8 candidate blocks of visible text (loan or EMI
+   text). The page then sends up to 20 candidate blocks of visible text (loan or EMI
    wording first, including shop shorthand such as "₹20,535/m" and "₹20,535 x 3m", then
    other blocks with an amount or a rate) and the product price shown under the page
    title (struck-out MRP prices are skipped) to `POST /api/page`. There, Param 2 Embedding
@@ -60,11 +60,14 @@ The extension never calls a model and never has the API key.
 
 ## Install (developer mode)
 
-1. Start the ASLIRATE server: `python app.py` (needs the API key in `.env`).
+1. Start the AsliRate server with your Param 2 key in `.env`: `docker compose up --build`
+   or `python src/app.py`, from the repository root. It listens on `http://127.0.0.1:5000`.
 2. Chrome → `chrome://extensions` → turn on **Developer mode** → **Load unpacked** →
-   choose this `extension/` folder.
-3. Optional: click the extension icon to change the server address or language.
-4. Open a page with an EMI or loan offer and click **Check** on the prompt.
+   choose this `src/extension/` folder. Pin AsliRate from the puzzle-piece menu.
+3. Open a product or loan page, click the AsliRate icon, then **Check this page**.
+   You can also click **Check** on the prompt, or select text and right-click
+   **Check with AsliRate**.
+4. Optional: **Settings** (in the popup) changes the server address or language.
 
-For a UI preview without the key, run `python tests/run_dev_server.py 5000`
-(results are clearly marked TEST MODE and are not real).
+If the popup says the server is not running, start it and click again. After updating
+the extension, click **Reload** on its card in `chrome://extensions`.

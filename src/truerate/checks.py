@@ -124,20 +124,22 @@ def analyse(offer: OfferInput, classifier, type_detector=None, trap_detector=Non
         sources["tenure_months"] = "text"
 
     emi = offer.emi
+    # EMI candidates, best first: "₹4,167 x 6 months" (fixed rule, whatever topic the
+    # matcher gave the sentence), then sentences Param 2 filed as an EMI amount, those
+    # that say "EMI" / "per month" first. A price line is never the EMI.
     emi_clauses = [r for r in of("emi_amount") if r[2].amounts and not loan_types.PRICE_WORDS.search(r[0])]
     emi_clauses.sort(key=lambda r: 0 if EMI_HINT.search(r[0]) else 1)
+    emi_candidates = []
+    for c in clauses:
+        m = EMI_TIMES.search(extract.normalise(c))
+        if m:
+            emi_candidates.append(float(m.group(1).replace(",", "")))
+    emi_candidates += [r[2].amounts[0] for r in emi_clauses]
     if emi:
         sources["emi"] = "input"
-    elif emi_clauses:
-        emi = emi_clauses[0][2].amounts[0]
+    elif emi_candidates:
+        emi = emi_candidates[0]
         sources["emi"] = "text"
-    else:  # "₹4,167 x 6 months" even if the matcher filed it elsewhere
-        for c in clauses:
-            m = EMI_TIMES.search(extract.normalise(c))
-            if m:
-                emi = float(m.group(1).replace(",", ""))
-                sources["emi"] = "text"
-                break
     payment_model = offer.payment_model
     if used_type == "gold_loan" and not emi:
         payment_model = "bullet"  # gold loans: one payment at the end unless an EMI is given
@@ -155,8 +157,10 @@ def analyse(offer: OfferInput, classifier, type_detector=None, trap_detector=Non
             sources["principal"] = sources["cash_price"]
     # An instalment read from the text can never be as large as the whole loan.
     if sources.get("emi") == "text" and principal and tenure and tenure > 1 and emi >= principal:
-        emi = None
-        sources.pop("emi", None)
+        smaller = [a for a in emi_candidates if a < principal]
+        emi = smaller[0] if smaller else None
+        if emi is None:
+            sources.pop("emi", None)
 
     quoted = offer.quoted_rate_pct
     rate_type = offer.rate_type if offer.rate_type in ("flat", "reducing") else None

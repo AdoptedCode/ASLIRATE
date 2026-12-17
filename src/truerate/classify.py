@@ -5,7 +5,7 @@ user clause: cosine similarity with every phrase, take the MAX per category,
 choose the best category if its score >= threshold, else "unclear".
 
 The threshold is configurable (TRUERATE_CLASSIFY_THRESHOLD) and must be tuned
-from eval/run_eval.py output with the real API. The default below is a starting
+from evaluation/run_eval.py output with the real API. The default below is a starting
 guess, not a measured value.
 """
 
@@ -20,7 +20,7 @@ import numpy as np
 
 from . import phrases as phrase_bank
 
-DEFAULT_THRESHOLD = 0.50  # starting guess; tune with eval/run_eval.py
+DEFAULT_THRESHOLD = 0.50  # starting guess; tune with evaluation/run_eval.py
 UNCLEAR = "unclear"
 
 

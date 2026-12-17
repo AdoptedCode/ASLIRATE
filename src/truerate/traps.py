@@ -41,7 +41,7 @@ from . import phrases as phrase_bank
 from .classify import NearestPhraseIndex
 
 NONE = "_none"
-DEFAULT_TRAP_THRESHOLD = 0.80  # best F1 in the first real-API run of eval/run_eval.py (17 Dec 2026); re-tune
+DEFAULT_TRAP_THRESHOLD = 0.80  # best F1 in the first real-API run of evaluation/run_eval.py (17 Dec 2026); re-tune
 
 TRAPS = ["advance_fee", "zero_interest", "flat_as_yearly", "bundled_insurance",
          "personal_account_payment", "urgency_pressure", "broad_data_access"]

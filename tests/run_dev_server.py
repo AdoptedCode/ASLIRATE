@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src"))
 
 from app import create_app  # noqa: E402
 from tests.stub_embedder import StubEmbedder  # noqa: E402
@@ -40,7 +41,7 @@ def _add_extension_test_routes(app):
 
     @app.get("/_ext/<path:name>")
     def _ext(name):
-        return send_from_directory(ROOT / "extension", name)
+        return send_from_directory(ROOT / "src" / "extension", name)
 
     @app.get("/_exttest/<path:name>")
     def _exttest(name):

@@ -7,7 +7,7 @@ actually write it: romanised Hinglish and Devanagari with English words).
 TODO(native-speaker review): every Hindi, Marathi and mixed phrase below was
 written by the team and must be checked by a native speaker of each language for
 naturalness and for how lenders really word these clauses. Do not tune the
-threshold on these phrases themselves (that would overfit); tune on eval/labelled.csv.
+threshold on these phrases themselves (that would overfit); tune on evaluation/labelled.csv.
 """
 
 CATEGORIES = [

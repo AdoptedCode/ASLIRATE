@@ -1,4 +1,4 @@
-"""Keyword baseline for clause categories (no model). Used only by eval/run_eval.py,
+"""Keyword baseline for clause categories (no model). Used only by evaluation/run_eval.py,
 to show what plain keyword rules get on the same labelled set.
 
 Rules are tried in order; the first match wins; no match -> "unclear".

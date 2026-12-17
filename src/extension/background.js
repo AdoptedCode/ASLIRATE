@@ -53,7 +53,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true; // async response
   }
   if (msg.type === "aslirate-page" && Array.isArray(msg.sections)) {
-    const sections = msg.sections.slice(0, 8).map((s) => String(s).slice(0, 6000));
+    const sections = msg.sections.slice(0, 20).map((s) => String(s).slice(0, 6000));
     const price = String(msg.price || "").slice(0, 100);
     post("/api/page", { sections, price }).then(sendResponse);
     return true;

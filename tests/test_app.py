@@ -14,7 +14,7 @@ from tests.run_dev_server import build
 from tests.stub_embedder import StubEmbedder
 
 ROOT = Path(__file__).resolve().parent.parent
-EXAMPLES = json.loads((ROOT / "data" / "examples.json").read_text(encoding="utf-8"))
+EXAMPLES = json.loads((ROOT / "src" / "data" / "examples.json").read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="module")
@@ -137,9 +137,9 @@ def test_app_refuses_to_start_without_key(monkeypatch, capsys):
 
 
 def test_app_module_has_no_stub_and_one_model_endpoint():
-    src = (ROOT / "app.py").read_text(encoding="utf-8")
+    src = (ROOT / "src" / "app.py").read_text(encoding="utf-8")
     assert "stub" not in src.lower().replace("is_stub", "")
-    for path in list((ROOT / "truerate").glob("*.py")) + [ROOT / "app.py"]:
+    for path in list((ROOT / "src" / "truerate").glob("*.py")) + [ROOT / "src" / "app.py"]:
         code = path.read_text(encoding="utf-8")
         for forbidden in ("/rerank", "/score", "openai", "anthropic", "sentence_transformers", "transformers"):
             assert forbidden not in code, (path, forbidden)
@@ -195,7 +195,7 @@ def test_lender_missing_directory_message(client):
     assert d["result"]["status"] in ("no_directory", "found", "not_found")
 
 
-COMPARE_EXAMPLES = json.loads((ROOT / "data" / "compare_examples.json").read_text(encoding="utf-8"))
+COMPARE_EXAMPLES = json.loads((ROOT / "src" / "data" / "compare_examples.json").read_text(encoding="utf-8"))
 
 
 @pytest.mark.parametrize("ex", COMPARE_EXAMPLES, ids=[e["id"] for e in COMPARE_EXAMPLES])
@@ -258,7 +258,7 @@ def test_page_bad_input(client):
 
 
 def test_home_page_makes_no_unbacked_claims():
-    html = (ROOT / "static" / "home.html").read_text(encoding="utf-8").lower()
+    html = (ROOT / "src" / "static" / "home.html").read_text(encoding="utf-8").lower()
     for bad in ("trusted by", "bank-grade", "visa", "mastercard", "rupay", "best rate", "guaranteed", "log in", "pricing"):
         assert bad not in html, bad
     text = " ".join(v for k, v in messages.UI["en"].items() if k.startswith("home_")).lower()

@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EXT = ROOT / "extension"
+EXT = ROOT / "src" / "extension"
 MANIFEST = json.loads((EXT / "manifest.json").read_text(encoding="utf-8"))
 JS = {p.name: p.read_text(encoding="utf-8") for p in EXT.glob("*.js")}
 

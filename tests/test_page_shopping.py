@@ -85,3 +85,40 @@ def test_page_uses_the_product_price(client):
 def test_health(client):
     d = client.get("/api/health").get_json()
     assert d["ok"] is True and d["embedder"]["is_stub"] is True
+
+
+def test_rate_limit():
+    import app as app_module
+    a = build()
+    app_module.add_rate_limit(a, 2)
+    c = a.test_client()
+    codes = [c.post("/api/check", json={"text": "EMI ₹500 for 6 months"}).status_code for _ in range(3)]
+    assert codes[:2] == [200, 200] and codes[2] == 429
+    assert c.get("/api/health").status_code == 200       # GET routes are not limited
+
+
+def test_wsgi_refuses_without_key(monkeypatch):
+    import app as app_module
+    from truerate.embedder import MissingKeyError
+    from truerate.embedder import EmbedderConfig
+    real = EmbedderConfig.from_env.__func__
+    monkeypatch.setattr(app_module, "load_dotenv_file", lambda *a, **k: None)
+    monkeypatch.setattr(EmbedderConfig, "from_env",
+                        classmethod(lambda cls, *a, **k: real(cls, env={}, read_dotenv=False)))
+    with pytest.raises(MissingKeyError):
+        app_module.build_from_env()
+
+
+def test_emi_times_wins_even_when_filed_as_tenure():
+    # real model (17 Dec 2026): "₹30,880 x 3 months" -> tenure, "Pay ₹92,640" -> EMI amount
+    class Real:
+        threshold = 0.5
+        CATS = {"₹30,880 x 3 months": "tenure", "Pay ₹92,640": "emi_amount"}
+
+        def classify(self, clauses):
+            return [Match(text=c, category=self.CATS.get(c, "other"), score=0.8, best_category="other",
+                          nearest="-", nearest_lang="en", runner_up=None, runner_up_score=None) for c in clauses]
+    text = "Product price: ₹89,100\n₹85,100\nLowest price for you\nOR\n₹30,880 x 3m\nPay ₹92,640"
+    rep = analyse(OfferInput(text=text, loan_type="shopping_emi"), Real())
+    assert rep["inputs"]["emi"] == 30880 and rep["inputs"]["principal"] == 89100
+    assert rep["cost"] is not None

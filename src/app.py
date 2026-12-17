@@ -29,7 +29,8 @@ from truerate.loan_types import TYPES as LOAN_TYPES, LoanTypeDetector
 from truerate.traps import TrapDetector
 from truerate.embedder import Embedder, EmbeddingError, MissingKeyError, load_dotenv_file
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent          # src/
+REPO_ROOT = ROOT.parent                          # .env lives here
 STATIC = ROOT / "static"
 EXAMPLES = ROOT / "data" / "examples.json"
 COMPARE_EXAMPLES = ROOT / "data" / "compare_examples.json"
@@ -227,23 +228,61 @@ def create_app(embedder, threshold: float | None = None, type_threshold: float |
     return app
 
 
-def main() -> int:
+def add_rate_limit(app: Flask, per_minute: int) -> None:
+    """Optional per-IP limit on the /api/ POST routes (TRUERATE_RATE_LIMIT, requests per
+    minute; 0 = off). For a public server, so strangers cannot use up the API key."""
+    if per_minute <= 0:
+        return
+    import threading
+    import time
+    hits: dict[str, list[float]] = {}
+    lock = threading.Lock()
+
+    @app.before_request
+    def _limit():
+        if request.method != "POST" or not request.path.startswith("/api/"):
+            return None
+        ip = (request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+              if os.environ.get("TRUERATE_BEHIND_PROXY") == "1" else "") or (request.remote_addr or "?")
+        now = time.monotonic()
+        with lock:
+            recent = [t for t in hits.get(ip, []) if now - t < 60]
+            if len(recent) >= per_minute:
+                hits[ip] = recent
+                return jsonify({"error": "rate_limited", "message": {
+                    l: messages.UI[l]["error_rate_limited"] for l in messages.LANGS}}), 429
+            recent.append(now)
+            hits[ip] = recent
+            if len(hits) > 10000:
+                hits.clear()
+        return None
+
+
+def build_from_env() -> Flask:
+    """The real app: Param 2 Embedding from .env / environment. Raises MissingKeyError
+    without a key (the app never starts without one, and never uses another model)."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    load_dotenv_file(ROOT / ".env")
-    try:
-        embedder = Embedder.from_env()
-    except MissingKeyError as exc:
-        print(f"ERROR: {exc}\nThe app will not start without the Param 2 Embedding API key.", file=sys.stderr)
-        return 1
+    load_dotenv_file(REPO_ROOT / ".env")
+    embedder = Embedder.from_env()
     app = create_app(embedder)
-    print("Embedding the example phrases with Param 2 (cached after the first run)...")
+    add_rate_limit(app, int(os.environ.get("TRUERATE_RATE_LIMIT", "0") or 0))
+    print("Embedding the example phrases with Param 2 (cached after the first run)...", flush=True)
     try:
         for key in ("CLASSIFIER", "TYPE_DETECTOR", "TRAP_DETECTOR"):
             app.config[key].index  # embeds phrases / descriptions / patterns once (disk-cached)
-        print("Phrase, loan-type and pattern vectors ready.")
+        print("Phrase, loan-type and pattern vectors ready.", flush=True)
     except EmbeddingError as exc:
         print(f"WARNING: could not reach the embedding API yet ({exc}). "
               "Requests will show an error until it is reachable.", file=sys.stderr)
+    return app
+
+
+def main() -> int:
+    try:
+        app = build_from_env()
+    except MissingKeyError as exc:
+        print(f"ERROR: {exc}\nThe app will not start without the Param 2 Embedding API key.", file=sys.stderr)
+        return 1
     host = os.environ.get("TRUERATE_HOST", "127.0.0.1")
     port = int(os.environ.get("TRUERATE_PORT", "5000"))
     app.run(host=host, port=port, debug=False)

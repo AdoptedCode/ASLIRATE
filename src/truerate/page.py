@@ -19,7 +19,7 @@ from typing import Optional, Sequence
 from . import extract
 from .loan_types import PRICE_WORDS
 
-MAX_SECTIONS = 8
+MAX_SECTIONS = 20  # Param 2 calls are unlimited: let it see more of the page
 MAX_SECTION_CHARS = 6000
 MAX_CLAUSES_PER_SECTION = 60
 NOT_LOAN = ("other", "unclear")

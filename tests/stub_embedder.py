@@ -6,7 +6,7 @@ spellings get similar vectors. It knows nothing about meaning or translation
 
 Used only by unit tests and by tests/run_dev_server.py so the UI can be seen
 before the API key exists. app.py and everything under truerate/ must never
-import it, and eval/run_eval.py refuses to run with it (is_stub = True).
+import it, and evaluation/run_eval.py refuses to run with it (is_stub = True).
 """
 
 from __future__ import annotations

@@ -267,7 +267,7 @@
     if (D.looksSensitive(document, location)) { sendResponse({ blocked: true }); return; }
     dismissed = true;
     stop();
-    runPageCheck(() => D.findCandidateSections(document.body, 8));
+    runPageCheck(() => D.findCandidateSections(document.body, 20));
     sendResponse({ started: true });
   });
 
