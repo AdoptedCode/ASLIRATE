@@ -1,0 +1,31 @@
+"""Dev server with the TEST-ONLY stub embedder, so the UI can be seen before the
+API key exists.
+
+    python tests/run_dev_server.py      -> http://127.0.0.1:5001
+
+Every response is marked is_stub = true and the page shows a red
+"TEST MODE - results are NOT real" banner. Never use this for demos of results.
+"""
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from app import create_app  # noqa: E402
+from tests.stub_embedder import StubEmbedder  # noqa: E402
+
+# The stub's n-gram scores are on a different scale from Param 2; this threshold
+# applies to the stub only and says nothing about the real threshold.
+STUB_THRESHOLD = 0.30
+
+
+def build():
+    return create_app(StubEmbedder(), threshold=STUB_THRESHOLD)
+
+
+if __name__ == "__main__":
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else 5001
+    print("*** STUB EMBEDDER - TEST MODE - RESULTS ARE NOT REAL ***")
+    build().run(host="127.0.0.1", port=port, debug=False)
