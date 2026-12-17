@@ -131,3 +131,9 @@ def test_penalty_flag_needs_a_penalty_word():
     rep = analyse(OfferInput(text="Late payment charges apply.", principal=50000, tenure_months=6, emi=9000),
                   FileAs("late_payment_penal"))
     assert "penal_no_amount" in [f["code"] for f in rep["flags"]]
+
+
+def test_health_probe(client):
+    d = client.get("/api/health?probe=1").get_json()
+    assert d["probe"] == "ok"                       # the stub embedder always answers
+    assert "probe" not in client.get("/api/health").get_json()
