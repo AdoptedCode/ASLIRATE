@@ -284,12 +284,28 @@ native-speaker review.
 
 ## Deploying publicly
 
-1. Run the container on any host with Docker (Render, Railway, Fly.io, or a small VM in
-   an Indian region), with the key as a **secret environment variable**.
-2. Publish port 5000 behind HTTPS. Set `TRUERATE_RATE_LIMIT` (for example 30) and
-   `TRUERATE_BEHIND_PROXY=1`.
-3. In the extension, set the server address to your HTTPS domain under **Settings**.
-   Chrome asks for permission to reach it.
+The repo is ready for **[Railway](https://railway.com)**: it builds the `Dockerfile`, and
+`railway.json` sets the health check (`/api/health`).
+
+1. Sign in to Railway with GitHub, then **New Project → Deploy from GitHub repo →**
+   `AdoptedCode/ASLIRATE`.
+2. Open the service's **Variables** tab, choose **Raw Editor**, and paste the contents of
+   your `.env`, which includes `TRUERATE_API_KEY`. The key stays a secret variable on
+   Railway and never goes in the repo.
+3. Under **Settings → Networking**, click **Generate Domain**. You get
+   `https://<name>.up.railway.app`.
+4. In the Chrome extension's **Settings**, set the server address to that domain. Chrome
+   asks for permission to reach it.
+
+The image is set up for a public server:
+- at most 30 checks a minute per visitor (`TRUERATE_RATE_LIMIT`);
+- the visitor's address is taken from the proxy header (`TRUERATE_BEHIND_PROXY=1`);
+- it runs as a non-root user with gunicorn;
+- it refuses to start without a key.
+
+The vector cache is rebuilt after each deploy, which takes about a minute of Param 2
+calls. Any Docker host works the same way, for example Render, Fly.io, or a small VM
+with `docker compose up -d` behind HTTPS.
 
 ## Project layout
 
@@ -299,6 +315,7 @@ README.md            this file
 requirements.txt     Python dependencies
 Dockerfile           production image (gunicorn)
 docker-compose.yml   one-command local run
+railway.json         Railway deploy settings (Dockerfile build, health check)
 src/
   app.py             Flask app: pages and /api/check, /api/page, /api/compare, /api/lender, /api/health
   wsgi.py            entry point for gunicorn

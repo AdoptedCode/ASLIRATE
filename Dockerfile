@@ -14,9 +14,11 @@ COPY src/ src/
 RUN mkdir -p /app/cache && useradd --create-home aslirate && chown -R aslirate /app
 USER aslirate
 
+# Public hosts (Railway, Render, Fly.io) set PORT; locally it is 5000.
+# On a public server: at most 30 checks a minute per visitor, real visitor IP from the proxy.
+ENV PORT=5000 TRUERATE_RATE_LIMIT=30 TRUERATE_BEHIND_PROXY=1
 EXPOSE 5000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=60s \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/api/health', timeout=4)"
+HEALTHCHECK --interval=30s --timeout=5s --start-period=90s \
+  CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/api/health' % os.environ.get('PORT', '5000'), timeout=4)"
 
-CMD ["gunicorn", "--chdir", "src", "--bind", "0.0.0.0:5000", "--workers", "2", "--threads", "4", \
-     "--timeout", "120", "--access-logfile", "-", "wsgi:app"]
+CMD gunicorn --chdir src --bind 0.0.0.0:${PORT} --workers 2 --threads 4 --timeout 120 --access-logfile - wsgi:app

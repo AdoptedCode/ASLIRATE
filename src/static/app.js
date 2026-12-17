@@ -242,6 +242,7 @@
       if (!res.ok) { showError(data.message); $("#compare-result").hidden = true; state.lastCompare = null; return; }
       state.lastCompare = data;
       renderCompare(data, true);
+      $("#compare-result").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" });
     } catch (e) {
       showError(null);
     } finally {

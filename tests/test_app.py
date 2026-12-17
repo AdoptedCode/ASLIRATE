@@ -141,7 +141,7 @@ def test_app_module_has_no_stub_and_one_model_endpoint():
     assert "stub" not in src.lower().replace("is_stub", "")
     for path in list((ROOT / "src" / "truerate").glob("*.py")) + [ROOT / "src" / "app.py"]:
         code = path.read_text(encoding="utf-8")
-        for forbidden in ("/rerank", "/score", "openai", "anthropic", "sentence_transformers", "transformers"):
+        for forbidden in ("/rerank", "/score", "openai", "/v1/chat", "/v1/messages", "/completions", "sentence_transformers", "transformers"):
             assert forbidden not in code, (path, forbidden)
 
 
