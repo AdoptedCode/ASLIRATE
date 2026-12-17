@@ -21,6 +21,8 @@ from truerate import messages
 from truerate.calc import GST_DEFAULT_PCT
 from truerate.checks import OfferInput, analyse
 from truerate.classify import ClauseClassifier
+from truerate.compare import compare
+from truerate.lender import DEFAULT_CSV, LenderChecker
 from truerate.loan_types import TYPES as LOAN_TYPES, LoanTypeDetector
 from truerate.traps import TrapDetector
 from truerate.embedder import Embedder, EmbeddingError, MissingKeyError, load_dotenv_file
@@ -28,6 +30,8 @@ from truerate.embedder import Embedder, EmbeddingError, MissingKeyError, load_do
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
 EXAMPLES = ROOT / "data" / "examples.json"
+COMPARE_EXAMPLES = ROOT / "data" / "compare_examples.json"
+MAX_NAME_CHARS = 120
 
 log = logging.getLogger("aslirate")
 
@@ -82,8 +86,12 @@ def embedder_info(embedder) -> dict:
     return {"model": getattr(embedder, "model", "?"), "is_stub": bool(getattr(embedder, "is_stub", False))}
 
 
+def _load_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+
+
 def create_app(embedder, threshold: float | None = None, type_threshold: float | None = None,
-               trap_threshold: float | None = None) -> Flask:
+               trap_threshold: float | None = None, lender_csv: Path = DEFAULT_CSV) -> Flask:
     app = Flask(__name__, static_folder=str(STATIC), static_url_path="/static")
     app.json.ensure_ascii = False
     classifier = ClauseClassifier(embedder, threshold)
@@ -93,6 +101,7 @@ def create_app(embedder, threshold: float | None = None, type_threshold: float |
     app.config["CLASSIFIER"] = classifier
     app.config["TYPE_DETECTOR"] = type_detector
     app.config["TRAP_DETECTOR"] = trap_detector
+    lender_checker = LenderChecker(lender_csv)  # string matching only, no model
 
     def api_error(code: str, status: int, ui_key: str):
         return jsonify({"error": code, "message": {l: messages.UI[l][ui_key] for l in messages.LANGS},
@@ -104,8 +113,15 @@ def create_app(embedder, threshold: float | None = None, type_threshold: float |
 
     @app.get("/api/ui")
     def ui():
-        examples = json.loads(EXAMPLES.read_text(encoding="utf-8")) if EXAMPLES.exists() else []
-        return jsonify({"ui": messages.UI, "examples": examples, "embedder": embedder_info(embedder)})
+        return jsonify({"ui": messages.UI, "examples": _load_json(EXAMPLES),
+                        "compare_examples": _load_json(COMPARE_EXAMPLES),
+                        "embedder": embedder_info(embedder)})
+
+    def lender_result(data):
+        name = data.get("lender_name") or ""
+        if not isinstance(name, str):
+            raise BadInput("lender_name")
+        return lender_checker.check(name[:MAX_NAME_CHARS]) if name.strip() else None
 
     @app.post("/api/check")
     def check():
@@ -114,6 +130,7 @@ def create_app(embedder, threshold: float | None = None, type_threshold: float |
             return api_error("bad_input", 400, "error_input")
         try:
             offer = parse_offer(data)
+            lender = lender_result(data)
         except BadInput:
             return api_error("bad_input", 400, "error_input")
         if not offer.text.strip() and not (offer.principal and offer.tenure_months):
@@ -123,7 +140,40 @@ def create_app(embedder, threshold: float | None = None, type_threshold: float |
         except EmbeddingError as exc:
             log.error("Embedding API error: %s", exc)  # never logs the offer text
             return api_error("embedding_unavailable", 503, "error_api")
-        return jsonify({"report": report, "text": messages.render_all(report),
+        report["lender"] = lender
+        text = messages.render_all(report)
+        for lang in messages.LANGS:
+            text[lang]["lender"] = messages.render_lender(lender, lang)
+        return jsonify({"report": report, "text": text, "embedder": embedder_info(embedder)})
+
+    @app.get("/api/lender")
+    def lender_only():
+        try:
+            result = lender_result({"lender_name": request.args.get("name", "")})
+        except BadInput:
+            return api_error("bad_input", 400, "error_input")
+        return jsonify({"result": result,
+                        "text": {l: messages.render_lender(result, l) for l in messages.LANGS}})
+
+    @app.post("/api/compare")
+    def compare_offers():
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict) or not isinstance(data.get("a"), dict) or not isinstance(data.get("b"), dict):
+            return api_error("bad_input", 400, "error_input")
+        try:
+            a, b = parse_offer(data["a"]), parse_offer(data["b"])
+        except BadInput:
+            return api_error("bad_input", 400, "error_input")
+        for o in (a, b):
+            if not o.text.strip() and not (o.principal and o.tenure_months):
+                return api_error("empty", 400, "error_empty")
+        try:
+            result = compare(a, b, classifier, type_detector, trap_detector)
+        except EmbeddingError as exc:
+            log.error("Embedding API error: %s", exc)
+            return api_error("embedding_unavailable", 503, "error_api")
+        return jsonify({"result": result,
+                        "text": {l: messages.render_compare(result, l) for l in messages.LANGS},
                         "embedder": embedder_info(embedder)})
 
     return app

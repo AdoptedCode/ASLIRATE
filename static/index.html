@@ -25,6 +25,12 @@
 </header>
 
 <main>
+  <nav class="modes" aria-label="Mode">
+    <button type="button" data-mode="check" data-i18n="mode_check"></button>
+    <button type="button" data-mode="compare" data-i18n="mode_compare"></button>
+  </nav>
+
+  <div id="check-mode">
   <section class="card form-card">
     <div class="examples">
       <span data-i18n="examples_label"></span>
@@ -36,6 +42,8 @@
         <span data-i18n="offer_label"></span>
         <textarea id="text" rows="7" data-i18n-placeholder="offer_placeholder"></textarea>
       </label>
+      <label class="field lender-field"><span data-i18n="lender_label"></span>
+        <input id="lender_name" autocomplete="off" maxlength="120"></label>
 
       <div class="grid">
         <label class="field"><span data-i18n="loan_type_label"></span>
@@ -98,6 +106,15 @@
       <ul id="traps" class="flags"></ul>
     </div>
 
+    <div class="card" id="lender-card" hidden>
+      <h3 data-i18n="lender_title"></h3>
+      <p id="lender-line" class="lender-line"></p>
+      <p id="lender-closest-label" class="muted"></p>
+      <ul id="lender-closest" class="plain"></ul>
+      <p id="lender-note" class="muted"></p>
+      <div class="ask"><b data-i18n="ask_label"></b>: <span id="lender-ask"></span></div>
+    </div>
+
     <div class="card">
       <h3 data-i18n="fees_title"></h3>
       <div class="table-wrap"><table id="fees-table">
@@ -149,6 +166,55 @@
       </table></div>
     </details>
   </section>
+
+  </div>
+
+  <div id="compare-mode" hidden>
+    <section class="card form-card">
+      <div class="examples">
+        <span data-i18n="examples_label"></span>
+        <div id="compare-example-buttons" class="chips"></div>
+      </div>
+      <form id="compare-form" novalidate>
+        <div class="two-col">
+          <fieldset data-side="a">
+            <legend data-i18n="offer_a"></legend>
+          </fieldset>
+          <fieldset data-side="b">
+            <legend data-i18n="offer_b"></legend>
+          </fieldset>
+        </div>
+        <button type="submit" id="compare-btn" class="primary" data-i18n="compare_button"></button>
+      </form>
+    </section>
+
+    <section id="compare-result" hidden aria-live="polite">
+      <div class="card verdict" id="cmp-verdict">
+        <div class="verdict-top"><span class="based" data-i18n="based_on_text"></span></div>
+        <h2 id="cmp-summary"></h2>
+        <p id="cmp-terms" class="muted"></p>
+        <div class="table-wrap"><table id="cmp-table">
+          <thead><tr><th></th><th id="cmp-h-a"></th><th id="cmp-h-b"></th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+      <div class="card two-col">
+        <div><h4 id="cmp-only-a-label"></h4><ul id="cmp-only-a" class="plain"></ul></div>
+        <div><h4 id="cmp-only-b-label"></h4><ul id="cmp-only-b" class="plain"></ul></div>
+      </div>
+      <div class="card two-col">
+        <div><h4 data-i18n="offer_a"></h4><ul id="cmp-flags-a" class="flags"></ul></div>
+        <div><h4 data-i18n="offer_b"></h4><ul id="cmp-flags-b" class="flags"></ul></div>
+      </div>
+      <details class="card">
+        <summary data-i18n="cmp_aligned_title"></summary>
+        <div class="table-wrap"><table id="cmp-aligned">
+          <thead><tr><th data-i18n="cmp_topic"></th><th data-i18n="offer_a"></th><th data-i18n="offer_b"></th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </details>
+    </section>
+  </div>
 
   <footer>
     <p data-i18n="disclaimer"></p>
