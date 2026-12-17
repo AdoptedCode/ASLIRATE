@@ -276,6 +276,71 @@
       el("td", null, rupee(s.interest)), el("td", null, rupee(s.instalment)))));
   }
 
+  // Shareable verdict card as a PNG, drawn from the same pre-written text as "Copy verdict".
+  function wrapLines(ctx, text, width) {
+    const out = [];
+    for (const para of String(text).split("\n")) {
+      let line = "";
+      for (const word of para.split(" ")) {
+        const test = line ? line + " " + word : word;
+        if (ctx.measureText(test).width > width && line) { out.push(line); line = word; } else line = test;
+      }
+      out.push(line);
+    }
+    return out;
+  }
+
+  function saveImage() {
+    if (!state.last) return;
+    const r = state.last.text[state.lang];
+    const W = 1080, PAD = 64, FONT = '"Nirmala UI", "Noto Sans Devanagari", "Segoe UI", system-ui, sans-serif';
+    const colours = { red: "#b42318", amber: "#9a5b00", green: "#1d6b3a" };
+    const c = document.createElement("canvas");
+    const ctx = c.getContext("2d");
+    const blocks = [];
+    const add = (text, size, weight, colour, gap) => blocks.push({ text, size, weight, colour, gap });
+    add("ASLIRATE", 30, 800, "#0f5c4d", 18);
+    add(r.verdict_label + " · " + r.based_on_text, 30, 700, colours[r.verdict] || "#17202a", 18);
+    add(r.headline, 46, 800, "#17202a", 18);
+    add(r.loan_type.line, 26, 400, "#5b6672", 26);
+    const body = r.share_text.split("\n").slice(3, -1).join("\n");
+    if (body) add(body, 28, 400, "#17202a", 26);
+    add(r.disclaimer, 22, 400, "#5b6672", 0);
+    // measure
+    let h = PAD;
+    for (const b of blocks) {
+      ctx.font = `${b.weight} ${b.size}px ${FONT}`;
+      b.lines = wrapLines(ctx, b.text, W - 2 * PAD);
+      h += b.lines.length * b.size * 1.35 + b.gap;
+    }
+    const stub = state.embedder && state.embedder.is_stub;
+    c.width = W;
+    c.height = Math.ceil(h + PAD + (stub ? 70 : 0));
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = colours[r.verdict] || "#0f5c4d"; ctx.fillRect(0, 0, 16, c.height);
+    let y = PAD;
+    if (stub) {
+      ctx.fillStyle = "#b42318"; ctx.fillRect(PAD, y - 10, W - 2 * PAD, 56);
+      ctx.fillStyle = "#fff"; ctx.font = `800 28px ${FONT}`; ctx.textBaseline = "top";
+      ctx.fillText(t("image_test_mode"), PAD + 16, y + 2);
+      y += 70;
+    }
+    ctx.textBaseline = "top";
+    for (const b of blocks) {
+      ctx.font = `${b.weight} ${b.size}px ${FONT}`;
+      ctx.fillStyle = b.colour;
+      for (const line of b.lines) { ctx.fillText(line, PAD, y); y += b.size * 1.35; }
+      y += b.gap;
+    }
+    c.toBlob((blob) => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "aslirate-verdict.png";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }, "image/png");
+  }
+
   async function copyCard() {
     if (!state.last) return;
     const text = state.last.text[state.lang].share_text;
@@ -308,6 +373,7 @@
     document.querySelectorAll(".modes button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
     setMode("check");
     $("#copy-btn").addEventListener("click", copyCard);
+    $("#image-btn").addEventListener("click", saveImage);
   }
 
   init();

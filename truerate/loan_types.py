@@ -5,6 +5,13 @@ Short descriptions per type per language are embedded once (cached). The offer
 text and each clause are compared with them; the best type wins if its score is
 >= TRUERATE_TYPE_THRESHOLD, else the type is "unclear" and the user chooses.
 
+Gate (deterministic): gold, home and shopping loans change the repayment model
+and the checks, so they are eligible only if the text contains their anchor
+words (gold/सोना/तारण..., home loan/घर/गृह/property..., price/No Cost EMI/
+credit card/कीमत...). Personal/app loans are always eligible. With the real
+model, generic clauses such as "loan amount ₹1,00,000" score about the same
+against every type, so the similarity alone is not enough to pick these types.
+
 TODO(native-speaker review): Hindi, Marathi and mixed descriptions.
 """
 
@@ -24,6 +31,25 @@ TYPES = ["personal_app", "shopping_emi", "gold_loan", "home_loan"]
 UNCLEAR = "unclear"
 DEFAULT_TYPE_THRESHOLD = 0.45  # starting guess; tune with eval/run_eval.py
 DOC_CHARS = 2000
+
+ANCHORS: dict[str, re.Pattern] = {
+    "gold_loan": re.compile(
+        r"\bgold\b|jewel|ornament|carat|\bkt\b|pledg|girvi|\bsona\b|"
+        r"सोन|स्वर्ण|गोल्ड|गिरवी|तारण|गहन|दागिन|आभूषण|कैरेट|कॅरेट", re.I),
+    "home_loan": re.compile(
+        r"home\s*loan|housing|\bhouse\b|\bhome\b|property|residential|apartment|\bplot\b|"
+        r"construction|\bghar\b|होम\s*लोन|गृह|घर|मकान|प्रॉपर्टी|मालमत्ता|सदनिका|फ्लॅट\s*खरेद", re.I),
+    "shopping_emi": re.compile(
+        r"no[\s-]*cost|zero[\s-]*cost|credit\s*card|emi\s*card|\bprice\b|\bmrp\b|product|"
+        r"\bbuy\b|purchase|\bphone\b|laptop|\btv\b|television|fridge|refrigerator|washing\s*machine|"
+        r"down\s*payment|नो\s*कॉस्ट|क्रेडिट\s*कार्ड|कीमत|किंमत|मूल्य|खरीद|खरेद|फोन|फ़ोन|लैपटॉप|लॅपटॉप|"
+        r"फ्रिज|फ्रीज|वॉशिंग|टीवी|टीव्ही", re.I),
+}
+
+
+def eligible_types(text: str) -> list[str]:
+    """personal_app always; other types only with their anchor words in the text."""
+    return ["personal_app"] + [t for t in TYPES[1:] if ANCHORS[t].search(text or "")]
 
 DESCRIPTIONS: dict[str, dict[str, list[str]]] = {
     "personal_app": {
@@ -120,9 +146,10 @@ class LoanTypeDetector:
         scores = {}
         for lab, idx in self.index._label_idx.items():
             scores[lab] = round(float(np.max(sims[:, idx])), 4)
-        best = max(scores, key=scores.get)
+        eligible = eligible_types(" ".join([text, *clauses]))
+        best = max(eligible, key=lambda t: scores[t])
         return {"type": best if scores[best] >= self.threshold else UNCLEAR,
-                "best": best, "score": scores[best], "scores": scores}
+                "best": best, "score": scores[best], "scores": scores, "eligible": eligible}
 
 
 # ------------------------------------------------------------- type rules (no AI)

@@ -1028,3 +1028,9 @@ def render_compare(result: dict, lang: str) -> dict:
         "a": a, "b": b,
         "based_on_text": u["based_on_text"],
     }
+
+
+# ---------------------------------------------------------------- Phase 5: image card
+UI["en"].update({"save_image": "Save as image", "image_test_mode": "TEST MODE — NOT REAL RESULTS"})
+UI["hi"].update({"save_image": "तस्वीर के रूप में सहेजें", "image_test_mode": "टेस्ट मोड — असली नतीजे नहीं"})
+UI["mr"].update({"save_image": "चित्र म्हणून जतन करा", "image_test_mode": "टेस्ट मोड — खरे निकाल नाहीत"})

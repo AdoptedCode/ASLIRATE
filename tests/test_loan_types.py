@@ -170,3 +170,24 @@ def test_home_prepayment_rule_is_only_check_this():
     assert "TODO(confirm" in src
     title = messages.FLAGS["en"]["home_prepayment_check"][0]
     assert title.lower().startswith("check this")
+
+
+# ------------------------------------------------------------------ anchor gate
+@pytest.mark.parametrize("text,expected", [
+    ("Loan amount ₹1,00,000. Interest 2% per month. Tenure 12 months.", ["personal_app"]),
+    ("ऋण राशि ₹1,00,000। ब्याज दर 14% वार्षिक।", ["personal_app"]),
+    ("Interest rate: only 1.5% per month flat.", ["personal_app"]),
+    ("सोने के गहने गिरवी रखकर लोन", ["personal_app", "gold_loan"]),
+    ("तुमच्या नवीन घरासाठी गृहकर्ज", ["personal_app", "home_loan"]),
+    ("Phone price ₹24,999 on No Cost EMI", ["personal_app", "shopping_emi"]),
+])
+def test_eligible_types(text, expected):
+    assert L.eligible_types(text) == expected
+
+
+def test_detect_never_picks_gated_type_without_anchor():
+    from tests.stub_embedder import StubEmbedder
+    det = L.LoanTypeDetector(StubEmbedder(), threshold=0.0)
+    # wording close to a gold description, but no gold words
+    d = det.detect("Pay 1% per month interest and the full amount at the end of 12 months.")
+    assert d["type"] == "personal_app" and d["eligible"] == ["personal_app"]

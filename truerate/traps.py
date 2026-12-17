@@ -9,7 +9,9 @@ TRUERATE_TRAP_THRESHOLD. Two patterns are also confirmed from the numbers
 Wording shown to users: "Resembles a known pattern: ...". Never "scam" or "fraud".
 
 Source of each pattern (public advisories; TODO: confirm exact references and
-dates before quoting them in the README):
+dates before quoting them). Note: the 2 Sep 2022 Guidelines on Digital Lending were
+replaced by the Reserve Bank of India (Digital Lending) Directions, 2025 (8 May 2025);
+the provisions cited below are carried over there.
 - advance_fee: RBI press release "RBI cautions against unauthorised Digital
   Lending Platforms/Mobile Apps" (23 Dec 2020); RBI "BE(A)WARE" booklet on
   frauds (2022), advance-fee loan frauds.
@@ -39,7 +41,7 @@ from . import phrases as phrase_bank
 from .classify import NearestPhraseIndex
 
 NONE = "_none"
-DEFAULT_TRAP_THRESHOLD = 0.60  # starting guess; tune with eval/run_eval.py
+DEFAULT_TRAP_THRESHOLD = 0.80  # best F1 in the first real-API run of eval/run_eval.py (17 Dec 2026); re-tune
 
 TRAPS = ["advance_fee", "zero_interest", "flat_as_yearly", "bundled_insurance",
          "personal_account_payment", "urgency_pressure", "broad_data_access"]

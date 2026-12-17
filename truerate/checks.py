@@ -10,6 +10,8 @@ proof it is missing from the real loan documents.
 
 from __future__ import annotations
 
+import re
+
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -20,6 +22,10 @@ FEE_CATEGORIES = ("processing_fee", "documentation_charge", "insurance_addon")
 THIRD_PARTY_FEES = ("insurance_addon",)
 CONTINGENT_CATEGORIES = ("late_payment_penal", "prepayment_foreclosure")
 RATE_CATEGORIES = ("flat_rate_quote", "reducing_rate_quote")
+# Deterministic fallback for the quoted rate, used when no clause was filed as a rate:
+# an interest word plus a percent, in a clause that is not about fees or penalties.
+INTEREST_WORDS = re.compile(r"interest|\broi\b|rate\s+of\s+interest|byaa?j|vyaj|ब्याज|व्याज", re.I)
+PENAL_WORDS = re.compile(r"late|overdue|penal|delay|default|bounce|दंड|विलंब|देरी|उशीर|चूक|थकीत|बाउंस|बाउन्स", re.I)
 
 # (item key, categories that satisfy it). None = deterministic check.
 REQUIRED_ITEMS: list[tuple[str, Optional[tuple[str, ...]]]] = [
@@ -139,6 +145,10 @@ def analyse(offer: OfferInput, classifier, type_detector=None, trap_detector=Non
     if not rate_rows:  # rate words + a percent in a clause the matcher did not file as a fee/APR/penal
         rate_rows = [r for r in rows if r[2].rate_type and r[2].percents
                      and r[1].category not in FEE_CATEGORIES + CONTINGENT_CATEGORIES + ("apr_stated",)]
+    if not rate_rows:  # last resort: interest word + percent, no fee or penalty words
+        rate_rows = [r for r in rows if r[2].percents and INTEREST_WORDS.search(r[0])
+                     and not r[2].fee_words and not PENAL_WORDS.search(r[0])
+                     and r[1].category != "apr_stated"]
     monthly = None
     if rate_rows:
         rate_clause = rate_rows[0]
