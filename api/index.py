@@ -8,9 +8,14 @@ Serverless differences, set here:
 - no warm-up at start, and the example phrases' vectors come from a file shipped with
   the app (src/data/phrase_vectors.npz), so a cold start stays well inside the time limit;
 - behind Vercel's proxy, the visitor address comes from X-Forwarded-For.
+
+If the app cannot start (for example the key is not set), every request gets a short
+page that says why, instead of Vercel's generic "function failed" page. The full error
+goes to the Vercel function logs. No secret is ever shown.
 """
 import os
 import sys
+import traceback
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,6 +30,27 @@ os.environ.setdefault("TRUERATE_INPUT_MODE", "list")
 os.environ.setdefault("TRUERATE_RATE_LIMIT", "30")
 os.environ.setdefault("TRUERATE_BEHIND_PROXY", "1")
 
-from app import build_from_env  # noqa: E402
 
-app = build_from_env()
+def _startup_error_app(reason: str):
+    body = ("AsliRate could not start on this server.\n\n" + reason +
+            "\n\nThe full error is in the Vercel function logs.\n").encode("utf-8")
+
+    def app(environ, start_response):
+        start_response("503 Service Unavailable", [("Content-Type", "text/plain; charset=utf-8"),
+                                                   ("Content-Length", str(len(body)))])
+        return [body]
+    return app
+
+
+try:
+    from app import build_from_env  # noqa: E402
+    app = build_from_env()
+except Exception as exc:  # noqa: BLE001 - show why, never crash with a blank 500
+    traceback.print_exc()
+    if type(exc).__name__ == "MissingKeyError":
+        reason = ("The TRUERATE_API_KEY environment variable is not set. In Vercel, open the "
+                  "project -> Settings -> Environment Variables, add TRUERATE_API_KEY with the "
+                  "Param 2 key (for Production), then redeploy.")
+    else:
+        reason = f"Start-up error: {type(exc).__name__}: {str(exc)[:300]}"
+    app = _startup_error_app(reason)
