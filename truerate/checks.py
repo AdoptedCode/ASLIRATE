@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Optional
 
-from . import extract
+from . import extract, loan_types, traps
 from .calc import CalcError, Fee, GST_DEFAULT_PCT, compute_cost, cost_schedule, emi_flat, emi_reducing
 
 FEE_CATEGORIES = ("processing_fee", "documentation_charge", "insurance_addon")
@@ -54,14 +54,16 @@ class OfferInput:
     rate_type: Optional[str] = None      # "flat" | "reducing" | None (unknown)
     gst_pct: float = GST_DEFAULT_PCT
     payment_model: str = "emi"           # "emi" | "bullet"
-    extra_fees: list = field(default_factory=list)  # list[Fee], e.g. from loan_types
+    extra_fees: list = field(default_factory=list)  # list[Fee]
+    loan_type: Optional[str] = None      # one of loan_types.TYPES, or None to detect
+    cash_price: Optional[float] = None   # shopping EMI: price if paid in full
 
 
 def _flag(code, severity, **params):
     return {"code": code, "severity": severity, "params": params}
 
 
-def analyse(offer: OfferInput, classifier) -> dict:
+def analyse(offer: OfferInput, classifier, type_detector=None, trap_detector=None) -> dict:
     text = (offer.text or "")[:MAX_TEXT_CHARS]
     clauses = extract.split_clauses(text)[:MAX_CLAUSES]
     matches = classifier.classify(clauses) if clauses else []
@@ -72,7 +74,19 @@ def analyse(offer: OfferInput, classifier) -> dict:
         return [(c, m, f) for c, m, f in rows if m.category in cats]
 
     sources = {}
-    notes = []
+
+    # ---------------------------------------------------------------- loan type
+    detection = None
+    if offer.loan_type in loan_types.TYPES:
+        used_type, type_source = offer.loan_type, "user"
+    elif type_detector is not None and text.strip():
+        detection = type_detector.detect(text, clauses)
+        if detection["type"] == loan_types.UNCLEAR:
+            used_type, type_source = "personal_app", "unclear"
+        else:
+            used_type, type_source = detection["type"], "detected"
+    else:
+        used_type, type_source = "personal_app", "default"
 
     # ---------------------------------------------------------------- inputs
     principal = offer.principal
@@ -99,9 +113,24 @@ def analyse(offer: OfferInput, classifier) -> dict:
     emi_clauses = [r for r in of("emi_amount") if r[2].amounts]
     if emi:
         sources["emi"] = "input"
-    elif emi_clauses and offer.payment_model == "emi":
+    elif emi_clauses:
         emi = emi_clauses[0][2].amounts[0]
         sources["emi"] = "text"
+    payment_model = offer.payment_model
+    if used_type == "gold_loan" and not emi:
+        payment_model = "bullet"  # gold loans: one payment at the end unless an EMI is given
+
+    cash_price = offer.cash_price
+    if used_type == "shopping_emi":
+        if cash_price:
+            sources["cash_price"] = "input"
+        else:
+            cash_price = loan_types.find_cash_price(clauses)
+            if cash_price:
+                sources["cash_price"] = "text"
+        if not principal and cash_price:
+            principal = cash_price
+            sources["principal"] = sources["cash_price"]
 
     quoted = offer.quoted_rate_pct
     rate_type = offer.rate_type if offer.rate_type in ("flat", "reducing") else None
@@ -129,7 +158,7 @@ def analyse(offer: OfferInput, classifier) -> dict:
             "reducing" if rate_clause[1].category == "reducing_rate_quote" else None)
         if rate_type:
             sources["rate_type"] = "text"
-    floating = any(f.floating for _, m, f in rows if m.category in RATE_CATEGORIES)
+    floating = any(f.floating for _, m, f in rows)
 
     stated_apr = None
     for c, m, f in of("apr_stated"):
@@ -157,6 +186,8 @@ def analyse(offer: OfferInput, classifier) -> dict:
     for c, cat, f in fee_rows:
         if c in sanctioned_texts:
             continue  # the loan-amount sentence is never a fee, whatever the matcher said
+        if f.amounts and any(a in (principal, cash_price) for a in f.amounts[:1]):
+            continue  # an amount equal to the loan or the product price is not a fee
         amount, basis, pct = None, None, None
         if f.amounts:
             amount, basis = f.amounts[0], "amount"
@@ -203,7 +234,7 @@ def analyse(offer: OfferInput, classifier) -> dict:
         try:
             cost_obj = compute_cost(principal, tenure, quoted_rate_pct=quoted,
                                     rate_type=rate_type or "reducing", emi=emi, fees=fees,
-                                    gst_pct=offer.gst_pct, payment_model=offer.payment_model)
+                                    gst_pct=offer.gst_pct, payment_model=payment_model)
             cost = cost_obj.to_dict()
             cost["rate_type"] = rate_type
             sched = cost_schedule(cost_obj)
@@ -213,6 +244,8 @@ def analyse(offer: OfferInput, classifier) -> dict:
     # ---------------------------------------------------------------- required items
     required = []
     for key, cats in REQUIRED_ITEMS:
+        if key == "cooling_off" and used_type not in loan_types.TYPES_WITH_COOLING_OFF:
+            continue
         hit = None
         if key == "sanctioned_amount":
             hit = sanctioned[0][0] if sanctioned else None
@@ -223,16 +256,19 @@ def analyse(offer: OfferInput, classifier) -> dict:
             elif key == "loan_term" and tenure_clauses:
                 hit = tenure_clauses[0][0]
         required.append({"key": key, "found": hit is not None, "clause": hit})
+    for key, rx in loan_types.TYPE_EXTRA_ITEMS[used_type]:
+        hit = next((c for c in clauses if rx.search(c)), None)
+        required.append({"key": key, "found": hit is not None, "clause": hit})
 
     # ---------------------------------------------------------------- flags
     flags = []
     if cost:
         apr = cost["apr_pct"]
-        if rate_type == "flat" and quoted is not None:
+        if rate_type == "flat" and quoted is not None and payment_model == "emi":
             flags.append(_flag("flat_rate", "high", quoted=quoted, apr=apr))
         if monthly is not None:
             flags.append(_flag("monthly_rate", "medium", monthly=monthly, annual=quoted))
-        if quoted is not None and cost["upfront_fees_total"] > 0:
+        if quoted is not None and cost["upfront_fees_total"] > 0 and payment_model == "emi":
             gap = apr - (cost["apr_no_fees_pct"] if rate_type == "flat" else quoted)
             flags.append(_flag("fees_outside_rate", "high" if gap > FEES_GAP_HIGH_POINTS else "medium",
                                fees=cost["upfront_fees_total"], net=cost["net_disbursed"],
@@ -240,14 +276,14 @@ def analyse(offer: OfferInput, classifier) -> dict:
         if stated_apr is not None and abs(stated_apr - apr) > APR_MISMATCH_POINTS:
             flags.append(_flag("apr_mismatch", "high", stated=stated_apr, computed=apr,
                                diff=abs(stated_apr - apr)))
-        if emi and quoted is not None and offer.payment_model == "emi":
+        if emi and quoted is not None and payment_model == "emi":
             expected = (emi_flat if rate_type == "flat" else emi_reducing)(principal, quoted, tenure)
             if abs(emi - expected) / expected > EMI_MISMATCH_REL:
                 flags.append(_flag("emi_mismatch", "medium", emi=emi, expected=expected,
                                    quoted=quoted, rate_type=rate_type or "reducing"))
         if any(i["gst_assumed"] and i["counted"] for i in fee_items):
             flags.append(_flag("gst_assumed", "info", gst=offer.gst_pct, apr_wo=cost["apr_without_gst_pct"]))
-        if quoted is not None and rate_type is None and offer.payment_model == "emi" and not emi:
+        if quoted is not None and rate_type is None and payment_model == "emi" and not emi:
             flags.append(_flag("rate_type_assumed", "info"))
     for item in fee_items:
         if item["key"] == "insurance_addon":
@@ -260,15 +296,37 @@ def analyse(offer: OfferInput, classifier) -> dict:
             flags.append(_flag("penal_no_amount", "medium"))
             break
 
+    # ---------------------------------------------------------------- type-specific rules
+    norm_text = extract.normalise(text)
+    if used_type == "shopping_emi":
+        flags += loan_types.shopping_flags(norm_text, cost, cash_price)
+    elif used_type == "gold_loan":
+        flags += loan_types.gold_flags(norm_text, payment_model)
+    elif used_type == "home_loan":
+        flags += loan_types.home_flags(norm_text, floating,
+                                       [c for c in contingent if c["key"] == "prepayment_foreclosure"])
+
+    # ---------------------------------------------------------------- trap patterns
+    trap_hits = trap_detector.match(clauses) if trap_detector is not None else []
+    trap_hits = traps.confirm_from_numbers(trap_hits, flags, cost)
+
     missing = sum(1 for r in required if not r["found"])
     severities = {f["severity"] for f in flags}
-    verdict = "red" if "high" in severities else "amber" if ("medium" in severities or missing >= 4) else "green"
+    serious_traps = {"advance_fee", "personal_account_payment"}
+    if "high" in severities or any(h["code"] in serious_traps for h in trap_hits):
+        verdict = "red"
+    elif "medium" in severities or trap_hits or missing >= 4:
+        verdict = "amber"
+    else:
+        verdict = "green"
 
     return {
         "inputs": {"principal": principal, "tenure_months": tenure, "emi": emi,
                    "quoted_rate_pct": quoted, "rate_type": rate_type, "gst_pct": offer.gst_pct,
-                   "payment_model": offer.payment_model, "floating": floating,
+                   "payment_model": payment_model, "floating": floating, "cash_price": cash_price,
                    "stated_apr_pct": stated_apr, "sources": sources},
+        "loan_type": {"used": used_type, "source": type_source, "detection": detection},
+        "traps": trap_hits,
         "cost": cost,
         "cost_error": cost_error,
         "fees": fee_items,

@@ -39,6 +39,8 @@ def test_ui_strings_complete_in_all_languages():
         assert set(messages.FLAGS[lang]) == set(messages.FLAGS["en"])
         assert set(messages.REQUIRED[lang]) == set(messages.REQUIRED["en"])
         assert set(messages.CATEGORY[lang]) == set(messages.CATEGORY["en"])
+        assert set(messages.TRAPS[lang]) == set(messages.TRAPS["en"])
+        assert set(messages.LOAN_TYPE[lang]) == set(messages.LOAN_TYPE["en"])
 
 
 BANNED = re.compile(r"\bscam|\bfraud|fair rate|\bcompliant\b|\bcompliance\b|is legal\b|illegal|धोखाधड़ी|घोटाला|फसवणूक", re.I)
@@ -46,28 +48,35 @@ BANNED = re.compile(r"\bscam|\bfraud|fair rate|\bcompliant\b|\bcompliance\b|is l
 
 def test_no_banned_wording():
     blob = json.dumps([messages.UI, messages.FLAGS, messages.REQUIRED, messages.VERDICT,
-                       messages.HEADLINE, messages.COST_ERRORS], ensure_ascii=False)
+                       messages.HEADLINE, messages.COST_ERRORS, messages.TRAPS, messages.TRAP_TITLE],
+                      ensure_ascii=False)
     assert not BANNED.search(blob)
 
 
 @pytest.mark.parametrize("example", EXAMPLES, ids=[e["id"] for e in EXAMPLES])
 def test_example_renders_complete_in_all_languages(client, example):
-    body = {k: example.get(k) for k in ("text", "principal", "tenure_months", "emi", "quoted_rate_pct", "rate_type")}
+    body = {k: example.get(k) for k in ("text", "principal", "tenure_months", "emi", "quoted_rate_pct", "rate_type", "cash_price", "loan_type")}
     r = client.post("/api/check", json=body)
     assert r.status_code == 200
     d = r.get_json()
     assert d["embedder"]["is_stub"] is True  # stub results are always marked
     rep = d["report"]
     assert rep["cost"] is not None and rep["cost_error"] is None
-    assert rep["schedule"] and len(rep["schedule"]) == rep["cost"]["tenure_months"]
-    assert rep["clauses"] and len(rep["required"]) == 12
+    if rep["cost"]["payment_model"] == "emi":
+        assert len(rep["schedule"]) == rep["cost"]["tenure_months"]
+    else:
+        assert len(rep["schedule"]) == 1  # bullet: one payment at the end
+    assert rep["clauses"] and len(rep["required"]) >= 11
+    assert rep["loan_type"]["used"] in ("personal_app", "shopping_emi", "gold_loan", "home_loan")
     for lang in ("en", "hi", "mr"):
         t = d["text"][lang]
-        assert t["headline"] and "→" in t["headline"]
+        assert t["headline"] and "None" not in t["headline"]
+        assert t["loan_type"]["line"] and t["loan_type"]["checklist_title"]
+        assert isinstance(t["traps"], list)
         assert t["verdict_label"] and t["based_on_text"]
         assert t["cost_rows"] and all(row["value"] for row in t["cost_rows"])
         assert isinstance(t["fees"], list) and isinstance(t["flags"], list)
-        assert len(t["missing"]) + len(t["found"]) == 12
+        assert len(t["missing"]) + len(t["found"]) == len(rep["required"])
         assert t["scope_note"] and t["disclaimer"] and t["share_text"]
         shown = [t["headline"]] + [f[k] for f in t["flags"] for k in ("title", "detail", "ask")]
         assert not any(re.search(r"\{[a-z_]+\}", s) for s in shown)  # no unfilled placeholders
@@ -76,7 +85,7 @@ def test_example_renders_complete_in_all_languages(client, example):
 
 def test_headlines_differ_by_language(client):
     ex = EXAMPLES[0]
-    body = {k: ex.get(k) for k in ("text", "principal", "tenure_months", "emi", "quoted_rate_pct", "rate_type")}
+    body = {k: ex.get(k) for k in ("text", "principal", "tenure_months", "emi", "quoted_rate_pct", "rate_type", "cash_price", "loan_type")}
     d = client.post("/api/check", json=body).get_json()
     heads = {d["text"][l]["headline"] for l in ("en", "hi", "mr")}
     assert len(heads) == 3
@@ -132,3 +141,22 @@ def test_app_module_has_no_stub_and_one_model_endpoint():
         code = path.read_text(encoding="utf-8")
         for forbidden in ("/rerank", "/score", "openai", "anthropic", "sentence_transformers", "transformers"):
             assert forbidden not in code, (path, forbidden)
+
+
+def test_bad_loan_type(client):
+    r = client.post("/api/check", json={"text": "x", "loan_type": "car_loan"})
+    assert r.status_code == 400
+
+
+@pytest.mark.parametrize("loan_type,extra_key", [
+    ("personal_app", "cooling_off"), ("shopping_emi", "cash_price"),
+    ("gold_loan", "part_payment"), ("home_loan", "reset_terms")])
+def test_each_type_shows_its_own_checklist(client, loan_type, extra_key):
+    r = client.post("/api/check", json={"text": "Loan amount ₹1,00,000. Tenure 12 months.",
+                                        "quoted_rate_pct": 12, "loan_type": loan_type})
+    d = r.get_json()
+    keys = [x["key"] for x in d["report"]["required"]]
+    assert extra_key in keys
+    assert d["report"]["loan_type"] == {"used": loan_type, "source": "user", "detection": None}
+    for lang in ("en", "hi", "mr"):
+        assert messages.LOAN_TYPE[lang][loan_type] in d["text"][lang]["loan_type"]["checklist_title"]

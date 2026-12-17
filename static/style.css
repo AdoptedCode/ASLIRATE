@@ -125,3 +125,6 @@ footer { margin-top: 32px; color: var(--ink); font-size: 14px; }
   h2 { font-size: 22px; }
   .card { padding: 16px; }
 }
+
+.type-line { color: var(--muted); margin: -8px 0 16px; font-size: 15px; }
+#checklist-title { margin: -4px 0 8px; font-weight: 600; color: var(--ink); }

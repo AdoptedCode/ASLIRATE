@@ -19,10 +19,13 @@ from tests.stub_embedder import StubEmbedder  # noqa: E402
 # The stub's n-gram scores are on a different scale from Param 2; this threshold
 # applies to the stub only and says nothing about the real threshold.
 STUB_THRESHOLD = 0.30
+STUB_TYPE_THRESHOLD = 0.30
+STUB_TRAP_THRESHOLD = 0.55
 
 
 def build():
-    return create_app(StubEmbedder(), threshold=STUB_THRESHOLD)
+    return create_app(StubEmbedder(), threshold=STUB_THRESHOLD,
+                      type_threshold=STUB_TYPE_THRESHOLD, trap_threshold=STUB_TRAP_THRESHOLD)
 
 
 if __name__ == "__main__":

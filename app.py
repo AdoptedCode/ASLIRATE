@@ -21,6 +21,8 @@ from truerate import messages
 from truerate.calc import GST_DEFAULT_PCT
 from truerate.checks import OfferInput, analyse
 from truerate.classify import ClauseClassifier
+from truerate.loan_types import TYPES as LOAN_TYPES, LoanTypeDetector
+from truerate.traps import TrapDetector
 from truerate.embedder import Embedder, EmbeddingError, MissingKeyError, load_dotenv_file
 
 ROOT = Path(__file__).resolve().parent
@@ -54,6 +56,11 @@ def parse_offer(data: dict) -> OfferInput:
     rate_type = data.get("rate_type") or None
     if rate_type not in (None, "flat", "reducing"):
         raise BadInput("rate_type")
+    loan_type = data.get("loan_type") or None
+    if loan_type == "auto":
+        loan_type = None
+    if loan_type not in (None, *LOAN_TYPES):
+        raise BadInput("loan_type")
     gst = _num(data.get("gst_pct"), float, 0, 100)
     text = data.get("text") or ""
     if not isinstance(text, str):
@@ -66,6 +73,8 @@ def parse_offer(data: dict) -> OfferInput:
         quoted_rate_pct=_num(data.get("quoted_rate_pct"), float, 0, 1000),
         rate_type=rate_type,
         gst_pct=GST_DEFAULT_PCT if gst is None else gst,
+        loan_type=loan_type,
+        cash_price=_num(data.get("cash_price"), float, 1, 1e10),
     )
 
 
@@ -73,12 +82,17 @@ def embedder_info(embedder) -> dict:
     return {"model": getattr(embedder, "model", "?"), "is_stub": bool(getattr(embedder, "is_stub", False))}
 
 
-def create_app(embedder, threshold: float | None = None) -> Flask:
+def create_app(embedder, threshold: float | None = None, type_threshold: float | None = None,
+               trap_threshold: float | None = None) -> Flask:
     app = Flask(__name__, static_folder=str(STATIC), static_url_path="/static")
     app.json.ensure_ascii = False
     classifier = ClauseClassifier(embedder, threshold)
+    type_detector = LoanTypeDetector(embedder, type_threshold)
+    trap_detector = TrapDetector(embedder, trap_threshold)
     app.config["EMBEDDER"] = embedder
     app.config["CLASSIFIER"] = classifier
+    app.config["TYPE_DETECTOR"] = type_detector
+    app.config["TRAP_DETECTOR"] = trap_detector
 
     def api_error(code: str, status: int, ui_key: str):
         return jsonify({"error": code, "message": {l: messages.UI[l][ui_key] for l in messages.LANGS},
@@ -105,7 +119,7 @@ def create_app(embedder, threshold: float | None = None) -> Flask:
         if not offer.text.strip() and not (offer.principal and offer.tenure_months):
             return api_error("empty", 400, "error_empty")
         try:
-            report = analyse(offer, classifier)
+            report = analyse(offer, classifier, type_detector, trap_detector)
         except EmbeddingError as exc:
             log.error("Embedding API error: %s", exc)  # never logs the offer text
             return api_error("embedding_unavailable", 503, "error_api")
@@ -126,8 +140,9 @@ def main() -> int:
     app = create_app(embedder)
     print("Embedding the example phrases with Param 2 (cached after the first run)...")
     try:
-        app.config["CLASSIFIER"].index
-        print("Phrase vectors ready.")
+        for key in ("CLASSIFIER", "TYPE_DETECTOR", "TRAP_DETECTOR"):
+            app.config[key].index  # embeds phrases / descriptions / patterns once (disk-cached)
+        print("Phrase, loan-type and pattern vectors ready.")
     except EmbeddingError as exc:
         print(f"WARNING: could not reach the embedding API yet ({exc}). "
               "Requests will show an error until it is reachable.", file=sys.stderr)
