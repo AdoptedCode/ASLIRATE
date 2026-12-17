@@ -24,8 +24,25 @@ STUB_TRAP_THRESHOLD = 0.55
 
 
 def build():
-    return create_app(StubEmbedder(), threshold=STUB_THRESHOLD,
-                      type_threshold=STUB_TYPE_THRESHOLD, trap_threshold=STUB_TRAP_THRESHOLD)
+    app = create_app(StubEmbedder(), threshold=STUB_THRESHOLD,
+                     type_threshold=STUB_TYPE_THRESHOLD, trap_threshold=STUB_TRAP_THRESHOLD)
+    _add_extension_test_routes(app)
+    return app
+
+
+def _add_extension_test_routes(app):
+    """TEST ONLY: serve the extension scripts and the extension test pages from the
+    same origin as /api/check, so content.js can run in an ordinary page with a
+    stand-in for the chrome.* API (tests/extension/harness.js)."""
+    from flask import send_from_directory
+
+    @app.get("/_ext/<path:name>")
+    def _ext(name):
+        return send_from_directory(ROOT / "extension", name)
+
+    @app.get("/_exttest/<path:name>")
+    def _exttest(name):
+        return send_from_directory(ROOT / "tests" / "extension", name)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ASLIRATE settings</title>
+<style>
+  body { font: 14px/1.5 system-ui, "Segoe UI", "Noto Sans Devanagari", sans-serif; color: #17202a; margin: 16px; min-width: 320px; }
+  h1 { font-size: 18px; margin: 0 0 12px; color: #0f5c4d; letter-spacing: .04em; }
+  label { display: block; margin: 10px 0 4px; color: #5b6672; }
+  input, select { font: inherit; width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #d8dde3; border-radius: 6px; }
+  button { margin-top: 12px; font: inherit; background: #0f5c4d; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  p { color: #5b6672; font-size: 12px; }
+  #status { color: #1d6b3a; font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>ASLIRATE</h1>
+  <label for="backendUrl">ASLIRATE server address</label>
+  <input id="backendUrl" placeholder="http://127.0.0.1:5000">
+  <label for="lang">Language / भाषा</label>
+  <select id="lang">
+    <option value="">Same as browser</option>
+    <option value="en">English</option>
+    <option value="hi">हिन्दी</option>
+    <option value="mr">मराठी</option>
+  </select>
+  <button id="save" type="button">Save</button>
+  <p id="status" role="status"></p>
+  <p>The extension asks before reading a page, reads only the visible text of the loan section you choose, and sends it only to the server above. It does nothing on login, account or payment pages. No page text is stored. The API key stays on the server; the extension never has it.</p>
+  <script src="options.js"></script>
+</body>
+</html>
