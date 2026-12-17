@@ -9,3 +9,5 @@ tests/
 evaluation/
 extra/
 *.md
+node_modules/
+.wrangler/

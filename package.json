@@ -1,0 +1,12 @@
+{
+  "name": "aslirate-cloudflare",
+  "private": true,
+  "type": "module",
+  "description": "Deploys AsliRate to Cloudflare Containers. The app itself is Python (src/app.py).",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "latest"
+  }
+}

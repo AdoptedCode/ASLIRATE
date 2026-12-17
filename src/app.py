@@ -290,8 +290,11 @@ def add_rate_limit(app: Flask, per_minute: int) -> None:
     def _limit():
         if request.method != "POST" or not request.path.startswith("/api/"):
             return None
-        ip = (request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
-              if os.environ.get("TRUERATE_BEHIND_PROXY") == "1" else "") or (request.remote_addr or "?")
+        ip = ""
+        if os.environ.get("TRUERATE_BEHIND_PROXY") == "1":   # Cloudflare first, then any proxy
+            ip = (request.headers.get("CF-Connecting-IP", "").strip()
+                  or request.headers.get("X-Forwarded-For", "").split(",")[0].strip())
+        ip = ip or request.remote_addr or "?"
         now = time.monotonic()
         with lock:
             recent = [t for t in hits.get(ip, []) if now - t < 60]

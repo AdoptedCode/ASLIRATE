@@ -1,0 +1,33 @@
+// AsliRate on Cloudflare Containers. Deployed by Workers Builds from this GitHub repo
+// (deploy command: npx wrangler deploy); nothing runs on a personal computer.
+// Secret, set in the Cloudflare dashboard (never here): TRUERATE_API_KEY.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "aslirate",
+  "main": "src/worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "containers": [
+    {
+      "class_name": "AsliRateContainer",
+      "scheduling_policy": "durable_object",
+      "images": { "base": { "dockerfile": "./Dockerfile" } }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "ASLIRATE", "class_name": "AsliRateContainer" }]
+  },
+  "exports": {
+    "AsliRateContainer": { "type": "durable-object", "storage": "sqlite" }
+  },
+  // Not secret. Change in the dashboard if your access email gave other values.
+  "vars": {
+    "TRUERATE_API_BASE": "https://api-3cf4b59f.bharatgen.com",
+    "TRUERATE_MODEL": "param2-embedding",
+    "TRUERATE_AUTH_HEADER": "Authorization",
+    "TRUERATE_AUTH_SCHEME": "Bearer",
+    "TRUERATE_INPUT_MODE": "list",
+    "TRUERATE_RATE_LIMIT": "30",
+    "CONTAINER_INSTANCE": "standard-1"
+  }
+}

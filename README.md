@@ -77,7 +77,9 @@ text". It does not give legal or financial advice.
 
 ## Quick start
 
-You need the Param 2 Embedding API key that BharatGen emailed to your team.
+The public version runs on Cloudflare: see [Deploying publicly](#deploying-publicly-cloudflare).
+To run your own copy, you need the Param 2 Embedding API key that BharatGen emailed to
+your team.
 
 ```bash
 git clone https://github.com/AdoptedCode/ASLIRATE.git
@@ -86,7 +88,7 @@ cp .env.example .env          # Windows: copy .env.example .env
 # open .env and set TRUERATE_API_KEY=<your key>   (never commit .env)
 ```
 
-### Option A: Docker Compose (recommended)
+### Option A: Docker Compose
 
 ```bash
 docker compose up --build
@@ -191,6 +193,7 @@ plans on the page and check again.
 
 **No model calls in:**
 - the browser extension;
+- the Cloudflare Worker (it only forwards requests to the container);
 - the lender check (string similarity);
 - the arithmetic;
 - the wording.
@@ -282,30 +285,48 @@ native-speaker review.
 - The extension cannot read text in images, canvas, cross-site iframes or PDFs.
 - Not legal or financial advice. It does not decide whether an offer is acceptable or legal.
 
-## Deploying publicly
+## Deploying publicly (Cloudflare)
 
-The repo is ready for **[Railway](https://railway.com)**: it builds the `Dockerfile`, and
-`railway.json` sets the health check (`/api/health`).
+AsliRate runs on **[Cloudflare Containers](https://developers.cloudflare.com/containers/)**,
+built and deployed from this GitHub repository by **Workers Builds**. Everything runs in
+the cloud; nothing runs on a personal computer.
 
-1. Sign in to Railway with GitHub, then **New Project → Deploy from GitHub repo →**
-   `AdoptedCode/ASLIRATE`.
-2. Open the service's **Variables** tab, choose **Raw Editor**, and paste the contents of
-   your `.env`, which includes `TRUERATE_API_KEY`. The key stays a secret variable on
-   Railway and never goes in the repo.
-3. Under **Settings → Networking**, click **Generate Domain**. You get
-   `https://<name>.up.railway.app`.
-4. In the Chrome extension's **Settings**, set the server address to that domain. Chrome
-   asks for permission to reach it.
+```
+browser / Chrome extension ──► Cloudflare Worker (src/worker/index.js)
+                                   │ starts the container, forwards each request
+                                   ▼
+                     AsliRate container (Dockerfile: Flask + gunicorn)
+                                   │ POST /v1/embeddings
+                                   ▼
+                          BharatGen Param 2 Embedding API
+```
 
-The image is set up for a public server:
-- at most 30 checks a minute per visitor (`TRUERATE_RATE_LIMIT`);
-- the visitor's address is taken from the proxy header (`TRUERATE_BEHIND_PROXY=1`);
-- it runs as a non-root user with gunicorn;
-- it refuses to start without a key.
+**One-time setup** (Cloudflare dashboard, needs the Workers Paid plan, from $5 a month,
+which includes a monthly Containers allowance):
 
-The vector cache is rebuilt after each deploy, which takes about a minute of Param 2
-calls. Any Docker host works the same way, for example Render, Fly.io, or a small VM
-with `docker compose up -d` behind HTTPS.
+1. **Workers & Pages → Create → Import a repository**, connect GitHub and pick
+   `AdoptedCode/ASLIRATE` on `main`. Keep the deploy command `npx wrangler deploy`.
+   The Worker name must be `aslirate` (from `wrangler.jsonc`).
+2. When it has deployed, open the Worker's **Settings → Variables and Secrets** and add a
+   **Secret** named `TRUERATE_API_KEY` with your Param 2 key. If your access email gave a
+   different API address or auth header, change those variables there too.
+3. Open `https://aslirate.<your-subdomain>.workers.dev`. The first visit after a quiet
+   period takes about a minute: the container starts and embeds the example phrases with
+   Param 2.
+
+**After that**, every push to `main` rebuilds and redeploys automatically.
+
+**How it is set up:**
+- **One container** (`standard-1`: ½ vCPU, 4 GiB) serves all visitors. It sleeps after 15
+  minutes without requests, to save the plan's allowance.
+- **Per-visitor limit:** at most 30 checks a minute, using Cloudflare's visitor address
+  (`CF-Connecting-IP`).
+- **The key:** it lives only in the Worker secret and is handed to the container when it
+  starts. It is never in the repo, the image or the logs.
+- **The Worker** only starts the container and forwards requests. It makes no model call.
+
+To point the Chrome extension at it, enter the `workers.dev` address in the extension's
+**Settings**; Chrome asks for permission to reach it.
 
 ## Project layout
 
@@ -313,12 +334,14 @@ with `docker compose up -d` behind HTTPS.
 README.md            this file
 .env.example         variable names only (copy to .env; .env is git-ignored)
 requirements.txt     Python dependencies
-Dockerfile           production image (gunicorn)
-docker-compose.yml   one-command local run
-railway.json         Railway deploy settings (Dockerfile build, health check)
+Dockerfile           production image (gunicorn), used by Cloudflare and docker compose
+docker-compose.yml   optional local run
+wrangler.jsonc       Cloudflare deployment (Worker + container, built by Workers Builds)
+package.json         only for the Cloudflare deploy tool (wrangler); the app is Python
 src/
   app.py             Flask app: pages and /api/check, /api/page, /api/compare, /api/lender, /api/health
   wsgi.py            entry point for gunicorn
+  worker/            Cloudflare Worker that starts the container and forwards requests
   check_api.py       API connectivity check
   truerate/          embedder (the only model call), extract, phrases, classify, calc,
                      checks, loan_types, traps, page, compare, lender, partners, messages
