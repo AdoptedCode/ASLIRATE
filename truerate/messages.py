@@ -19,7 +19,7 @@ LANGS = ("en", "hi", "mr")
 UI = {
     "en": {
         "lang_name": "English",
-        "title": "ASLIRATE",
+        "title": "AsliRate",
         "tagline": "See the real yearly cost of a loan offer",
         "offer_label": "Paste the loan offer (English, Hindi or Marathi)",
         "offer_placeholder": "Paste the offer text, SMS, or app screen text here…",
@@ -89,7 +89,7 @@ UI = {
     },
     "hi": {
         "lang_name": "हिन्दी",
-        "title": "ASLIRATE",
+        "title": "AsliRate",
         "tagline": "लोन ऑफ़र की असली सालाना लागत देखें",
         "offer_label": "लोन ऑफ़र यहाँ चिपकाएँ (अंग्रेज़ी, हिन्दी या मराठी)",
         "offer_placeholder": "ऑफ़र का टेक्स्ट, SMS या ऐप स्क्रीन का टेक्स्ट यहाँ चिपकाएँ…",
@@ -159,7 +159,7 @@ UI = {
     },
     "mr": {
         "lang_name": "मराठी",
-        "title": "ASLIRATE",
+        "title": "AsliRate",
         "tagline": "कर्ज ऑफरचा खरा वार्षिक खर्च पाहा",
         "offer_label": "कर्ज ऑफर येथे चिकटवा (इंग्रजी, हिंदी किंवा मराठी)",
         "offer_placeholder": "ऑफरचा मजकूर, SMS किंवा ॲप स्क्रीनवरील मजकूर येथे चिकटवा…",
@@ -509,7 +509,7 @@ def render(report: dict, lang: str) -> dict:
             ("total_repayable", fmt_inr(cost["total_repayable"])),
             ("total_cost", fmt_inr(cost["total_cost"])),
         ]
-        out["cost_rows"] = [{"label": UI[lang][k], "value": v} for k, v in out["cost_rows"]]
+        out["cost_rows"] = [{"key": k, "label": UI[lang][k], "value": v} for k, v in out["cost_rows"]]
     else:
         out["headline"] = HEADLINE[lang]["none"]
         out["cost_rows"] = []
@@ -1034,3 +1034,41 @@ def render_compare(result: dict, lang: str) -> dict:
 UI["en"].update({"save_image": "Save as image", "image_test_mode": "TEST MODE — NOT REAL RESULTS"})
 UI["hi"].update({"save_image": "तस्वीर के रूप में सहेजें", "image_test_mode": "टेस्ट मोड — असली नतीजे नहीं"})
 UI["mr"].update({"save_image": "चित्र म्हणून जतन करा", "image_test_mode": "टेस्ट मोड — खरे निकाल नाहीत"})
+
+# ---------------------------------------------------------------- dashboard redesign
+UI["en"].update({
+    "chart_title": "Where each instalment goes",
+    "chart_note": "Each bar is one month: the black part repays the loan, the orange part is interest.",
+    "kfs_progress": "{found} of {total} Key Facts items found in this text",
+    "empty_title": "Your results will appear here",
+    "empty_body": "Paste an offer on the left, or try one of the examples. You will see the real yearly cost, every fee, and what the offer leaves out.",
+    "all_figures": "All figures",
+    "quoted_vs": "Quoted {quoted}",
+    "theme_dark": "Switch to dark appearance", "theme_light": "Switch to light appearance",
+    "cmp_apr_label": "Real yearly cost (APR)",
+    "cmp_cheaper_badge": "Cheaper",
+})
+UI["hi"].update({
+    "chart_title": "हर किस्त कहाँ जाती है",
+    "chart_note": "हर पट्टी एक महीना है: काला हिस्सा लोन चुकाता है, नारंगी हिस्सा ब्याज है।",
+    "kfs_progress": "इस टेक्स्ट में मुख्य तथ्य विवरण की {total} में से {found} बातें मिलीं",
+    "empty_title": "आपके नतीजे यहाँ दिखेंगे",
+    "empty_body": "बाईं ओर ऑफ़र चिपकाएँ या कोई उदाहरण चुनें। आपको असली सालाना लागत, हर शुल्क, और ऑफ़र में क्या छूटा है, दिखेगा।",
+    "all_figures": "सभी आँकड़े",
+    "quoted_vs": "बताई गई दर {quoted}",
+    "theme_dark": "डार्क रूप में बदलें", "theme_light": "लाइट रूप में बदलें",
+    "cmp_apr_label": "असली सालाना लागत (APR)",
+    "cmp_cheaper_badge": "सस्ता",
+})
+UI["mr"].update({
+    "chart_title": "प्रत्येक हप्ता कुठे जातो",
+    "chart_note": "प्रत्येक पट्टी एक महिना आहे: काळा भाग कर्ज फेडतो, नारिंगी भाग व्याज आहे.",
+    "kfs_progress": "या मजकुरात मुख्य तथ्य विवरणातील {total} पैकी {found} बाबी आढळल्या",
+    "empty_title": "तुमचे निकाल येथे दिसतील",
+    "empty_body": "डावीकडे ऑफर पेस्ट करा किंवा एखादे उदाहरण निवडा. तुम्हाला खरा वार्षिक खर्च, प्रत्येक शुल्क आणि ऑफरमध्ये काय राहिले ते दिसेल.",
+    "all_figures": "सर्व आकडे",
+    "quoted_vs": "सांगितलेला दर {quoted}",
+    "theme_dark": "डार्क स्वरूपात बदला", "theme_light": "लाइट स्वरूपात बदला",
+    "cmp_apr_label": "खरा वार्षिक खर्च (APR)",
+    "cmp_cheaper_badge": "स्वस्त",
+})

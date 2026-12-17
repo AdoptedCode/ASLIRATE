@@ -26,11 +26,69 @@
     return node;
   }
 
+  const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Sliding highlight behind the selected button of a segmented control.
+  function moveThumb(seg) {
+    const thumb = seg && seg.querySelector(".seg-thumb");
+    const on = seg && seg.querySelector('button[aria-pressed="true"]');
+    if (!thumb || !on) return;
+    thumb.style.width = on.offsetWidth + "px";
+    thumb.style.transform = "translateX(" + (on.offsetLeft - 4) + "px)";
+    thumb.style.left = "4px";
+  }
+  function moveThumbs() { document.querySelectorAll(".seg").forEach(moveThumb); }
+
+  function applyTheme(theme) {
+    if (theme) document.documentElement.dataset.theme = theme;
+    else delete document.documentElement.dataset.theme;
+    const dark = document.documentElement.dataset.theme === "dark";
+    $("#theme-btn").setAttribute("aria-label", t(dark ? "theme_light" : "theme_dark"));
+    $("#theme-btn").setAttribute("aria-pressed", String(dark));
+  }
+
+  // Counts a formatted value ("45.04%", "₹12,190") up from zero, then sets the exact text.
+  function countUp(node, finalText, animate) {
+    node.textContent = finalText;
+    const m = /\d[\d,]*(?:\.(\d+))?/.exec(finalText || "");
+    if (!animate || REDUCED || !m) return;
+    const target = parseFloat(m[0].replace(/,/g, ""));
+    const decimals = m[1] ? m[1].length : 0;
+    const before = finalText.slice(0, m.index), after = finalText.slice(m.index + m[0].length);
+    const fmt = (x) => x.toLocaleString("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    const dur = 1100, t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 4);             // ease-out quart
+      node.textContent = k < 1 ? before + fmt(target * e) + after : finalText;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  // Re-runs the rise animation on the given blocks, one after another.
+  function reveal(nodes) {
+    if (REDUCED) return;
+    Array.from(nodes).filter((n) => !n.hidden).forEach((n, i) => {
+      n.classList.remove("reveal");
+      void n.offsetWidth;
+      n.style.setProperty("--i", i);
+      n.classList.add("reveal");
+    });
+  }
+
+  function showSkeleton(on) {
+    $("#skeleton").hidden = !on;
+    if (on) { $("#empty-state").hidden = true; $("#result").hidden = true; }
+  }
+
   function applyLabels() {
     document.documentElement.lang = state.lang;
     document.querySelectorAll("[data-i18n]").forEach((n) => { n.textContent = t(n.dataset.i18n); });
     document.querySelectorAll("[data-i18n-placeholder]").forEach((n) => { n.placeholder = t(n.dataset.i18nPlaceholder); });
     document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === state.lang)));
+    applyTheme(document.documentElement.dataset.theme);
+    requestAnimationFrame(moveThumbs);
     renderExamples();
     renderCompareExamples();
     if (state.last) renderResult(state.last);
@@ -42,6 +100,9 @@
     $("#check-mode").hidden = mode !== "check";
     $("#compare-mode").hidden = mode !== "compare";
     document.querySelectorAll(".modes button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+    moveThumb($(".seg.modes"));
+    const shown = $(mode === "check" ? "#check-mode" : "#compare-mode");
+    if (!REDUCED) { shown.classList.remove("mode-enter"); void shown.offsetWidth; shown.classList.add("mode-enter"); }
   }
 
   function buildCompareForm() {
@@ -98,7 +159,7 @@
       setStub(data.embedder);
       if (!res.ok) { showError(data.message); $("#compare-result").hidden = true; state.lastCompare = null; return; }
       state.lastCompare = data;
-      renderCompare(data);
+      renderCompare(data, true);
     } catch (e) {
       showError(null);
     } finally {
@@ -113,10 +174,16 @@
     return items.length ? items : [el("li", null, t("no_flags"))];
   }
 
-  function renderCompare(data) {
+  function renderCompare(data, animate) {
     const c = data.text[state.lang];
     $("#compare-result").hidden = false;
-    $("#cmp-verdict").className = "card verdict " + (c.cheaper === "a" || c.cheaper === "b" ? "green" : "amber");
+    $("#cmp-verdict").className = "panel verdict " + (c.cheaper === "a" || c.cheaper === "b" ? "green" : "amber");
+    const aprRow = c.rows[2];
+    countUp($("#duel-a-value"), aprRow ? aprRow.a : "–", animate);
+    countUp($("#duel-b-value"), aprRow ? aprRow.b : "–", animate);
+    $("#duel-a").classList.toggle("winner", c.cheaper === "a");
+    $("#duel-b").classList.toggle("winner", c.cheaper === "b");
+    if (animate) reveal($("#compare-result").children);
     $("#cmp-summary").textContent = c.summary;
     $("#cmp-terms").textContent = c.terms_note;
     $("#cmp-h-a").textContent = c.headers[0];
@@ -169,16 +236,24 @@
     btn.disabled = true;
     btn.textContent = t("loading");
     $("#error").hidden = true;
+    showSkeleton(true);
     try {
       const res = await fetch("/api/check", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
       });
       const data = await res.json();
       setStub(data.embedder);
-      if (!res.ok) { showError(data.message); $("#result").hidden = true; state.last = null; return; }
+      showSkeleton(false);
+      if (!res.ok) {
+        showError(data.message); $("#result").hidden = true; $("#empty-state").hidden = false;
+        state.last = null; return;
+      }
       state.last = data;
-      renderResult(data);
+      renderResult(data, true);
+      if (window.innerWidth <= 1080) $("#result").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" });
     } catch (e) {
+      showSkeleton(false);
+      $("#empty-state").hidden = !!state.last;
       showError(null);
     } finally {
       btn.disabled = false;
@@ -196,13 +271,87 @@
     tbody.replaceChildren(...rows);
   }
 
-  function renderResult(data) {
+  function renderKpis(r, animate) {
+    const rows = {};
+    r.cost_rows.forEach((row) => { rows[row.key] = row; });
+    const kpis = $("#result .kpis");
+    kpis.hidden = !r.cost_rows.length;
+    if (!r.cost_rows.length) return;
+    $("#kpi-apr-label").textContent = rows.apr_with_gst.label;
+    countUp($("#kpi-apr-value"), rows.apr_with_gst.value, animate);
+    $("#kpi-apr-quoted").textContent = t("quoted_vs").replace("{quoted}", rows.quoted.value);
+    document.querySelectorAll(".kpi[data-key]").forEach((k) => {
+      const row = rows[k.dataset.key];
+      k.hidden = !row;
+      if (!row) return;
+      k.querySelector(".kpi-label").textContent = row.label;
+      countUp(k.querySelector(".kpi-value"), row.value, animate);
+    });
+  }
+
+  const inr = (x) => "₹" + Math.round(Number(x)).toLocaleString("en-IN");
+
+  // Bar chart of the repayment schedule: principal (ink) under interest (orange) per instalment.
+  // Long loans are grouped by year so bars stay readable.
+  function renderChart(schedule, animate) {
+    const chart = $("#chart");
+    const axis = chart.nextElementSibling && chart.nextElementSibling.classList.contains("chart-x")
+      ? chart.nextElementSibling : null;
+    if (axis) axis.remove();
+    if (!schedule.length) { chart.replaceChildren(); return; }
+    let groups = schedule.map((s) => ({ label: String(s.no), p: s.principal, i: s.interest }));
+    if (schedule.length > 36) {
+      groups = [];
+      for (let y = 0; y * 12 < schedule.length; y++) {
+        const part = schedule.slice(y * 12, y * 12 + 12);
+        groups.push({ label: part[0].no + "–" + part[part.length - 1].no,
+                      p: part.reduce((a, s) => a + s.principal, 0), i: part.reduce((a, s) => a + s.interest, 0) });
+      }
+    }
+    const max = Math.max(...groups.map((g) => g.p + g.i)) || 1;
+    const nodes = [];
+    [1, 0.75, 0.5, 0.25].forEach((f) => {
+      nodes.push(el("div", { class: "grid-line", style: "top:" + (100 - f * 100) + "%" }));
+      nodes.push(el("div", { class: "grid-label", style: "top:" + (100 - f * 100) + "%" }, inr(max * f)));
+    });
+    groups.forEach((g, idx) => {
+      const tip = el("div", { class: "tip" }, t("sch_no") + " " + g.label + " · " + t("sch_principal") + " " + inr(g.p) +
+                     " · " + t("sch_interest") + " " + inr(g.i));
+      const bi = el("span", { class: "bar-i", style: "height:" + (g.i / max * 100) + "%" });
+      const bp = el("span", { class: "bar-p", style: "height:" + (g.p / max * 100) + "%" });
+      const delay = Math.min(idx * 28, 700) + "ms";
+      bi.style.transitionDelay = bp.style.transitionDelay = delay;
+      const side = idx < groups.length / 3 ? " start" : idx >= groups.length * 2 / 3 ? " end" : "";
+      nodes.push(el("div", { class: "bar" + side }, tip, bi, bp));
+    });
+    chart.style.setProperty("--bar-gap", groups.length > 24 ? "3px" : "6px");
+    chart.setAttribute("aria-label", t("chart_title"));
+    chart.classList.toggle("grown", !animate || REDUCED);
+    chart.replaceChildren(...nodes);
+    chart.after(el("div", { class: "chart-x" }, el("span", null, groups[0].label),
+                   el("span", null, groups[groups.length - 1].label)));
+    if (animate && !REDUCED) requestAnimationFrame(() => requestAnimationFrame(() => chart.classList.add("grown")));
+  }
+
+  function renderKfs(r, animate) {
+    const found = r.found.length, total = r.found.length + r.missing.length;
+    $("#kfs-progress").textContent = t("kfs_progress").replace("{found}", found).replace("{total}", total);
+    const bar = $("#kfs-bar");
+    const pct = total ? (found / total * 100) : 0;
+    if (animate && !REDUCED) { bar.style.width = "0"; requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = pct + "%"; })); }
+    else bar.style.width = pct + "%";
+  }
+
+  function renderResult(data, animate) {
     const r = data.text[state.lang];
     const report = data.report;
     $("#result").hidden = false;
+    $("#empty-state").hidden = true;
+    renderKpis(r, animate);
+    renderKfs(r, animate);
 
     const v = $("#verdict");
-    v.className = "card verdict " + r.verdict;
+    v.className = "panel verdict " + r.verdict;
     $("#verdict-label").textContent = r.verdict_label;
     $("#headline").textContent = r.headline;
     const ce = $("#cost-error");
@@ -271,6 +420,8 @@
     // schedule
     const rupee = (x) => "₹" + Number(x).toLocaleString("en-IN");
     $("#schedule-card").hidden = !report.schedule.length;
+    renderChart(report.schedule, animate);
+    if (animate) reveal($("#result").children);
     fill($("#schedule-table tbody"), report.schedule.map((s) => el("tr", null,
       el("td", null, String(s.no)), el("td", null, rupee(s.outstanding)), el("td", null, rupee(s.principal)),
       el("td", null, rupee(s.interest)), el("td", null, rupee(s.instalment)))));
@@ -374,6 +525,13 @@
     setMode("check");
     $("#copy-btn").addEventListener("click", copyCard);
     $("#image-btn").addEventListener("click", saveImage);
+    $("#theme-btn").addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      applyTheme(next);
+      try { localStorage.setItem("aslirate_theme", next); } catch (e) { /* storage blocked */ }
+    });
+    window.addEventListener("resize", moveThumbs);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveThumbs);
   }
 
   init();

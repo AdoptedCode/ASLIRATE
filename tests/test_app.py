@@ -24,7 +24,7 @@ def client():
 
 def test_index_and_ui(client):
     r = client.get("/")
-    assert r.status_code == 200 and b"ASLIRATE" in r.data
+    assert r.status_code == 200 and b"AsliRate" in r.data
     d = client.get("/api/ui").get_json()
     assert set(d["ui"]) == {"en", "hi", "mr"}
     assert len(d["examples"]) >= 4
