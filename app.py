@@ -23,6 +23,7 @@ from truerate.checks import OfferInput, analyse
 from truerate.classify import ClauseClassifier
 from truerate.compare import compare
 from truerate.lender import DEFAULT_CSV, LenderChecker
+from truerate import partners as partner_offers
 from truerate.loan_types import TYPES as LOAN_TYPES, LoanTypeDetector
 from truerate.traps import TrapDetector
 from truerate.embedder import Embedder, EmbeddingError, MissingKeyError, load_dotenv_file
@@ -91,7 +92,8 @@ def _load_json(path: Path):
 
 
 def create_app(embedder, threshold: float | None = None, type_threshold: float | None = None,
-               trap_threshold: float | None = None, lender_csv: Path = DEFAULT_CSV) -> Flask:
+               trap_threshold: float | None = None, lender_csv: Path = DEFAULT_CSV,
+               partners_file: Path = partner_offers.DEFAULT_FILE) -> Flask:
     app = Flask(__name__, static_folder=str(STATIC), static_url_path="/static")
     app.json.ensure_ascii = False
     classifier = ClauseClassifier(embedder, threshold)
@@ -102,6 +104,7 @@ def create_app(embedder, threshold: float | None = None, type_threshold: float |
     app.config["TYPE_DETECTOR"] = type_detector
     app.config["TRAP_DETECTOR"] = trap_detector
     lender_checker = LenderChecker(lender_csv)  # string matching only, no model
+    offers = partner_offers.load_offers(partners_file)  # arithmetic only, no model
 
     def api_error(code: str, status: int, ui_key: str):
         return jsonify({"error": code, "message": {l: messages.UI[l][ui_key] for l in messages.LANGS},
@@ -141,9 +144,11 @@ def create_app(embedder, threshold: float | None = None, type_threshold: float |
             log.error("Embedding API error: %s", exc)  # never logs the offer text
             return api_error("embedding_unavailable", 503, "error_api")
         report["lender"] = lender
+        report["partners"] = partner_offers.find_lower_cost(offers, report, offer.gst_pct)
         text = messages.render_all(report)
         for lang in messages.LANGS:
             text[lang]["lender"] = messages.render_lender(lender, lang)
+            text[lang]["partners"] = messages.render_partners(report["partners"], lang)
         return jsonify({"report": report, "text": text, "embedder": embedder_info(embedder)})
 
     @app.get("/api/lender")

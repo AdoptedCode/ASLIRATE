@@ -172,6 +172,42 @@ still need checking against the PDF before quoting.**
 
   Each still needs exact references confirmed.
 
+## Summary view and all details
+
+Results open in a short summary:
+- the real yearly cost next to the quoted rate;
+- the verdict;
+- up to three things to check, with what to ask the lender;
+- the lender check, if a name was entered;
+- partner offers.
+
+**View all details** shows everything else: the cost tiles, the instalment chart, the KFS
+checklist, all flags and patterns, fees and matched sentences. The choice is remembered.
+Compare mode works the same way.
+
+## Partner offers (referral links)
+
+If the team adds partner lenders to `data/partner_offers.json`, AsliRate lists those with a
+**lower real yearly cost** for the same amount, tenure and loan type as the offer being
+checked.
+
+- **Data:** offers come only from that file. The team writes it from each lender's
+  published terms and keeps the `as_of` date current. The repository ships it empty, so
+  nothing is shown until real offers are added. The format is in `truerate/partners.py`.
+- **Calculation:** each partner's APR is worked out with the same `calc.compute_cost` as
+  the user's offer (fees plus GST, IRR on the net amount). No model is used.
+- **Selection:** offers are shown only if they are cheaper (by more than 0.05 points), and
+  sorted by APR, lowest first. There is no field for referral fees, so ranking cannot use them.
+  At most three are shown.
+- **Disclosure:** every list says AsliRate may earn a referral fee, that offers are listed by
+  real yearly cost, the date of the terms, and that the approved terms may differ, so the
+  user should check the lender's KFS.
+- **Links:** `https` only, opened in a new tab with `rel="sponsored noopener noreferrer"`.
+  Nothing about the user or their offer is added to the link.
+- **Before you launch this:** a website that refers borrowers to lenders for a fee may count
+  as a lending service provider under RBI's Digital Lending Directions, 2025. Check this with
+  the partner lenders, and list only RBI-regulated lenders.
+
 ## Shareable verdict card
 
 After a check, two buttons sit under the verdict:

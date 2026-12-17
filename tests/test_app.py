@@ -213,3 +213,22 @@ def test_compare_example_through_app(client3, ex):
 def test_compare_bad_input(client3):
     assert client3.post("/api/compare", json={"a": {"text": "x"}}).status_code == 400
     assert client3.post("/api/compare", json={"a": {"text": ""}, "b": {"text": "x"}}).status_code == 400
+
+
+def test_check_returns_partner_offers_with_fixture():
+    from tests.run_dev_server import STUB_THRESHOLD, STUB_TRAP_THRESHOLD, STUB_TYPE_THRESHOLD
+    c = app_module.create_app(StubEmbedder(), threshold=STUB_THRESHOLD, type_threshold=STUB_TYPE_THRESHOLD,
+                              trap_threshold=STUB_TRAP_THRESHOLD,
+                              partners_file=ROOT / "tests" / "fixtures" / "partner_offers.json").test_client()
+    d = c.post("/api/check", json={"text": "Loan amount ₹50,000. Tenure 12 months. Interest 18% flat.",
+                                   "loan_type": "personal_app", "principal": 50000, "tenure_months": 12,
+                                   "quoted_rate_pct": 18, "rate_type": "flat"}).get_json()
+    assert d["report"]["partners"]["status"] == "found"
+    for lang in ("en", "hi", "mr"):
+        assert d["text"][lang]["partners"]["disclosure"]
+
+
+def test_default_app_shows_no_partner_offers():
+    client = app_module.create_app(StubEmbedder(), threshold=0.3).test_client()  # shipped (empty) partner file
+    d = client.post("/api/check", json={"text": "Loan amount ₹50,000. Tenure 12 months.", "quoted_rate_pct": 18}).get_json()
+    assert d["text"]["en"]["partners"] is None

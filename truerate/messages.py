@@ -1072,3 +1072,68 @@ UI["mr"].update({
     "cmp_apr_label": "खरा वार्षिक खर्च (APR)",
     "cmp_cheaper_badge": "स्वस्त",
 })
+
+# ---------------------------------------------------------------- summary view + partner offers
+UI["en"].update({
+    "view_more": "View all details", "view_less": "Show less",
+    "top_issues_title": "What to check before you agree",
+    "top_issues_none": "No warning signs were found in this text. Still read the Key Facts Statement before you sign.",
+    "partners_title": "Partner offers with a lower real yearly cost",
+    "partners_sub": "Same amount ({amount}) and tenure ({tenure} months), worked out the same way.",
+    "partner_apr": "Real yearly cost {apr} instead of {user_apr}",
+    "partner_saving": "About {saving} less in total cost",
+    "partner_terms": "{rate} {rate_type} · upfront fees {fees} incl. GST",
+    "partner_lender": "Lender: {entity}",
+    "partner_button": "View this offer",
+    "partner_disclosure": "AsliRate may earn a referral fee if you apply through these links. Offers are listed by real yearly cost, lowest first, never by fee. Costs are worked out from each lender's published terms as of {date}; the terms you are approved for may differ, so check the lender's Key Facts Statement before you sign.",
+})
+UI["hi"].update({
+    "view_more": "सारी जानकारी देखें", "view_less": "कम दिखाएँ",
+    "top_issues_title": "हाँ कहने से पहले ये जाँचें",
+    "top_issues_none": "इस टेक्स्ट में कोई चेतावनी संकेत नहीं मिला। फिर भी हस्ताक्षर से पहले मुख्य तथ्य विवरण पढ़ें।",
+    "partners_title": "कम असली सालाना लागत वाले पार्टनर ऑफ़र",
+    "partners_sub": "वही राशि ({amount}) और अवधि ({tenure} महीने), उसी तरह गणना की गई।",
+    "partner_apr": "असली सालाना लागत {apr}, जबकि आपके ऑफ़र में {user_apr}",
+    "partner_saving": "कुल लागत लगभग {saving} कम",
+    "partner_terms": "{rate} {rate_type} · अग्रिम शुल्क {fees} जीएसटी सहित",
+    "partner_lender": "ऋणदाता: {entity}",
+    "partner_button": "यह ऑफ़र देखें",
+    "partner_disclosure": "इन लिंक से आवेदन करने पर AsliRate को रेफ़रल शुल्क मिल सकता है। ऑफ़र असली सालाना लागत के क्रम में दिखाए जाते हैं, सबसे कम पहले, शुल्क के हिसाब से कभी नहीं। लागत हर ऋणदाता की {date} तक प्रकाशित शर्तों से निकाली गई है; आपको मिलने वाली शर्तें अलग हो सकती हैं, इसलिए हस्ताक्षर से पहले ऋणदाता का मुख्य तथ्य विवरण देखें।",
+})
+UI["mr"].update({
+    "view_more": "सर्व तपशील पाहा", "view_less": "कमी दाखवा",
+    "top_issues_title": "होकार देण्यापूर्वी हे तपासा",
+    "top_issues_none": "या मजकुरात कोणतेही इशारे आढळले नाहीत. तरीही सही करण्यापूर्वी मुख्य तथ्य विवरण वाचा.",
+    "partners_title": "कमी खऱ्या वार्षिक खर्चाच्या भागीदार ऑफर",
+    "partners_sub": "तीच रक्कम ({amount}) आणि मुदत ({tenure} महिने), त्याच पद्धतीने गणना.",
+    "partner_apr": "खरा वार्षिक खर्च {apr}, तुमच्या ऑफरमध्ये {user_apr}",
+    "partner_saving": "एकूण खर्च सुमारे {saving} कमी",
+    "partner_terms": "{rate} {rate_type} · आगाऊ शुल्क {fees} जीएसटीसह",
+    "partner_lender": "कर्जदाता: {entity}",
+    "partner_button": "ही ऑफर पाहा",
+    "partner_disclosure": "या लिंकवरून अर्ज केल्यास AsliRate ला रेफरल शुल्क मिळू शकते. ऑफर खऱ्या वार्षिक खर्चानुसार, सर्वात कमी आधी, दाखवल्या जातात; शुल्कानुसार कधीही नाही. खर्च प्रत्येक कर्जदात्याच्या {date} पर्यंतच्या प्रकाशित अटींवरून काढला आहे; तुम्हाला मंजूर होणाऱ्या अटी वेगळ्या असू शकतात, म्हणून सही करण्यापूर्वी कर्जदात्याचे मुख्य तथ्य विवरण तपासा.",
+})
+
+
+def render_partners(result: Optional[dict], lang: str) -> Optional[dict]:
+    """Pre-written lines for partner offers; None when there is nothing to show."""
+    if not result or result.get("status") != "found":
+        return None
+    u = UI[lang]
+    offers = []
+    for o in result["offers"]:
+        offers.append({
+            "id": o["id"], "lender": o["lender"],
+            "apr": fmt_pct(o["apr_pct"]),
+            "apr_line": u["partner_apr"].format(apr=fmt_pct(o["apr_pct"]), user_apr=fmt_pct(result["user_apr_pct"])),
+            "saving": (u["partner_saving"].format(saving=fmt_inr(o["saving"]))
+                       if o.get("saving") is not None and o["saving"] > 0 else ""),
+            "terms": u["partner_terms"].format(rate=fmt_pct(o["rate_pct"]), rate_type=RATE_TYPE[lang][o["rate_type"]],
+                                               fees=fmt_inr(o["upfront_fees"])),
+            "lender_line": u["partner_lender"].format(entity=o["regulated_entity"]),
+            "url": o["referral_url"], "button": u["partner_button"],
+        })
+    oldest = min(o["as_of"] for o in result["offers"])
+    return {"title": u["partners_title"],
+            "sub": u["partners_sub"].format(amount=fmt_inr(result["principal"]), tenure=result["tenure_months"]),
+            "offers": offers, "disclosure": u["partner_disclosure"].format(date=oldest)}

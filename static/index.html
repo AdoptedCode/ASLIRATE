@@ -124,17 +124,17 @@
         <div class="sk sk-wide"></div>
       </div>
 
-      <div id="result" hidden>
+      <div id="result" hidden data-view="simple">
         <div class="kpis">
           <article class="kpi kpi-hero" id="kpi-apr">
             <p class="kpi-label" id="kpi-apr-label"></p>
             <p class="kpi-value" id="kpi-apr-value">–</p>
             <p class="kpi-sub"><span class="delta" id="kpi-apr-quoted"></span></p>
           </article>
-          <article class="kpi" data-key="emi"><p class="kpi-label"></p><p class="kpi-value">–</p></article>
-          <article class="kpi" data-key="net_disbursed"><p class="kpi-label"></p><p class="kpi-value">–</p></article>
-          <article class="kpi" data-key="total_repayable"><p class="kpi-label"></p><p class="kpi-value">–</p></article>
-          <article class="kpi" data-key="total_cost"><p class="kpi-label"></p><p class="kpi-value">–</p></article>
+          <article class="kpi adv" data-key="emi"><p class="kpi-label"></p><p class="kpi-value">–</p></article>
+          <article class="kpi adv" data-key="net_disbursed"><p class="kpi-label"></p><p class="kpi-value">–</p></article>
+          <article class="kpi adv" data-key="total_repayable"><p class="kpi-label"></p><p class="kpi-value">–</p></article>
+          <article class="kpi adv" data-key="total_cost"><p class="kpi-label"></p><p class="kpi-value">–</p></article>
         </div>
 
         <div id="verdict" class="panel verdict">
@@ -145,7 +145,7 @@
           <h2 id="headline"></h2>
           <p id="loan-type-line" class="type-line"></p>
           <p id="cost-error" class="cost-error" hidden></p>
-          <details class="figures">
+          <details class="figures adv">
             <summary data-i18n="all_figures"></summary>
             <dl id="cost-grid" class="cost-grid"></dl>
           </details>
@@ -155,7 +155,32 @@
           </div>
         </div>
 
-        <div class="panel chart-panel" id="schedule-card">
+        <div class="panel top-issues simple-only">
+          <h3 data-i18n="top_issues_title"></h3>
+          <ul id="top-issues" class="flags"></ul>
+        </div>
+
+        <div class="panel" id="lender-card" hidden>
+          <h3 data-i18n="lender_title"></h3>
+          <p id="lender-line" class="lender-line"></p>
+          <p id="lender-closest-label" class="muted"></p>
+          <ul id="lender-closest" class="plain"></ul>
+          <p id="lender-note" class="muted small"></p>
+          <div class="ask"><b data-i18n="ask_label"></b>: <span id="lender-ask"></span></div>
+        </div>
+
+        <div class="panel partners" id="partners-panel" hidden>
+          <h3 id="partners-title"></h3>
+          <p id="partners-sub" class="muted small"></p>
+          <div id="partners-list" class="offers"></div>
+          <p id="partners-disclosure" class="muted small disclosure"></p>
+        </div>
+
+        <button type="button" class="view-toggle" id="view-toggle" aria-expanded="false" aria-controls="result">
+          <span class="vt-label"></span><i class="chev" aria-hidden="true"></i>
+        </button>
+
+        <div class="panel chart-panel adv" id="schedule-card">
           <div class="panel-head">
             <div>
               <h3 data-i18n="chart_title"></h3>
@@ -180,7 +205,7 @@
           </details>
         </div>
 
-        <div class="grid-2">
+        <div class="grid-2 adv">
           <div class="panel">
             <h3 data-i18n="flags_title"></h3>
             <ul id="flags" class="flags"></ul>
@@ -191,7 +216,7 @@
           </div>
         </div>
 
-        <div class="panel kfs">
+        <div class="panel kfs adv">
           <h3 data-i18n="missing_title"></h3>
           <div class="meter"><span id="kfs-bar"></span></div>
           <p id="kfs-progress" class="muted small"></p>
@@ -204,16 +229,7 @@
           </details>
         </div>
 
-        <div class="panel" id="lender-card" hidden>
-          <h3 data-i18n="lender_title"></h3>
-          <p id="lender-line" class="lender-line"></p>
-          <p id="lender-closest-label" class="muted"></p>
-          <ul id="lender-closest" class="plain"></ul>
-          <p id="lender-note" class="muted small"></p>
-          <div class="ask"><b data-i18n="ask_label"></b>: <span id="lender-ask"></span></div>
-        </div>
-
-        <div class="panel">
+        <div class="panel adv">
           <h3 data-i18n="fees_title"></h3>
           <div class="table-wrap"><table id="fees-table" class="list">
             <thead><tr>
@@ -230,7 +246,7 @@
           </div>
         </div>
 
-        <details class="panel">
+        <details class="panel adv">
           <summary data-i18n="clauses_title"></summary>
           <div class="table-wrap"><table id="clauses-table" class="list">
             <thead><tr>
@@ -260,7 +276,7 @@
       </form>
     </section>
 
-    <section id="compare-result" hidden aria-live="polite">
+    <section id="compare-result" hidden aria-live="polite" data-view="simple">
       <div class="duel">
         <article class="kpi duel-card" id="duel-a">
           <span class="badge" data-i18n="cmp_cheaper_badge"></span>
@@ -277,20 +293,23 @@
         <div class="verdict-top"><span class="muted" data-i18n="based_on_text"></span></div>
         <h2 id="cmp-summary"></h2>
         <p id="cmp-terms" class="muted"></p>
-        <div class="table-wrap"><table id="cmp-table" class="list">
+        <div class="table-wrap adv"><table id="cmp-table" class="list">
           <thead><tr><th></th><th id="cmp-h-a"></th><th id="cmp-h-b"></th></tr></thead>
           <tbody></tbody>
         </table></div>
       </div>
-      <div class="grid-2">
+      <button type="button" class="view-toggle" id="cmp-view-toggle" aria-expanded="false" aria-controls="compare-result">
+        <span class="vt-label"></span><i class="chev" aria-hidden="true"></i>
+      </button>
+      <div class="grid-2 adv">
         <div class="panel"><h4 id="cmp-only-a-label"></h4><ul id="cmp-only-a" class="plain"></ul></div>
         <div class="panel"><h4 id="cmp-only-b-label"></h4><ul id="cmp-only-b" class="plain"></ul></div>
       </div>
-      <div class="grid-2">
+      <div class="grid-2 adv">
         <div class="panel"><h4 data-i18n="offer_a"></h4><ul id="cmp-flags-a" class="flags"></ul></div>
         <div class="panel"><h4 data-i18n="offer_b"></h4><ul id="cmp-flags-b" class="flags"></ul></div>
       </div>
-      <details class="panel">
+      <details class="panel adv">
         <summary data-i18n="cmp_aligned_title"></summary>
         <div class="table-wrap"><table id="cmp-aligned" class="list">
           <thead><tr><th data-i18n="cmp_topic"></th><th data-i18n="offer_a"></th><th data-i18n="offer_b"></th></tr></thead>

@@ -4,7 +4,7 @@
   "use strict";
 
   const state = { ui: null, examples: [], compareExamples: [], lang: "en", last: null, lastCompare: null,
-                  embedder: null, mode: "check" };
+                  embedder: null, mode: "check", view: "simple" };
   const $ = (sel) => document.querySelector(sel);
   const FIELDS = ["loan_type", "lender_name", "principal", "tenure_months", "emi", "quoted_rate_pct", "rate_type", "gst_pct", "cash_price"];
   const CMP_FIELDS = [["principal", "amount_label"], ["tenure_months", "tenure_label"], ["emi", "emi_label"],
@@ -77,6 +77,62 @@
     });
   }
 
+  // Summary view (default) or all details; remembered between visits.
+  function applyView(animate) {
+    const full = state.view === "full";
+    ["#result", "#compare-result"].forEach((sel) => { $(sel).dataset.view = full ? "full" : "simple"; });
+    ["#view-toggle", "#cmp-view-toggle"].forEach((sel) => {
+      const b = $(sel);
+      b.setAttribute("aria-expanded", String(full));
+      b.querySelector(".vt-label").textContent = t(full ? "view_less" : "view_more");
+    });
+    if (animate && full) {
+      const box = state.mode === "compare" ? $("#compare-result") : $("#result");
+      reveal(box.querySelectorAll(":scope > .adv, :scope .kpi.adv"));
+      if (state.mode === "check" && state.last) renderChart(state.last.report.schedule, true);
+    }
+  }
+
+  function toggleView() {
+    state.view = state.view === "full" ? "simple" : "full";
+    try { localStorage.setItem("aslirate_view", state.view); } catch (e) { /* storage blocked */ }
+    applyView(true);
+  }
+
+  // Up to three things to check: serious flags first, then patterns, then other flags.
+  function renderTopIssues(r) {
+    const flags = r.flags.filter((f) => f.severity !== "info");
+    const items = flags.filter((f) => f.severity === "high").map((f) => ({ cls: "high", title: f.title, ask: f.ask }))
+      .concat(r.traps.map((x) => ({ cls: "medium", title: x.title, ask: x.ask })))
+      .concat(flags.filter((f) => f.severity !== "high").map((f) => ({ cls: f.severity, title: f.title, ask: f.ask })))
+      .slice(0, 3);
+    $("#top-issues").replaceChildren(...(items.length ? items.map((i) => el("li", { class: i.cls },
+      el("strong", null, i.title),
+      i.ask ? el("div", { class: "ask" }, el("b", null, t("ask_label") + ": "), i.ask) : null))
+      : [el("li", { class: "ok" }, el("span", null, t("top_issues_none")))]));
+  }
+
+  // Partner offers: pre-written lines from the server; links must be https.
+  function renderPartners(p) {
+    const panel = $("#partners-panel");
+    panel.hidden = !p || !p.offers || !p.offers.length;
+    if (panel.hidden) return;
+    $("#partners-title").textContent = p.title;
+    $("#partners-sub").textContent = p.sub;
+    $("#partners-disclosure").textContent = p.disclosure;
+    $("#partners-list").replaceChildren(...p.offers.filter((o) => /^https:\/\//.test(o.url)).map((o) => {
+      const a = el("a", { class: "offer-cta", target: "_blank", rel: "sponsored noopener noreferrer" }, o.button);
+      a.href = o.url;
+      return el("article", { class: "offer" },
+        el("div", { class: "offer-name" }, o.lender),
+        a,
+        el("div", { class: "offer-apr" }, o.apr),
+        el("div", { class: "offer-meta" }, o.apr_line),
+        o.saving ? el("span", { class: "offer-save" }, o.saving) : null,
+        el("div", { class: "offer-meta" }, o.terms + " · " + o.lender_line));
+    }));
+  }
+
   function showSkeleton(on) {
     $("#skeleton").hidden = !on;
     if (on) { $("#empty-state").hidden = true; $("#result").hidden = true; }
@@ -88,6 +144,7 @@
     document.querySelectorAll("[data-i18n-placeholder]").forEach((n) => { n.placeholder = t(n.dataset.i18nPlaceholder); });
     document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === state.lang)));
     applyTheme(document.documentElement.dataset.theme);
+    applyView(false);
     requestAnimationFrame(moveThumbs);
     renderExamples();
     renderCompareExamples();
@@ -183,7 +240,7 @@
     countUp($("#duel-b-value"), aprRow ? aprRow.b : "–", animate);
     $("#duel-a").classList.toggle("winner", c.cheaper === "a");
     $("#duel-b").classList.toggle("winner", c.cheaper === "b");
-    if (animate) reveal($("#compare-result").children);
+    if (animate) reveal(Array.from($("#compare-result").children).filter((n) => getComputedStyle(n).display !== "none"));
     $("#cmp-summary").textContent = c.summary;
     $("#cmp-terms").textContent = c.terms_note;
     $("#cmp-h-a").textContent = c.headers[0];
@@ -349,6 +406,8 @@
     $("#empty-state").hidden = true;
     renderKpis(r, animate);
     renderKfs(r, animate);
+    renderTopIssues(r);
+    renderPartners(r.partners);
 
     const v = $("#verdict");
     v.className = "panel verdict " + r.verdict;
@@ -421,7 +480,7 @@
     const rupee = (x) => "₹" + Number(x).toLocaleString("en-IN");
     $("#schedule-card").hidden = !report.schedule.length;
     renderChart(report.schedule, animate);
-    if (animate) reveal($("#result").children);
+    if (animate) reveal(Array.from($("#result").children).filter((n) => getComputedStyle(n).display !== "none"));
     fill($("#schedule-table tbody"), report.schedule.map((s) => el("tr", null,
       el("td", null, String(s.no)), el("td", null, rupee(s.outstanding)), el("td", null, rupee(s.principal)),
       el("td", null, rupee(s.interest)), el("td", null, rupee(s.instalment)))));
@@ -504,6 +563,8 @@
   }
 
   async function init() {
+    const savedView = localStorage.getItem("aslirate_view");
+    if (savedView === "full" || savedView === "simple") state.view = savedView;
     const saved = localStorage.getItem("aslirate_lang");
     if (saved === "en" || saved === "hi" || saved === "mr") state.lang = saved;
     const res = await fetch("/api/ui");
@@ -525,6 +586,8 @@
     setMode("check");
     $("#copy-btn").addEventListener("click", copyCard);
     $("#image-btn").addEventListener("click", saveImage);
+    $("#view-toggle").addEventListener("click", toggleView);
+    $("#cmp-view-toggle").addEventListener("click", toggleView);
     $("#theme-btn").addEventListener("click", () => {
       const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
       applyTheme(next);
