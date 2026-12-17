@@ -3,9 +3,12 @@
 (function () {
   "use strict";
 
-  const state = { ui: null, examples: [], lang: "en", last: null, embedder: null };
+  const state = { ui: null, examples: [], compareExamples: [], lang: "en", last: null, lastCompare: null,
+                  embedder: null, mode: "check" };
   const $ = (sel) => document.querySelector(sel);
-  const FIELDS = ["loan_type", "principal", "tenure_months", "emi", "quoted_rate_pct", "rate_type", "gst_pct", "cash_price"];
+  const FIELDS = ["loan_type", "lender_name", "principal", "tenure_months", "emi", "quoted_rate_pct", "rate_type", "gst_pct", "cash_price"];
+  const CMP_FIELDS = [["principal", "amount_label"], ["tenure_months", "tenure_label"], ["emi", "emi_label"],
+                      ["quoted_rate_pct", "rate_label"]];
 
   function t(key) {
     return (state.ui && state.ui[state.lang] && state.ui[state.lang][key]) || "";
@@ -29,7 +32,107 @@
     document.querySelectorAll("[data-i18n-placeholder]").forEach((n) => { n.placeholder = t(n.dataset.i18nPlaceholder); });
     document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === state.lang)));
     renderExamples();
+    renderCompareExamples();
     if (state.last) renderResult(state.last);
+    if (state.lastCompare) renderCompare(state.lastCompare);
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    $("#check-mode").hidden = mode !== "check";
+    $("#compare-mode").hidden = mode !== "compare";
+    document.querySelectorAll(".modes button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+  }
+
+  function buildCompareForm() {
+    document.querySelectorAll("#compare-form fieldset").forEach((fs) => {
+      const side = fs.dataset.side;
+      const ta = el("textarea", { id: side + "_text", rows: "6", "data-i18n-placeholder": "offer_placeholder" });
+      fs.append(el("label", { class: "field" }, el("span", { "data-i18n": "offer_label" }), ta));
+      const grid = el("div", { class: "grid" });
+      CMP_FIELDS.forEach(([f, label]) => grid.append(el("label", { class: "field" },
+        el("span", { "data-i18n": label }), el("input", { id: side + "_" + f, inputmode: "decimal", autocomplete: "off" }))));
+      const sel = el("select", { id: side + "_rate_type" },
+        el("option", { value: "", "data-i18n": "rate_type_unknown" }),
+        el("option", { value: "flat", "data-i18n": "rate_type_flat" }),
+        el("option", { value: "reducing", "data-i18n": "rate_type_reducing" }));
+      grid.append(el("label", { class: "field" }, el("span", { "data-i18n": "rate_type_label" }), sel));
+      fs.append(grid);
+    });
+  }
+
+  function renderCompareExamples() {
+    const box = $("#compare-example-buttons");
+    box.replaceChildren();
+    state.compareExamples.forEach((ex) => {
+      const b = el("button", { type: "button", class: "chip" }, ex.title[state.lang] || ex.title.en);
+      b.addEventListener("click", () => {
+        for (const side of ["a", "b"]) {
+          const o = ex[side];
+          $("#" + side + "_text").value = o.text || "";
+          for (const f of ["principal", "tenure_months", "emi", "quoted_rate_pct", "rate_type"]) {
+            $("#" + side + "_" + f).value = o[f] == null ? "" : String(o[f]);
+          }
+        }
+        submitCompare();
+      });
+      box.append(b);
+    });
+  }
+
+  async function submitCompare(ev) {
+    if (ev) ev.preventDefault();
+    const body = {};
+    for (const side of ["a", "b"]) {
+      const o = { text: $("#" + side + "_text").value };
+      for (const f of ["principal", "tenure_months", "emi", "quoted_rate_pct", "rate_type"]) o[f] = $("#" + side + "_" + f).value;
+      body[side] = o;
+    }
+    const btn = $("#compare-btn");
+    btn.disabled = true;
+    btn.textContent = t("loading");
+    $("#error").hidden = true;
+    try {
+      const res = await fetch("/api/compare", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const data = await res.json();
+      setStub(data.embedder);
+      if (!res.ok) { showError(data.message); $("#compare-result").hidden = true; state.lastCompare = null; return; }
+      state.lastCompare = data;
+      renderCompare(data);
+    } catch (e) {
+      showError(null);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = t("compare_button");
+    }
+  }
+
+  function flagItems(r) {
+    const items = r.flags.map((f) => el("li", { class: f.severity }, el("strong", null, f.title), el("span", null, f.detail)))
+      .concat(r.traps.map((x) => el("li", { class: "medium" }, el("strong", null, x.title))));
+    return items.length ? items : [el("li", null, t("no_flags"))];
+  }
+
+  function renderCompare(data) {
+    const c = data.text[state.lang];
+    $("#compare-result").hidden = false;
+    $("#cmp-verdict").className = "card verdict " + (c.cheaper === "a" || c.cheaper === "b" ? "green" : "amber");
+    $("#cmp-summary").textContent = c.summary;
+    $("#cmp-terms").textContent = c.terms_note;
+    $("#cmp-h-a").textContent = c.headers[0];
+    $("#cmp-h-b").textContent = c.headers[1];
+    $("#cmp-table tbody").replaceChildren(...c.rows.map((row, i) => el("tr", null,
+      el("th", null, row.label),
+      el("td", { class: i === 2 && c.cheaper === "a" ? "win" : "" }, row.a),
+      el("td", { class: i === 2 && c.cheaper === "b" ? "win" : "" }, row.b))));
+    $("#cmp-only-a-label").textContent = c.only_a_label;
+    $("#cmp-only-b-label").textContent = c.only_b_label;
+    $("#cmp-only-a").replaceChildren(...c.only_a.map((x) => el("li", null, x)));
+    $("#cmp-only-b").replaceChildren(...c.only_b.map((x) => el("li", null, x)));
+    $("#cmp-flags-a").replaceChildren(...flagItems(c.a));
+    $("#cmp-flags-b").replaceChildren(...flagItems(c.b));
+    $("#cmp-aligned tbody").replaceChildren(...c.aligned.map((r) => el("tr", null,
+      el("td", null, r.topic), el("td", null, r.a), el("td", null, r.b))));
   }
 
   function renderExamples() {
@@ -106,6 +209,16 @@
     ce.hidden = !r.cost_error;
     ce.textContent = r.cost_error || "";
 
+    const lc = $("#lender-card");
+    lc.hidden = !r.lender;
+    if (r.lender) {
+      $("#lender-line").textContent = r.lender.line;
+      $("#lender-closest-label").textContent = r.lender.closest_label || "";
+      $("#lender-closest").replaceChildren(...(r.lender.closest || []).map((x) => el("li", null, x)));
+      $("#lender-note").textContent = r.lender.note;
+      $("#lender-ask").textContent = r.lender.ask;
+    }
+
     $("#loan-type-line").textContent = r.loan_type.line;
     $("#checklist-title").textContent = r.loan_type.checklist_title;
 
@@ -181,6 +294,8 @@
     const data = await res.json();
     state.ui = data.ui;
     state.examples = data.examples || [];
+    state.compareExamples = data.compare_examples || [];
+    buildCompareForm();
     setStub(data.embedder);
     applyLabels();
     document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => {
@@ -189,6 +304,9 @@
       applyLabels();
     }));
     $("#offer-form").addEventListener("submit", submit);
+    $("#compare-form").addEventListener("submit", submitCompare);
+    document.querySelectorAll(".modes button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+    setMode("check");
     $("#copy-btn").addEventListener("click", copyCard);
   }
 

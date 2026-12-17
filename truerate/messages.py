@@ -850,3 +850,181 @@ TRAPS = {
                               "कोणत्या फोन परवानग्या लागतात, आणि का? मी संपर्क आणि गॅलरीची परवानगी नाकारू शकतो/शकते का?"),
     },
 }
+
+
+# ===================================================================== Phase 3
+UI["en"].update({
+    "lender_label": "App or lender name (optional)",
+    "lender_title": "Lender check (RBI directory)",
+    "lender_found": "Found in RBI's directory of digital lending apps, linked to {entity}.",
+    "lender_not_found": "Not found in RBI's directory of digital lending apps as of {date}.",
+    "lender_closest": "Closest names in the directory:",
+    "lender_no_directory": "RBI's directory file has not been added to this tool yet, so the name could not be checked.",
+    "lender_note": "RBI says this list only helps verify whether an app is linked to a regulated entity; it does not endorse the apps.",
+    "lender_not_found_note": "\"Not found\" can also mean a different spelling or a recently added app. Check the name on the RBI website.",
+    "lender_file_date": "date of the downloaded file",
+    "lender_ask": "Which RBI-regulated bank or NBFC is the lender, and is this app listed under it?",
+    "lender_linked_to": "linked to",
+    "mode_check": "Check one offer",
+    "mode_compare": "Compare two offers",
+    "offer_a": "Offer A",
+    "offer_b": "Offer B",
+    "compare_button": "Compare the real cost",
+    "compare_example": "Example: English offer vs Hindi offer",
+    "compare_title": "Side by side",
+    "cmp_cheaper": "{x} is cheaper once all fees are counted: {apr_x} a year against {apr_y}.",
+    "cmp_same": "Both offers cost about the same per year once fees are counted ({apr}).",
+    "cmp_unknown": "The real cost of one or both offers could not be calculated.",
+    "cmp_terms_differ": "The loan amounts or terms differ, so compare the yearly cost (APR) first; the rupee totals also depend on the amount and the term.",
+    "cmp_flags": "Warning flags",
+    "cmp_missing": "KFS items not found",
+    "cmp_traps": "Known patterns resembled",
+    "cmp_type": "Loan type",
+    "cmp_only_in": "Charges mentioned only in {x}",
+    "cmp_none": "None",
+    "cmp_aligned_title": "Clauses matched by topic",
+    "cmp_topic": "Topic",
+    "cmp_not_mentioned": "not mentioned",
+})
+UI["hi"].update({
+    "lender_label": "ऐप या ऋणदाता का नाम (वैकल्पिक)",
+    "lender_title": "ऋणदाता की जाँच (आरबीआई सूची)",
+    "lender_found": "आरबीआई की डिजिटल लेंडिंग ऐप सूची में मिला, {entity} से जुड़ा हुआ।",
+    "lender_not_found": "{date} तक की आरबीआई की डिजिटल लेंडिंग ऐप सूची में नहीं मिला।",
+    "lender_closest": "सूची में सबसे मिलते-जुलते नाम:",
+    "lender_no_directory": "आरबीआई की सूची की फ़ाइल अभी इस टूल में नहीं जोड़ी गई है, इसलिए नाम जाँचा नहीं जा सका।",
+    "lender_note": "आरबीआई के अनुसार यह सूची केवल यह जाँचने में मदद करती है कि कोई ऐप किसी विनियमित संस्था से जुड़ा है या नहीं; यह ऐप का समर्थन नहीं करती।",
+    "lender_not_found_note": "\"नहीं मिला\" का मतलब अलग वर्तनी या हाल में जुड़ा ऐप भी हो सकता है। आरबीआई की वेबसाइट पर नाम जाँचें।",
+    "lender_file_date": "डाउनलोड की गई फ़ाइल की तारीख",
+    "lender_ask": "ऋणदाता कौन-सा आरबीआई-विनियमित बैंक या एनबीएफसी है, और क्या यह ऐप उसके नाम पर सूचीबद्ध है?",
+    "lender_linked_to": "से जुड़ा",
+    "mode_check": "एक ऑफ़र जाँचें",
+    "mode_compare": "दो ऑफ़र की तुलना करें",
+    "offer_a": "ऑफ़र A",
+    "offer_b": "ऑफ़र B",
+    "compare_button": "असली लागत की तुलना करें",
+    "compare_example": "उदाहरण: अंग्रेज़ी ऑफ़र बनाम हिन्दी ऑफ़र",
+    "compare_title": "आमने-सामने",
+    "cmp_cheaper": "सभी शुल्क गिनने पर {x} सस्ता है: सालाना {apr_x}, जबकि दूसरा {apr_y}।",
+    "cmp_same": "शुल्क गिनने पर दोनों ऑफ़र की सालाना लागत लगभग बराबर है ({apr})।",
+    "cmp_unknown": "एक या दोनों ऑफ़र की असली लागत की गणना नहीं हो सकी।",
+    "cmp_terms_differ": "लोन राशि या अवधि अलग है, इसलिए पहले सालाना लागत (APR) की तुलना करें; रुपये में कुल राशि राशि और अवधि पर भी निर्भर करती है।",
+    "cmp_flags": "चेतावनी संकेत",
+    "cmp_missing": "KFS की बातें जो नहीं मिलीं",
+    "cmp_traps": "जाने-पहचाने पैटर्न से समानता",
+    "cmp_type": "लोन का प्रकार",
+    "cmp_only_in": "केवल {x} में बताए गए शुल्क",
+    "cmp_none": "कोई नहीं",
+    "cmp_aligned_title": "विषय के अनुसार मिलाए गए वाक्य",
+    "cmp_topic": "विषय",
+    "cmp_not_mentioned": "ज़िक्र नहीं",
+})
+UI["mr"].update({
+    "lender_label": "ॲप किंवा कर्जदात्याचे नाव (ऐच्छिक)",
+    "lender_title": "कर्जदात्याची तपासणी (आरबीआय यादी)",
+    "lender_found": "आरबीआयच्या डिजिटल कर्ज ॲप यादीत आढळले, {entity} शी जोडलेले.",
+    "lender_not_found": "{date} पर्यंतच्या आरबीआयच्या डिजिटल कर्ज ॲप यादीत आढळले नाही.",
+    "lender_closest": "यादीतील सर्वात जवळची नावे:",
+    "lender_no_directory": "आरबीआयच्या यादीची फाइल अजून या साधनात जोडलेली नाही, त्यामुळे नाव तपासता आले नाही.",
+    "lender_note": "आरबीआयनुसार ही यादी फक्त एखादे ॲप नियमित संस्थेशी जोडलेले आहे का हे तपासण्यास मदत करते; ती ॲप्सना मान्यता देत नाही.",
+    "lender_not_found_note": "\"आढळले नाही\" याचा अर्थ वेगळे स्पेलिंग किंवा नुकतेच जोडलेले ॲप असाही असू शकतो. आरबीआयच्या संकेतस्थळावर नाव तपासा.",
+    "lender_file_date": "डाउनलोड केलेल्या फाइलची तारीख",
+    "lender_ask": "कर्जदाता कोणती आरबीआय-नियमित बँक किंवा एनबीएफसी आहे, आणि हे ॲप तिच्या नावाखाली नोंदवलेले आहे का?",
+    "lender_linked_to": "शी जोडलेले",
+    "mode_check": "एक ऑफर तपासा",
+    "mode_compare": "दोन ऑफरची तुलना करा",
+    "offer_a": "ऑफर A",
+    "offer_b": "ऑफर B",
+    "compare_button": "खऱ्या खर्चाची तुलना करा",
+    "compare_example": "उदाहरण: इंग्रजी ऑफर विरुद्ध हिंदी ऑफर",
+    "compare_title": "समोरासमोर",
+    "cmp_cheaper": "सर्व शुल्क धरल्यावर {x} स्वस्त आहे: वार्षिक {apr_x}, तर दुसरी {apr_y}.",
+    "cmp_same": "शुल्क धरल्यावर दोन्ही ऑफरचा वार्षिक खर्च जवळपास सारखा आहे ({apr}).",
+    "cmp_unknown": "एका किंवा दोन्ही ऑफरचा खरा खर्च मोजता आला नाही.",
+    "cmp_terms_differ": "कर्ज रक्कम किंवा कालावधी वेगळा आहे, म्हणून आधी वार्षिक खर्चाची (APR) तुलना करा; रुपयांतील एकूण रक्कम रक्कम आणि कालावधीवरही अवलंबून असते.",
+    "cmp_flags": "इशारे",
+    "cmp_missing": "न आढळलेल्या KFS बाबी",
+    "cmp_traps": "ओळखीच्या पॅटर्नशी साम्य",
+    "cmp_type": "कर्जाचा प्रकार",
+    "cmp_only_in": "फक्त {x} मध्ये सांगितलेले शुल्क",
+    "cmp_none": "काहीही नाही",
+    "cmp_aligned_title": "विषयानुसार जुळवलेली वाक्ये",
+    "cmp_topic": "विषय",
+    "cmp_not_mentioned": "उल्लेख नाही",
+})
+
+
+def render_lender(result: Optional[dict], lang: str) -> Optional[dict]:
+    if not result or result["status"] == "no_name":
+        return None
+    u = UI[lang]
+    if result["status"] == "no_directory":
+        return {"status": "no_directory", "line": u["lender_no_directory"], "note": u["lender_note"],
+                "closest": [], "ask": u["lender_ask"]}
+    date = result["as_of"] + ("" if result["date_source"] == "meta" else f" ({u['lender_file_date']})")
+    closest = [f"{m['app']} — {u['lender_linked_to']} {m['entity']}" for m in result["matches"]]
+    if result["status"] == "found":
+        line = u["lender_found"].format(entity=result["matches"][0]["entity"])
+        notes = [u["lender_note"]]
+    else:
+        line = u["lender_not_found"].format(date=date)
+        notes = [u["lender_note"], u["lender_not_found_note"]]
+    return {"status": result["status"], "line": line, "note": " ".join(notes),
+            "closest_label": u["lender_closest"] if closest else "", "closest": closest,
+            "ask": u["lender_ask"], "as_of": date}
+
+
+def render_compare(result: dict, lang: str) -> dict:
+    u = UI[lang]
+    a, b = render(result["a"], lang), render(result["b"], lang)
+    ca, cb = result["a"]["cost"], result["b"]["cost"]
+    names = {"a": u["offer_a"], "b": u["offer_b"]}
+    if result["cheaper"] in ("a", "b"):
+        x = result["cheaper"]
+        y = "b" if x == "a" else "a"
+        apr = {"a": ca["apr_pct"], "b": cb["apr_pct"]}
+        summary = u["cmp_cheaper"].format(x=names[x], apr_x=fmt_pct(apr[x]), apr_y=fmt_pct(apr[y]))
+    elif result["cheaper"] == "same":
+        summary = u["cmp_same"].format(apr=fmt_pct(ca["apr_pct"]))
+    else:
+        summary = u["cmp_unknown"]
+
+    def cost_val(c, key, kind):
+        if not c:
+            return "—"
+        v = c.get(key)
+        if v is None:
+            return u["not_stated"]
+        return fmt_pct(v) if kind == "pct" else _emi_fmt(v) if kind == "emi" else fmt_inr(v)
+
+    rows = [
+        (u["cmp_type"], a["loan_type"]["name"], b["loan_type"]["name"]),
+        (u["quoted"], cost_val(ca, "quoted_rate_pct", "pct"), cost_val(cb, "quoted_rate_pct", "pct")),
+        (u["apr_with_gst"], cost_val(ca, "apr_pct", "pct"), cost_val(cb, "apr_pct", "pct")),
+        (u["apr_without_gst"], cost_val(ca, "apr_without_gst_pct", "pct"), cost_val(cb, "apr_without_gst_pct", "pct")),
+        (u["emi"], cost_val(ca, "emi", "emi"), cost_val(cb, "emi", "emi")),
+        (u["upfront_fees"], cost_val(ca, "upfront_fees_total", "inr"), cost_val(cb, "upfront_fees_total", "inr")),
+        (u["net_disbursed"], cost_val(ca, "net_disbursed", "inr"), cost_val(cb, "net_disbursed", "inr")),
+        (u["total_repayable"], cost_val(ca, "total_repayable", "inr"), cost_val(cb, "total_repayable", "inr")),
+        (u["total_cost"], cost_val(ca, "total_cost", "inr"), cost_val(cb, "total_cost", "inr")),
+        (u["cmp_flags"], str(len(a["flags"])), str(len(b["flags"]))),
+        (u["cmp_traps"], str(len(a["traps"])), str(len(b["traps"]))),
+        (u["cmp_missing"], str(len(a["missing"])), str(len(b["missing"]))),
+    ]
+    cat = CATEGORY[lang]
+    return {
+        "summary": summary,
+        "cheaper": result["cheaper"],
+        "terms_note": u["cmp_terms_differ"] if (ca and cb and not result["same_terms"]) else "",
+        "headers": [u["offer_a"], u["offer_b"]],
+        "rows": [{"label": r[0], "a": r[1], "b": r[2]} for r in rows],
+        "only_a_label": u["cmp_only_in"].format(x=u["offer_a"]),
+        "only_b_label": u["cmp_only_in"].format(x=u["offer_b"]),
+        "only_a": [cat[c] for c in result["only_in_a"]] or [u["cmp_none"]],
+        "only_b": [cat[c] for c in result["only_in_b"]] or [u["cmp_none"]],
+        "aligned": [{"topic": cat.get(r["category"], r["category"]),
+                     "a": " / ".join(r["a"]) or u["cmp_not_mentioned"],
+                     "b": " / ".join(r["b"]) or u["cmp_not_mentioned"]} for r in result["aligned"]],
+        "a": a, "b": b,
+        "based_on_text": u["based_on_text"],
+    }

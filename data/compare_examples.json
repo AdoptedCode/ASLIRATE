@@ -1,0 +1,26 @@
+[
+  {
+    "id": "en_vs_hi",
+    "title": {
+      "en": "English vs Hindi offer",
+      "hi": "अंग्रेज़ी बनाम हिन्दी ऑफ़र",
+      "mr": "इंग्रजी विरुद्ध हिंदी ऑफर"
+    },
+    "a": {
+      "text": "QuickCash loan amount ₹50,000. Interest only 14% p.a. flat. Tenure 12 months. Your monthly EMI will be ₹4,750. Processing fee ₹1,500 plus GST, deducted upfront. Late payment charges will apply.",
+      "principal": 50000,
+      "tenure_months": 12,
+      "emi": 4750,
+      "quoted_rate_pct": 14,
+      "rate_type": "flat"
+    },
+    "b": {
+      "text": "ऋण राशि ₹50,000। ब्याज दर 16% वार्षिक, घटते शेष आधार पर। ऋण अवधि: 12 महीने। आपकी मासिक ईएमआई ₹4,537 होगी। प्रोसेसिंग शुल्क ₹999 जीएसटी सहित। हर चूकी हुई ईएमआई पर ₹500 दंड शुल्क लगेगा। बकाया मूलधन पर 3% फोरक्लोज़र शुल्क लगेगा।",
+      "principal": 50000,
+      "tenure_months": 12,
+      "emi": 4537,
+      "quoted_rate_pct": 16,
+      "rate_type": "reducing"
+    }
+  }
+]

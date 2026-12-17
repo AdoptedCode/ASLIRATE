@@ -160,3 +160,56 @@ def test_each_type_shows_its_own_checklist(client, loan_type, extra_key):
     assert d["report"]["loan_type"] == {"used": loan_type, "source": "user", "detection": None}
     for lang in ("en", "hi", "mr"):
         assert messages.LOAN_TYPE[lang][loan_type] in d["text"][lang]["loan_type"]["checklist_title"]
+
+
+# ------------------------------------------------------------------ Phase 3 via the app
+FIXTURE_CSV = ROOT / "tests" / "fixtures" / "dla_fixture.csv"
+
+
+@pytest.fixture(scope="module")
+def client3():
+    from tests.run_dev_server import STUB_THRESHOLD, STUB_TRAP_THRESHOLD, STUB_TYPE_THRESHOLD
+    return app_module.create_app(StubEmbedder(), threshold=STUB_THRESHOLD, type_threshold=STUB_TYPE_THRESHOLD,
+                                 trap_threshold=STUB_TRAP_THRESHOLD, lender_csv=FIXTURE_CSV).test_client()
+
+
+def test_check_with_lender_name(client3):
+    d = client3.post("/api/check", json={"text": "Loan amount ₹10,000. Tenure 6 months.", "quoted_rate_pct": 12,
+                                         "lender_name": "AlphaCash"}).get_json()
+    assert d["report"]["lender"]["status"] == "found"
+    for lang in ("en", "hi", "mr"):
+        assert "Alpha Example Finance" in d["text"][lang]["lender"]["line"]
+
+
+def test_lender_endpoint(client3):
+    d = client3.get("/api/lender?name=Unknown%20Lender%20XYZ").get_json()
+    assert d["result"]["status"] == "not_found"
+    assert set(d["text"]) == {"en", "hi", "mr"}
+
+
+def test_lender_missing_directory_message(client):
+    # the default app points at data/rbi_dla_directory.csv, which may not exist yet
+    d = client.get("/api/lender?name=AlphaCash").get_json()
+    assert d["result"]["status"] in ("no_directory", "found", "not_found")
+
+
+COMPARE_EXAMPLES = json.loads((ROOT / "data" / "compare_examples.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("ex", COMPARE_EXAMPLES, ids=[e["id"] for e in COMPARE_EXAMPLES])
+def test_compare_example_through_app(client3, ex):
+    r = client3.post("/api/compare", json={"a": ex["a"], "b": ex["b"]})
+    assert r.status_code == 200
+    d = r.get_json()
+    assert d["embedder"]["is_stub"] is True
+    res = d["result"]
+    assert res["a"]["cost"]["apr_pct"] > res["b"]["cost"]["apr_pct"]
+    assert res["cheaper"] == "b"
+    for lang in ("en", "hi", "mr"):
+        t = d["text"][lang]
+        assert t["summary"] and len(t["rows"]) == 12
+
+
+def test_compare_bad_input(client3):
+    assert client3.post("/api/compare", json={"a": {"text": "x"}}).status_code == 400
+    assert client3.post("/api/compare", json={"a": {"text": ""}, "b": {"text": "x"}}).status_code == 400
